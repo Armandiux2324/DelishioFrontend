@@ -299,6 +299,16 @@ La cámara requiere HTTPS o localhost y permiso del navegador. Se detiene al lee
 
 ZXing se carga bajo demanda para generación/lectura local, con versiones fijadas compatibles con Node 22. Tras hacer pull, ejecuta `npm ci` para instalar las nuevas dependencias. La prueba de integración usa Laravel con SQLite temporal y una cámara simulada de Chrome que recibe vídeo Y4M con un QR real; la cámara física en iPad/Android queda pendiente de verificar.
 
+### Devoluciones por partida · RFA-037
+
+El Administrador accede a `/admin/returns` desde el menú o desde el detalle de una venta cerrada en el reporte de órdenes. Consulta por ID de orden, elige una partida y registra cantidad, consumo devuelto sin impuesto, impuesto devuelto, motivo y fecha. El formulario muestra cantidades vendidas/devueltas/disponibles, modificador y precio unitario; la moneda viene de la configuración real del restaurante. Incluye español/inglés y los temas existentes.
+
+Integra `GET /api/v1/admin/orders/{order}/items` y `POST /api/v1/admin/orders/{order}/items/{item}/returns`. Laravel decide si la venta POS o en línea es elegible y valida el saldo neto, impuestos, exenciones, cantidades acumuladas y fecha posterior al cierre. La fecha ingresada usa la hora local del dispositivo y se envía en UTC con el formato `Y-m-d H:i:s` que espera el backend. El frontend no calcula un saldo monetario a partir del precio bruto.
+
+Cada registro usa `Idempotency-Key`. Durante el envío se bloquean solicitudes superpuestas; ante una respuesta incierta se conserva el mismo payload y clave para reintentar. El intento se guarda por usuario en `sessionStorage` para recuperarlo al recargar esa pestaña, si el navegador permite almacenamiento. No se reenvía automáticamente. Una respuesta de validación permite corregir los datos; después del éxito se muestra el ID registrado y se consultan otra vez las cantidades. Los datos y respuestas de una sesión anterior no se muestran en otra.
+
+Se registran devoluciones **ya realizadas**: esta pantalla no ejecuta pagos/reembolsos ni repone inventario. El reporte de productos y su XLSX existentes consultan los registros del backend por fecha de devolución.
+
 ### Instalación como PWA
 
 La compilación de producción incluye manifest, iconos de 192/512 px, icono maskable, acceso de inicio para iOS y el service worker oficial de Angular. Se instala una sola aplicación Delishio; el acceso a cada rol conserva las rutas y permisos existentes.

@@ -32,6 +32,19 @@ describe('ApiService using Axios', () => {
     session.clear();
   });
 
+  it('uses scoped admin return endpoints and sends the idempotency key as a header', async () => {
+    await api.getReturnableOrderItems(7);
+    expect(adapter.calls.mostRecent().args[0].url).toBe('/admin/orders/7/items');
+    const payload = {quantity: 1, amount: '10.25', tax_amount: '0.80', reason: 'Already refunded', returned_at: '2026-01-01 12:00:00'};
+    await api.recordOrderItemReturn(7, 21, payload, 'return-key');
+    const config = adapter.calls.mostRecent().args[0];
+    expect(config.url).toBe('/admin/orders/7/items/21/returns');
+    expect(config.method).toBe('post');
+    expect(JSON.parse(config.data)).toEqual(payload);
+    expect(config.headers.get('Idempotency-Key')).toBe('return-key');
+    expect(config.headers.get('Authorization')).toBe('Bearer token');
+  });
+
   function reject(config: InternalAxiosRequestConfig, status = 401): Promise<AxiosResponse> {
     return Promise.reject(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', config, undefined, {
       config, status, statusText: 'Unauthorized', data: {}, headers: new AxiosHeaders(),

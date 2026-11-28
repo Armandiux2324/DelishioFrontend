@@ -1,0 +1,15 @@
+:host { display: grid; gap: 1.25rem; max-width: 100rem; margin: auto; padding: 1.5rem; }
+.links, .actions, .lookup fieldset { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.lookup { padding: 1.25rem; }
+.lookup .d-field { flex: 1 1 12rem; }
+.hint, small { color: var(--d-muted); font-size: .8125rem; line-height: 1.6; }
+.hint, h2 { margin: 0; }
+h2 { font-size: 1.125rem; }
+.success { color: var(--d-success); }
+.table-scroll { position: relative; overflow-x: auto; }
+table { min-width: 48rem; }
+th, td, p { overflow-wrap: anywhere; }
+small { display: block; font-weight: normal; }
+.editor, .editor fieldset { display: grid; gap: 1rem; }
+@media(max-width: 40rem) { :host { padding: 1rem; } .links a, .actions button, .lookup button { flex: 1 1 100%; } }

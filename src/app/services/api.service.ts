@@ -1,3 +1,4 @@
+import { ReturnableOrderItem, OrderItemReturnInput, OrderItemReturn } from './order-item-return.models';
 import {AdminReportKind,AdminReportFilter,AdminReportData} from './admin-reports.models';
 import {CourtesiesFilter,CourtesiesData} from './courtesies.models';
 import {ProductsReportFilter,ProductsReportData} from './products-report.models';
@@ -164,6 +165,13 @@ export class ApiService {
   createExternalPlatformSale(payload:ExternalSaleInput){return this.client.post<{data:ExternalSale}>('/external-platform-sales',payload,this.auth());}
   getAdminDashboard(filter:DashboardFilter){return this.client.get<{data:DashboardData}>('/admin/dashboard',{...this.auth(),params:filter});}
   getProductsReport(filter:ProductsReportFilter){return this.client.get<{data:ProductsReportData}>('/admin/reports/products',{...this.auth(),params:filter});}
+  getReturnableOrderItems(orderId: number) {
+    return this.client.get<{data: ReturnableOrderItem[]}>('/admin/orders/' + orderId + '/items', this.auth());
+  }
+  recordOrderItemReturn(orderId: number, itemId: number, payload: OrderItemReturnInput, key: string) {
+    return this.client.post<{data: OrderItemReturn}>('/admin/orders/' + orderId + '/items/' + itemId + '/returns', payload,
+      {headers: {...this.auth().headers, 'Idempotency-Key': key}});
+  }
   async exportProductsReport(filter:ProductsReportFilter){try{return await this.client.get<Blob>('/admin/reports/products',{...this.auth(),params:{...filter,format:'xlsx'},responseType:'blob'});}catch(error){if(axios.isAxiosError(error)&&error.response?.data instanceof Blob){try{error.response.data=JSON.parse(await error.response.data.text());}catch{}}throw error;}}
   getAdminReport(kind:AdminReportKind,filter:AdminReportFilter){return this.client.get<{data:AdminReportData}>('/admin/reports/'+kind,{...this.auth(),params:filter});}
   async exportAdminReport(kind:AdminReportKind,filter:AdminReportFilter){try{return await this.client.get<Blob>('/admin/reports/'+kind,{...this.auth(),params:{...filter,format:'xlsx'},responseType:'blob'});}catch(error){if(axios.isAxiosError(error)&&error.response?.data instanceof Blob){try{error.response.data=JSON.parse(await error.response.data.text());}catch{}}throw error;}}

@@ -1,0 +1,51 @@
+<app-page-heading [title]="text.title" [subtitle]="text.subtitle" />
+<nav class="links"><a dButton variant="secondary" routerLink="/admin/reports/orders">{{ text.reports }}</a><a dButton variant="secondary" routerLink="/admin/reports/products">{{ text.products }}</a></nav>
+<p class="hint">{{ text.hint }}</p>
+@if (pending(); as attempt) { @if (!selected()) {
+  <app-panel><div class="lookup"><p>{{ text.order }} #{{ attempt.order }} · {{ text.item }} #{{ attempt.item }}</p><p>{{ text.quantity }}: {{ attempt.payload.quantity }} · {{ text.amount }}: {{ attempt.payload.amount }} · {{ text.tax_amount }}: {{ attempt.payload.tax_amount }}</p><p>{{ attempt.payload.reason }} · {{ attempt.payload.returned_at }} UTC</p><p>{{ text.uncertain }}</p><button dButton type="button" [disabled]="busy()" (click)="save()">{{ text.retry }}</button><app-form-feedback [state]="actionState" [english]="locale === 'en'" /></div></app-panel>
+} }
+<app-panel>
+  <form class="lookup" [formGroup]="lookup" (ngSubmit)="load()">
+    <fieldset [disabled]="busy() || !!pending()">
+      <label class="d-field" for="return-order">{{ text.order }}<input id="return-order" class="d-input" inputmode="numeric" formControlName="order" required [attr.aria-invalid]="lookup.touched && lookup.invalid" aria-describedby="return-lookup-feedback"></label>
+      <button dButton type="submit" [disabled]="busy() || !!pending()">{{ text.load }}</button>
+    </fieldset>
+    @if (lookup.invalid && lookup.touched) {<p class="d-field-error" role="alert">{{ text.invalidOrder }}</p>}
+  </form>
+</app-panel>
+<app-form-feedback id="return-lookup-feedback" [state]="loadState" [english]="locale === 'en'" />
+@if (!selected() && !pending()) {<app-form-feedback [state]="actionState" [english]="locale === 'en'" />}
+@if (receipt(); as id) {<p class="success" role="status">{{ text.saved }} #{{ id }}</p>}
+@if (items(); as rows) {
+  <h2>{{ text.order }} #{{ orderId() }}</h2>
+  <app-panel>
+    @if (rows.length) {
+      <div class="table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table">
+        <caption class="d-visually-hidden">{{ text.title }} · {{ text.order }} #{{ orderId() }}</caption>
+        <thead><tr><th scope="col">{{ text.item }}</th><th scope="col">{{ text.price }}</th><th scope="col">{{ text.sold }}</th><th scope="col">{{ text.returned }}</th><th scope="col">{{ text.available }}</th><th scope="col"><span class="d-visually-hidden">{{ text.choose }}</span></th></tr></thead>
+        <tbody>@for (item of rows; track item.id) {
+          <tr><th scope="row">{{ item.menu_item?.name ?? ('#' + item.menu_item_id) }} <small>#{{ item.id }} @if (item.modifiers) { · {{ item.modifiers }} }</small></th><td>{{ item.unit_price | currency:currency():'symbol':'1.2-2':locale }}</td><td>{{ item.quantity }}</td><td>{{ item.quantity_returned }}</td><td>{{ item.quantity - item.quantity_returned }}</td><td><button dButton variant="secondary" type="button" [disabled]="busy() || !!pending() || item.quantity_returned >= item.quantity" [attr.aria-label]="text.choose + ' #' + item.id" (click)="choose(item)">{{ text.choose }}</button></td></tr>
+        }</tbody>
+      </table></div>
+    } @else {<app-feedback [message]="text.empty" />}
+  </app-panel>
+}
+<app-dialog #editor [title]="text.title + ' · #' + (selected()?.id ?? '')" [closeLabel]="text.cancel" [busy]="busy() || !!pending()" (closed)="cancel()">
+  @if (selected(); as item) {
+    <p>{{ text.order }} #{{ orderId() }} · {{ item.menu_item?.name ?? ('#' + item.menu_item_id) }}</p>
+    <p class="hint">{{ text.hint }}</p>
+    <form class="editor" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy()">
+      <fieldset [disabled]="busy() || !!pending()">
+        <label class="d-field" for="return-quantity">{{ text.quantity }}<input class="d-input" id="return-quantity" type="number" min="1" [max]="item.quantity - item.quantity_returned" step="1" formControlName="quantity" required [attr.aria-invalid]="form.controls.quantity.touched && form.controls.quantity.invalid || !!actionState.error()?.fields?.['quantity']" aria-describedby="return-feedback"></label>
+        @for (field of fields; track field) {
+          <label class="d-field" [for]="'return-' + field">{{ text[field] }} @if (field !== 'returned_at') { ({{ currency() }}) }<input class="d-input" [id]="'return-' + field" [type]="field === 'returned_at' ? 'datetime-local' : 'text'" [attr.inputmode]="field === 'returned_at' ? null : 'decimal'" step="1" [formControlName]="field" required [attr.aria-invalid]="form.controls[field].touched && form.controls[field].invalid || !!actionState.error()?.fields?.[field]" aria-describedby="return-feedback"></label>
+        }
+        <label class="d-field" for="return-reason">{{ text.reason }}<textarea class="d-input" id="return-reason" formControlName="reason" required maxlength="1000" rows="3" [attr.aria-invalid]="form.controls.reason.touched && form.controls.reason.invalid || !!actionState.error()?.fields?.['reason']" aria-describedby="return-feedback"></textarea></label>
+      </fieldset>
+      @if (form.invalid && form.touched) {<p class="d-field-error" role="alert">{{ text.invalid }}</p>}
+      <app-form-feedback id="return-feedback" [state]="actionState" [english]="locale === 'en'" />
+      @if (pending() && !busy()) {<p role="status">{{ text.uncertain }}</p>}
+      <div class="actions"><button dButton type="submit" [disabled]="busy()">{{ pending() ? text.retry : text.save }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || !!pending()" (click)="cancel()">{{ text.cancel }}</button></div>
+    </form>
+  }
+</app-dialog>
