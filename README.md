@@ -298,3 +298,22 @@ En Vincular cliente de la orden POS, Escanear QR del Cliente abre la cámara tra
 La cámara requiere HTTPS o localhost y permiso del navegador. Se detiene al leer, cancelar/cerrar el diálogo, ocultar la pestaña, cambiar de orden o sesión, o salir de la vista. También libera un stream autorizado después de cancelar y controles de lectura que terminen de iniciar tarde. Los errores de permisos, cámara ausente o indisponibilidad permiten reintentar o escribir el código.
 
 ZXing se carga bajo demanda para generación/lectura local, con versiones fijadas compatibles con Node 22. Tras hacer pull, ejecuta `npm ci` para instalar las nuevas dependencias. La prueba de integración usa Laravel con SQLite temporal y una cámara simulada de Chrome que recibe vídeo Y4M con un QR real; la cámara física en iPad/Android queda pendiente de verificar.
+
+### Instalación como PWA
+
+La compilación de producción incluye manifest, iconos de 192/512 px, icono maskable, acceso de inicio para iOS y el service worker oficial de Angular. Se instala una sola aplicación Delishio; el acceso a cada rol conserva las rutas y permisos existentes.
+
+Después de hacer pull:
+
+```sh
+npm ci
+npm run build
+```
+
+Publica el contenido de `dist/delishio-frontend/browser` en HTTPS (localhost también permite probar el worker). Sirve `manifest.webmanifest` como `application/manifest+json`, los `.json` como `application/json`, JavaScript con su tipo correcto y los iconos como `image/png`. Mantén `ngsw.json` y `ngsw-worker.js` sin caché prolongada en el servidor/CDN. Las rutas de la PWA deben resolver a `index.html`; `/api/**` debe ir a Laravel, sin reemplazar errores de API por HTML. Conserva la configuración del backend real usada en producción.
+
+`npm start` sigue siendo desarrollo y no registra el service worker. Para probar la instalación, sirve la carpeta compilada, abre la aplicación y espera a que termine la primera descarga con conexión. En Chrome/Edge usa **Instalar aplicación** desde la barra o el menú; en Safari de iPhone/iPad usa **Compartir → Añadir a pantalla de inicio**.
+
+Solo se cachean los archivos estáticos de la aplicación. Los datos de sesión, consultas, XLSX, Stripe y operaciones de negocio no se agregan a la caché del worker. Abrir la interfaz sin conexión no permite consultar datos actualizados, confirmar órdenes ni cobrar; no hay cola de operaciones sin conexión. Las actualizaciones siguen el ciclo estándar de Angular: no se fuerza una recarga mientras se edita o cobra; cierra todas las ventanas/pestañas de Delishio y vuelve a abrirla para usar la versión descargada.
+
+Verificación: compilación de producción y pruebas unitarias; en Chrome se comprueban manifest sin errores de instalabilidad, worker activo, apertura del shell sin conexión y exclusión de `/api/**` de caché y fallback. La instalación física en iOS/Android debe comprobarse en el despliegue HTTPS.
