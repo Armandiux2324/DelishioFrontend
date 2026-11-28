@@ -10,6 +10,12 @@ import { restaurantCopy } from './restaurant-copy';
 
 type RestaurantAction = 'activate' | 'suspend' | 'delete';
 
+const httpUrl: ValidatorFn = control => {
+  if (!control.value) return null;
+  try { return ['http:', 'https:'].includes(new URL(control.value).protocol) ? null : {url: true}; }
+  catch { return {url: true}; }
+};
+
 const matchingAdminPasswords: ValidatorFn = form => {
   const confirmation = form.get('admin_password_confirmation')?.value;
   return confirmation && confirmation !== form.get('admin_password')?.value
@@ -48,7 +54,7 @@ export class RestaurantsComponent implements OnInit {
     admin_email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
     admin_password: ['', [Validators.required, Validators.minLength(8)]],
     admin_password_confirmation: ['', Validators.required],
-    logo_url: ['', Validators.maxLength(255)],
+    logo_url: ['', [httpUrl, Validators.maxLength(255)]],
     stripe_account_id: ['', [Validators.maxLength(255), Validators.pattern(/^acct_[a-zA-Z0-9]+$/)]],
   }, { validators: matchingAdminPasswords });
   @ViewChild('details', { static: true }) protected details!: DialogComponent;
@@ -117,7 +123,7 @@ export class RestaurantsComponent implements OnInit {
         const general = { name: value.name.trim(), address: value.address.trim(), phone: value.phone.trim() };
         const response = this.editing() && restaurant
           ? await this.api.updateRestaurant(restaurant.id, {
-              ...general, logo_url: value.logo_url || null, stripe_account_id: value.stripe_account_id || null,
+              ...general, logo_url: value.logo_url.trim() || null, stripe_account_id: value.stripe_account_id || null,
             })
           : await this.api.createRestaurant({
               ...general, admin_name: value.admin_name.trim(), admin_email: value.admin_email.trim().toLowerCase(),

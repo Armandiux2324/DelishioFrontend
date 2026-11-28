@@ -1,5 +1,6 @@
 export const settingsCopy = {
   es: {
+    timezoneSearch: 'Buscar zona horaria',
     title: 'Configuración del restaurante', subtitle: 'Preferencias de operación y administración',
     general: 'Información general', financial: 'Moneda y límites', loyalty: 'Puntos de lealtad',
     dual: 'Precios duales', payroll: 'Zona horaria y nómina',
@@ -22,6 +23,7 @@ export const settingsCopy = {
     decimals: 'decimales', required: 'Campo obligatorio.',
   },
   en: {
+    timezoneSearch: 'Search time zones',
     title: 'Restaurant settings', subtitle: 'Operation and administration preferences',
     general: 'General information', financial: 'Currency and limits', loyalty: 'Loyalty points',
     dual: 'Dual pricing', payroll: 'Time zone and payroll',

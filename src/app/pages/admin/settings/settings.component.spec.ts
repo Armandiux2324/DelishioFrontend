@@ -46,7 +46,7 @@ describe('Administrator restaurant settings', () => {
     expect(component['form'].controls.loyalty_factor.disabled).toBeTrue();
     expect(fixture.nativeElement.querySelector('[name=restaurant_id]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[name=stripe_account_id]')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('input,textarea,select').length).toBe(18);
+    expect(fixture.nativeElement.querySelectorAll('input,textarea,select').length).toBe(19);
   });
 
   it('sends only changed editable fields and preserves exact decimal strings', async () => {
@@ -60,6 +60,46 @@ describe('Administrator restaurant settings', () => {
 
   it('does not PATCH unchanged values', async () => {
     await component['save']();
+    expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
+  });
+
+  it('filters time zones without changing or losing the selected value', () => {
+    const search: HTMLInputElement = fixture.nativeElement.querySelector('#timezone-search');
+    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#setting-timezone');
+    expect(select.tagName).toBe('SELECT'); expect(select.options.length).toBeGreaterThan(400);
+    search.value = 'mexico city'; search.dispatchEvent(new Event('input')); fixture.detectChanges();
+    expect([...select.options].map(option => option.value)).toEqual(['', 'America/Mexico_City', 'America/New_York']);
+    expect(component['form'].controls.timezone.value).toBe('America/New_York');
+    select.value = 'America/Mexico_City'; select.dispatchEvent(new Event('change'));
+    expect(component['form'].controls.timezone.value).toBe('America/Mexico_City');
+    expect(component['form'].controls.timezone.valid).toBeTrue();
+  });
+
+  it('rejects unknown time zones and retains a server-provided alias', () => {
+    component['form'].controls.timezone.setValue('Invalid/Zone');
+    expect(component['form'].controls.timezone.invalid).toBeTrue();
+    component['populate']({...settings, timezone: 'US/Eastern'}); fixture.detectChanges();
+    expect(component['form'].controls.timezone.valid).toBeTrue();
+    expect(component['timezoneOptions']()).toContain('US/Eastern');
+  });
+
+  it('sends a selected zone but never sends its search filter', async () => {
+    component['timezoneSearch'].set('Mexico'); component['form'].controls.timezone.setValue('America/Mexico_City');
+    await component['save'](); expect(api.updateRestaurantSettings).toHaveBeenCalledOnceWith({timezone: 'America/Mexico_City'});
+  });
+
+  it('uses an integer courtesy limit and preserves zero and clearing as different values', async () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#setting-courtesy_daily_limit');
+    expect(input.type).toBe('number'); expect(input.step).toBe('1');
+    input.value = '0'; input.dispatchEvent(new Event('input')); await component['save']();
+    expect(api.updateRestaurantSettings.calls.mostRecent().args[0]).toEqual({courtesy_daily_limit: 0});
+    component['populate']({...settings, courtesy_daily_limit: 5}); fixture.detectChanges();
+    input.value = ''; input.dispatchEvent(new Event('input')); await component['save']();
+    expect(api.updateRestaurantSettings.calls.mostRecent().args[0]).toEqual({courtesy_daily_limit: null});
+  });
+
+  for (const value of [1.5, -1, 4294967296]) it('rejects numeric courtesy limit ' + value, async () => {
+    component['form'].controls.courtesy_daily_limit.setValue(value); await component['save']();
     expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
   });
 
@@ -130,13 +170,13 @@ describe('Administrator restaurant settings', () => {
     expect(fixture.nativeElement.textContent).toContain('La moneda no se puede cambiar');
   });
 
-  it('shows server timezone validation and allows correcting the input', async () => {
-    component['form'].controls.timezone.setValue('Invalid/Zone');
+  it('shows server timezone validation even for a listed zone', async () => {
+    component['form'].controls.timezone.setValue('America/Mexico_City');
     api.updateRestaurantSettings.and.rejectWith({ isAxiosError: true, response: { status: 422, data: { message: 'Zona inválida', errors: { timezone: ['Zona inválida'] } } } });
     await component['save']();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#error-timezone').textContent).toContain('Zona inválida');
-    expect(component['form'].controls.timezone.value).toBe('Invalid/Zone');
+    expect(component['form'].controls.timezone.value).toBe('America/Mexico_City');
   });
 
   it('restores saved values when discarding edits', () => {

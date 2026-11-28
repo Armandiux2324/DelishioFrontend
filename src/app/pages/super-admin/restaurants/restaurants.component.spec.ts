@@ -116,6 +116,19 @@ describe('Super Admin restaurants', () => {
     expect(api.updateRestaurant).not.toHaveBeenCalled();
   });
 
+  for (const logo of ['not-a-url', 'javascript:alert(1)', 'data:image/png;base64,AA', 'ftp://example.test/logo.png']) it('rejects unsupported logo ' + logo, async () => {
+    component['openEditor'](restaurant); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#restaurant-logo_url').type).toBe('url');
+    component['form'].controls.logo_url.setValue(logo); await component['save']();
+    expect(api.updateRestaurant).not.toHaveBeenCalled();
+  });
+
+  it('accepts and trims an HTTPS logo while keeping optional null behavior', async () => {
+    component['openEditor'](restaurant);
+    component['form'].controls.logo_url.setValue(' https://example.test/logo.png '); await component['save']();
+    expect(api.updateRestaurant.calls.mostRecent().args[1].logo_url).toBe('https://example.test/logo.png');
+  });
+
   for (const action of ['activate', 'suspend', 'delete'] as const) {
     it(`requires explicit confirmation to ${action}`, async () => {
       await component['showDetails'](restaurant);

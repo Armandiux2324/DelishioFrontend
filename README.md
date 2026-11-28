@@ -98,6 +98,10 @@ La edición consulta el registro actual y utiliza `PUT`. Laravel impide eliminar
 
 ## Configuración del restaurante (RFA-055)
 
+La zona horaria se elige con búsqueda y selector nativo sobre una lista IANA de `PHP DateTimeZone::ALL`, en `settings/timezones.ts`. La búsqueda no modifica la selección ni se envía a Laravel; se conserva cualquier alias válido que ya venga del servidor. El backend sigue validando la zona. Al actualizar la base de zonas del servidor, revisa también esa lista.
+
+Los límites diarios de cortesías y las cantidades enteras del Mesero, Cliente y ventas externas usan controles numéricos con paso 1 y mantienen sus límites y validadores. Vaciar el límite opcional envía `null`; cero conserva su significado. En promociones, la condición usa cantidad entera o texto decimal según su tipo. Los importes permanecen como cadenas decimales y el logo del Super Admin requiere una URL HTTP/HTTPS.
+
 Como Administrador, abre **Configuración** en la navegación o entra en `/admin/settings`. La página consulta la configuración del restaurante de la sesión y guarda mediante `PATCH /api/v1/admin/restaurant/configuration`, enviando solo los campos modificados.
 
 Incluye información general, moneda, límites, puntos, precios duales, zona horaria IANA y política de horas extra. Los decimales se conservan como texto para evitar redondeos al enviarlos. Los factores se requieren al habilitar puntos y el ajuste al habilitar precios duales; al deshabilitarlos se conservan los valores guardados. **Descartar cambios** restaura la última configuración cargada o guardada.

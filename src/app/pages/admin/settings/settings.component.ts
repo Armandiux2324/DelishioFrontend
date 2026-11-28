@@ -1,15 +1,16 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { NonNullableFormBuilder, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, NonNullableFormBuilder, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { RestaurantSettingsValues } from '../../../services/restaurant-settings.models';
 import { SessionService } from '../../../services/session.service';
 import { ApiFormState } from '../../../shared/forms/api-form-state';
 import { settingsCopy } from './settings-copy';
+import { restaurantTimezones } from './timezones';
 
 const decimal = (places: number, min: number, max: number): ValidatorFn => control => {
   const value = control.value;
-  if (value === '') return null;
+  if (value === '' || value === null) return null;
   const pattern = places === 0 ? /^\d+$/ : new RegExp('^\\d+(?:\\.\\d{1,' + places + '})?$');
   return pattern.test(String(value)) && Number(value) >= min && Number(value) <= max ? null : { decimal: { min, max, places } };
 };
@@ -36,6 +37,12 @@ export class SettingsComponent implements OnInit {
   protected readonly loaded = signal(false);
   protected readonly busy = computed(() => this.loadState.busy() || this.saveState.busy());
   private baseline: RestaurantSettingsValues | null = null;
+  protected readonly timezoneSearch = signal('');
+  protected timezoneOptions(): string[] {
+    const search = this.timezoneSearch().trim().toLowerCase().replaceAll(' ', '_');
+    const selected = this.form.controls.timezone.value;
+    return [...new Set([...(selected ? [selected] : []), ...restaurantTimezones.filter(zone => zone.toLowerCase().includes(search))])].sort();
+  }
   protected readonly form = this.builder.group({
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
     description: ['', descriptionBytes], address: ['', Validators.maxLength(255)],
@@ -46,10 +53,11 @@ export class SettingsComponent implements OnInit {
     loyalty_factor: ['', [Validators.required, decimal(4, 0.0001, 9999.9999)]],
     loyalty_redeem_value: ['', [Validators.required, decimal(4, 0.0001, 9999.9999)]],
     discount_limit_per_shift: ['', decimal(2, 0, 999999.99)],
-    courtesy_percentage: ['', decimal(2, 0, 100)], courtesy_daily_limit: ['', decimal(0, 0, 4294967295)],
+    courtesy_percentage: ['', decimal(2, 0, 100)], courtesy_daily_limit: this.builder.control<string | number | null>(null, decimal(0, 0, 4294967295)),
     dual_pricing_enabled: false,
     dual_pricing_percentage: ['', [Validators.required, decimal(2, 0, 100)]],
-    timezone: ['', [Validators.required, Validators.maxLength(64)]],
+    timezone: ['', [Validators.required, Validators.maxLength(64), (control: AbstractControl) =>
+      control.value === this.baseline?.timezone || (restaurantTimezones as readonly string[]).includes(control.value) ? null : {timezone: true}]],
     overtime_weekly_hours: ['', [Validators.required, decimal(2, 0, 168)]],
     overtime_multiplier: ['', [Validators.required, decimal(2, 1, 99.99)]],
   });
@@ -100,7 +108,7 @@ export class SettingsComponent implements OnInit {
     for (const key of Object.keys(raw) as (keyof typeof raw)[]) {
       if (this.form.controls[key].disabled) continue;
       const value = raw[key];
-      const normalized = typeof value === 'boolean' ? value : value.trim() || null;
+      const normalized = typeof value === 'boolean' ? value : String(value ?? '').trim() || null;
       const original = this.baseline![key];
       if (String(normalized ?? '') !== String(original ?? '')) {
         payload[key] = key === 'courtesy_daily_limit' && normalized !== null ? Number(normalized) : normalized;
@@ -125,9 +133,10 @@ export class SettingsComponent implements OnInit {
     this.baseline = { ...data };
     const values = Object.fromEntries(Object.keys(this.form.controls).map(key => {
       const value = data[key as keyof RestaurantSettingsValues];
-      return [key, typeof value === 'boolean' ? value : String(value ?? '')];
+      return [key, key === 'courtesy_daily_limit' ? value ?? null : typeof value === 'boolean' ? value : String(value ?? '')];
     }));
     this.form.reset(values);
+    this.timezoneSearch.set('');
     this.updateToggles();
   }
 

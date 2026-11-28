@@ -17,17 +17,25 @@
                   {{ text[field] }}
                 </label>
               } @else {
-                <label class="d-field" [class.wide]="field === 'description'" [for]="'setting-' + field">
-                  <span>{{ text[field] }} @if (['description', 'address', 'phone', 'logo_url', 'schedule', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'].includes(field)) { <small>· {{ text.optional }}</small> }</span>
+                <div class="d-field" [class.wide]="field === 'description'">
+                  <label [for]="'setting-' + field">{{ text[field] }} @if (['description', 'address', 'phone', 'logo_url', 'schedule', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'].includes(field)) { <small>· {{ text.optional }}</small> }</label>
                   @if (field === 'description') {
                     <textarea class="d-input" [id]="'setting-' + field" [name]="field" [formControlName]="field" [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title" rows="3"></textarea>
                   } @else if (field === 'currency') {
                     <select class="d-select" [id]="'setting-' + field" [name]="field" [formControlName]="field" required [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title"><option value="USD">USD</option><option value="MXN">MXN</option></select>
+                  } @else if (field === 'timezone') {
+                    <input id="timezone-search" class="d-input" type="search" [value]="timezoneSearch()" (input)="timezoneSearch.set($any($event.target).value)" [placeholder]="text.timezoneSearch" [attr.aria-label]="text.timezoneSearch" aria-controls="setting-timezone" autocomplete="off">
+                    <select class="d-select" id="setting-timezone" name="timezone" formControlName="timezone" required [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title">
+                      <option value="" disabled>{{ text.required }}</option>
+                      @for (zone of timezoneOptions(); track zone) { <option [value]="zone">{{ zone }}</option> }
+                    </select>
+                  } @else if (field === 'courtesy_daily_limit') {
+                    <input class="d-input" id="setting-courtesy_daily_limit" name="courtesy_daily_limit" formControlName="courtesy_daily_limit" type="number" inputmode="numeric" min="0" max="4294967295" step="1" [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title">
                   } @else {
                     <input class="d-input" [id]="'setting-' + field" [name]="field" [formControlName]="field"
                       [attr.aria-required]="['name', 'timezone', 'overtime_weekly_hours', 'overtime_multiplier', 'loyalty_factor', 'loyalty_redeem_value', 'dual_pricing_percentage'].includes(field) && control.enabled"
                       [type]="field === 'logo_url' ? 'url' : field === 'phone' ? 'tel' : 'text'"
-                      [attr.inputmode]="['loyalty_factor', 'loyalty_redeem_value', 'discount_limit_per_shift', 'courtesy_percentage', 'dual_pricing_percentage', 'overtime_weekly_hours', 'overtime_multiplier'].includes(field) ? 'decimal' : field === 'courtesy_daily_limit' ? 'numeric' : null"
+                      [attr.inputmode]="['loyalty_factor', 'loyalty_redeem_value', 'discount_limit_per_shift', 'courtesy_percentage', 'dual_pricing_percentage', 'overtime_weekly_hours', 'overtime_multiplier'].includes(field) ? 'decimal' : null"
                       [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title" autocomplete="off">
                   }
                   <span class="d-field-error" [id]="'error-' + field">
@@ -37,7 +45,7 @@
                     }
                     @for (message of saveState.error()?.fields?.[field] ?? []; track $index) { <span>{{ message }}</span> }
                   </span>
-                </label>
+                </div>
               }
             }
           </div>

@@ -81,7 +81,7 @@
     </label>
     @if (editing()) {
     <label class="d-field" for="restaurant-logo_url">{{ text.logo }} · {{ text.optional }}
-      <input class="d-input" id="restaurant-logo_url" name="logo_url" type="text" formControlName="logo_url" maxlength="255"
+      <input class="d-input" id="restaurant-logo_url" name="logo_url" type="url" formControlName="logo_url" maxlength="255"
         [attr.aria-invalid]="(form.controls.logo_url.invalid && form.controls.logo_url.touched) || !!formState.error()?.fields?.['logo_url']" aria-describedby="restaurant-form-feedback">
     </label>
     <label class="d-field" for="restaurant-stripe_account_id">{{ text.stripe }} · {{ text.optional }}

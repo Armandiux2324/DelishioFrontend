@@ -23,5 +23,17 @@ it('requires deletion confirmation and handles DELETE 204 with page clamping',as
 it('preserves a failed deletion for retry',async()=>{component['prepareDelete'](promotion);api.deletePromotion.and.rejectWith(new Error('offline'));await component['remove']();expect(fixture.nativeElement.querySelectorAll('dialog')[1].open).toBeTrue();expect(component['promotions']()).toEqual([promotion]);});
 it('blocks duplicate saves while pending',async()=>{await create();let finish!:(value:never)=>void;api.createPromotion.and.returnValue(new Promise(resolve=>finish=resolve));const pending=component['save']();await component['save']();expect(api.createPromotion).toHaveBeenCalledTimes(1);finish(response({data:promotion}));await pending;});
 it('ignores a late response from a different session',async()=>{let finish!:(value:never)=>void;api.getPromotions.and.returnValue(new Promise(resolve=>finish=resolve));const pending=component['loadPage'](2);session.start({access_token:'admin-b',user:session.user!});finish(page([]));await pending;expect(component['promotions']()).toEqual([promotion]);});
+it('switches condition input between whole product quantity and exact monetary text',async()=>{
+ await create();component['form'].controls.condition_type.setValue('product_quantity');component['updateCondition']();fixture.detectChanges();
+ const input:HTMLInputElement=fixture.nativeElement.querySelector('#promotion-condition_value');expect(input.type).toBe('number');expect(input.step).toBe('1');
+ input.value='1.5';input.dispatchEvent(new Event('input'));await component['save']();expect(api.createPromotion).not.toHaveBeenCalled();
+ input.value='2';input.dispatchEvent(new Event('input'));await component['save']();expect(api.createPromotion.calls.mostRecent().args[0].condition_value).toBe('2');
+ await create();component['form'].controls.condition_type.setValue('min_amount');component['updateCondition']();fixture.detectChanges();expect(input.type).toBe('text');
+ input.value='10.25';input.dispatchEvent(new Event('input'));await component['save']();expect(api.createPromotion.calls.mostRecent().args[0].condition_value).toBe('10.25');
+});
+it('disables the condition input for category discounts and submits null',async()=>{
+ await create();component['form'].patchValue({condition_type:'category_discount',category_ids:[10]});component['updateCondition']();fixture.detectChanges();
+ expect(fixture.nativeElement.querySelector('#promotion-condition_value')).toBeNull();expect(component['form'].controls.condition_value.disabled).toBeTrue();await component['save']();expect(api.createPromotion.calls.mostRecent().args[0].condition_value).toBeNull();
+});
 it('clears denied access and returns to login',async()=>{const navigate=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);api.getPromotions.and.rejectWith({isAxiosError:true,response:{status:403}});await component['loadPage'](1);expect(session.token).toBeNull();expect(navigate).toHaveBeenCalledWith(['/login']);});
 });

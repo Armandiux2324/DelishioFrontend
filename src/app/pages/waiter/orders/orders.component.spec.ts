@@ -21,6 +21,12 @@ describe('Waiter orders',()=>{
  for(const value of ['', '-1','1.001','1e2','100000000'])it('rejects invalid delivery fee '+value,async()=>{component['openCreate']();component['createForm'].patchValue({service_type:'delivery',delivery_fee:value});component['updateService']();await component['create']();expect(api.createWaiterOrder).not.toHaveBeenCalled();});
  it('keeps a closed cash-register conflict visible',async()=>{component['openCreate']();component['createForm'].controls.table_number.setValue('A');api.createWaiterOrder.and.rejectWith({isAxiosError:true,response:{status:409,data:{message:'Caja cerrada'}}});await component['create']();expect(component['actionState'].error()?.status).toBe(409);expect(fixture.nativeElement.querySelectorAll('dialog')[0].open).toBeTrue();});
  async function openItem(){await component['show'](7);await component['openItem']();component['itemForm'].patchValue({menu_item_id:'3',quantity:'2',modifiers:' No salt ',kitchen_notes:' Warm '});}
+ it('accepts native integer input, rejects fractions and clearing, and sends a numeric quantity',async()=>{
+   await openItem();fixture.detectChanges();const input:HTMLInputElement=fixture.nativeElement.querySelector('#order-quantity');
+   expect(input.type).toBe('number');expect(input.step).toBe('1');expect(input.min).toBe('1');
+   for(const value of ['1.5','']){input.value=value;input.dispatchEvent(new Event('input'));await component['saveItem']();expect(api.addWaiterOrderItem).not.toHaveBeenCalled();}
+   input.value='3';input.dispatchEvent(new Event('input'));await component['saveItem']();expect(api.addWaiterOrderItem.calls.mostRecent().args[1].quantity).toBe(3);
+ });
  it('loads every menu page through the waiter endpoint',async()=>{await component['show'](7);api.getWaiterMenu.and.returnValues(Promise.resolve(page([{id:3}],1,2)),Promise.resolve(page([{id:4}],2,2)));await component['openItem']();expect(api.getWaiterMenu.calls.allArgs()).toEqual([[1],[2]]);expect(component['menu']().length).toBe(2);});
  it('adds only quantity and notes with the menu identity',async()=>{await openItem();await component['saveItem']();expect(api.addWaiterOrderItem).toHaveBeenCalledOnceWith(7,{menu_item_id:3,quantity:2,modifiers:'No salt',kitchen_notes:'Warm'});});
  for(const value of ['0','-1','1.5','1e2','2147483648'])it('rejects invalid quantity '+value,async()=>{await openItem();component['itemForm'].controls.quantity.setValue(value);await component['saveItem']();expect(api.addWaiterOrderItem).not.toHaveBeenCalled();});
