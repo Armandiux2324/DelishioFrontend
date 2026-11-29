@@ -1,6 +1,11 @@
 <main class="layout" [attr.lang]="language()" [attr.aria-busy]="busy()">
   @let text = t();
   @let links = account();
+  <aside class="hero" aria-hidden="true">
+    <img src="/images/login-restaurant.jpg" alt="" fetchpriority="high">
+    <div class="hero-copy"><span>DELISHIO</span><p>{{ text.hero }}</p></div>
+  </aside>
+  <div class="auth-panel">
   <header class="top"><strong>Delishio</strong>
     <label class="d-field">Idioma / Language
       <select class="d-select" [ngModel]="language()" (ngModelChange)="language.set($event)">
@@ -11,7 +16,9 @@
   @if (busy()) { <p role="status">{{ text.working }}</p> }
   @if (failed()) { <p role="alert">{{ state.error()?.message ?? (ticket() ? text.codeError : text.credentials) }}</p> }
   <section class="card" aria-labelledby="access-title">
+    <p class="eyebrow">{{ text.welcome }}</p>
     <h1 id="access-title">{{ text.title }}</h1>
+    <p class="subtitle">{{ text.subtitle }}</p>
     @if (ticket()) {
       <form #verification="ngForm" (ngSubmit)="verify(code.value)">
         <label class="d-field">{{ text.code }}<input class="d-input" #code name="code" ngModel required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
@@ -21,7 +28,18 @@
     } @else {
       <form #credentials="ngForm" (ngSubmit)="signIn(login.value, password)">
         <label class="d-field">{{ text.login }}<input class="d-input" #login name="login" ngModel required autocomplete="username" maxlength="255"></label>
-        <label class="d-field">{{ text.password }}<input class="d-input" type="password" name="password" [(ngModel)]="password" required autocomplete="current-password"></label>
+        <div class="d-field">
+          <label for="login-password">{{ text.password }}</label>
+          <div class="password-field">
+            <input class="d-input" id="login-password" [type]="passwordVisible() ? 'text' : 'password'"
+              name="password" [(ngModel)]="password" required autocomplete="current-password">
+            <button dButton variant="ghost" type="button" aria-controls="login-password"
+              [attr.aria-label]="passwordVisible() ? text.hidePassword : text.showPassword"
+              [attr.aria-pressed]="passwordVisible()" (click)="passwordVisible.set(!passwordVisible())">
+              <svg [lucideIcon]="passwordVisible() ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div>
         <button dButton type="submit" [disabled]="busy() || credentials.invalid">{{ text.title }}</button>
       </form>
     }
@@ -31,4 +49,5 @@
     <a routerLink="/verify-email" [state]="{ locale: language() }">{{ links.verifyLink }}</a>
     <a routerLink="/forgot-password" [state]="{ locale: language() }">{{ links.forgotLink }}</a>
   </nav>
+  </div>
 </main>

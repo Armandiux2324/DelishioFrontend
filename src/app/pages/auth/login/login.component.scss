@@ -1,8 +1,22 @@
 :host { display: block; min-height: 100dvh; color: var(--d-ink); background: var(--d-surface); font-family: var(--d-font); }
-.layout { box-sizing: border-box; width: min(100% - 2rem, 30rem); margin: 0 auto; padding: clamp(2rem, 8vh, 5rem) 0; }
+.layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100dvh; background: var(--d-panel); }
+.hero { position: relative; min-height: 100%; overflow: hidden; background: #142125; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,#101b2520 20%,#0c1722db); }
+.hero-copy { position: absolute; z-index: 1; bottom: 10%; inset-inline: 10%; color: white; }
+.hero-copy span { font-size: .8rem; letter-spacing: .2em; }
+.hero-copy p { max-width: 10ch; font-size: clamp(2.5rem,4.5vw,4.5rem); line-height: 1.05; font-weight: 650; letter-spacing: -.04em; margin: 1.25rem 0 0; }
+.auth-panel { box-sizing: border-box; width: min(100%, 34rem); margin: auto; padding: clamp(1.5rem,4vw,4rem); }
+.card { border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+.eyebrow { font-size: .75rem; color: var(--d-brand); font-weight: 650; text-transform: uppercase; letter-spacing: .08em; }
+.subtitle { color: var(--d-muted); line-height: 1.6; }
+.password-field { position: relative; }
+.password-field input { padding-inline-end: 3.5rem; }
+.password-field button { position: absolute; inset-inline-end: .25rem; top: 50%; transform: translateY(-50%); padding: .6rem; }
+@media(max-width:48rem) { .layout { grid-template-columns: 1fr; } .hero { min-height: 12rem; } .hero-copy { bottom: 1.5rem; } .hero-copy p { font-size: 2rem; max-width: 20ch; margin: .6rem 0 0; } .auth-panel { padding: 1.5rem; } }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
 .top strong { font-size: 1.375rem; letter-spacing: -.04em; }
-.card { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: var(--d-radius-lg); padding: clamp(1.25rem, 5vw, 2rem); box-shadow: var(--d-shadow); }
+.card { background: var(--d-panel); }
 h1 { margin: 0; font-size: 1.875rem; line-height: 1.2; letter-spacing: -.035em; }
 form { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
 [role=alert] { color: var(--d-danger); }

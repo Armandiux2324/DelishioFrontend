@@ -63,16 +63,11 @@ describe('Administrator restaurant settings', () => {
     expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
   });
 
-  it('filters time zones without changing or losing the selected value', () => {
-    const search: HTMLInputElement = fixture.nativeElement.querySelector('#timezone-search');
-    const select: HTMLSelectElement = fixture.nativeElement.querySelector('#setting-timezone');
-    expect(select.tagName).toBe('SELECT'); expect(select.options.length).toBeGreaterThan(400);
-    search.value = 'mexico city'; search.dispatchEvent(new Event('input')); fixture.detectChanges();
-    expect([...select.options].map(option => option.value)).toEqual(['', 'America/Mexico_City', 'America/New_York']);
-    expect(component['form'].controls.timezone.value).toBe('America/New_York');
-    select.value = 'America/Mexico_City'; select.dispatchEvent(new Event('change'));
-    expect(component['form'].controls.timezone.value).toBe('America/Mexico_City');
-    expect(component['form'].controls.timezone.valid).toBeTrue();
+  it('uses only the timezone select without a separate search box', () => {
+    expect(fixture.nativeElement.querySelector('#timezone-search')).toBeNull();
+    const select:HTMLSelectElement=fixture.nativeElement.querySelector('#setting-timezone');
+    expect(select.options.length).toBeGreaterThan(400);expect(select.value).toBe('America/New_York');
+    select.value='America/Mexico_City';select.dispatchEvent(new Event('change'));expect(component['form'].controls.timezone.value).toBe('America/Mexico_City');
   });
 
   it('rejects unknown time zones and retains a server-provided alias', () => {
@@ -84,7 +79,7 @@ describe('Administrator restaurant settings', () => {
   });
 
   it('sends a selected zone but never sends its search filter', async () => {
-    component['timezoneSearch'].set('Mexico'); component['form'].controls.timezone.setValue('America/Mexico_City');
+    component['form'].controls.timezone.setValue('America/Mexico_City');
     await component['save'](); expect(api.updateRestaurantSettings).toHaveBeenCalledOnceWith({timezone: 'America/Mexico_City'});
   });
 
@@ -219,6 +214,39 @@ describe('Administrator restaurant settings', () => {
     expect(component['form'].controls.name.value).toBe('Restaurant A');
   });
 
+  it('submits opening and closing hours in the backend schedule format', async () => {
+    component['hours'].setValue({opens_at:'09:00',closes_at:'23:00'}); component['hours'].markAsDirty(); await component['save']();
+    expect(api.updateRestaurantSettings).toHaveBeenCalledOnceWith({schedule:'09:00 - 23:00'});
+  });
+  it('rejects an incomplete hours pair', async () => {
+    component['hours'].controls.opens_at.setValue('09:00'); await component['save'](); expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
+  });
+  it('rejects programs returning 100 percent or more', async () => {
+    component['form'].patchValue({loyalty_enabled:true,loyalty_factor:100,loyalty_redeem_value:100}); component['updateToggles']();
+    await component['save'](); expect(component['form'].hasError('loyaltyRatio')).toBeTrue(); expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
+  });
+  it('explains independent fractional earning and redemption in MXN', () => {
+    component['form'].patchValue({currency:'MXN',loyalty_enabled:true,loyalty_factor:.1,loyalty_redeem_value:10}); component['updateToggles']();
+    expect(component['loyaltyExample']()).toContain('500 MXN'); expect(component['loyaltyExample']()).toContain('50 puntos');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.loyalty-example').textContent).toContain('50 puntos');
+    expect(fixture.nativeElement.textContent).toContain(component['text'].factorHelp);
+    expect(fixture.nativeElement.textContent).toContain(component['text'].redemptionHelp);
+  });
+  it('requires confirmation before changing the value of existing points', async () => {
+    component['populate']({...settings,loyalty_enabled:true,loyalty_factor:'1',loyalty_redeem_value:'100'}); fixture.detectChanges();
+    component['form'].controls.loyalty_redeem_value.setValue(200); await component['save']();
+    expect(api.updateRestaurantSettings).not.toHaveBeenCalled(); expect(fixture.nativeElement.querySelector('dialog').open).toBeTrue();
+    await component['save'](true); expect(api.updateRestaurantSettings).toHaveBeenCalledOnceWith({loyalty_redeem_value:'200'});
+  });
+  it('accepts a PNG file and rejects unsupported formats before uploading', async () => {
+    const file=new File(['png'],'logo.png',{type:'image/png'});
+    component['chooseLogo']({target:{files:[file]}} as unknown as Event); expect(component['logoFile']()).toBe(file);
+    await component['save'](); expect(api.updateRestaurantSettings).toHaveBeenCalledOnceWith({},file);
+    expect(component['logoFile']()).toBeNull(); expect(component['logoPreview']()).toBe('');
+    component['chooseLogo']({target:{files:[new File(['svg'],'bad.svg',{type:'image/svg+xml'})]}} as unknown as Event);
+    expect(component['logoFile']()).toBeNull(); expect(component['logoError']()).not.toBe('');
+  });
   it('clears rejected access and navigates to login', async () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
     api.getRestaurantSettings.and.rejectWith({ isAxiosError: true, response: { status: 403 } });

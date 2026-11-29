@@ -313,6 +313,19 @@ Cada registro usa `Idempotency-Key`. Durante el envío se bloquean solicitudes s
 
 Se registran devoluciones **ya realizadas**: esta pantalla no ejecuta pagos/reembolsos ni repone inventario. El reporte de productos y su XLSX existentes consultan los registros del backend por fecha de devolución.
 
+### Acceso y configuración del restaurante
+
+El login usa una imagen local y un formulario con control para mostrar u ocultar
+la contraseña. Fotografía: [Unsplash](https://unsplash.com/photos/a-room-with-tables-and-chairs-e4B5AvA7Jqo).
+La imagen se incluye entre los recursos estáticos de la PWA.
+
+La configuración permite subir un logo PNG/JPG de hasta 2 MB, seleccionar las
+horas de apertura y cierre y configurar los puntos con un ejemplo del consumo,
+los puntos ganados y su descuento equivalente. Cambiar el valor de canje requiere
+confirmación porque modifica el valor de los saldos existentes. El backend debe
+tener `APP_URL` correcto, el enlace `php artisan storage:link` y la migración de
+puntos enteros aplicada. La migración se detiene si existen puntos fraccionarios.
+
 ### Instalación como PWA
 
 La compilación de producción incluye manifest, iconos de 192/512 px, icono maskable, acceso de inicio para iOS y el service worker oficial de Angular. Se instala una sola aplicación Delishio; el acceso a cada rol conserva las rutas y permisos existentes.

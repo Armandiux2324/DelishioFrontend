@@ -13,12 +13,14 @@ const labels = {
     code: 'Código de verificación', verify: 'Verificar código', back: 'Volver',
     working: 'Cargando…', credentials: 'No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.',
     codeError: 'No se pudo verificar el código. Inténtalo de nuevo o vuelve a iniciar sesión.',
+    showPassword: 'Mostrar contraseña', hidePassword: 'Ocultar contraseña', welcome: 'Bienvenido de nuevo', subtitle: 'Ingresa a tu espacio de trabajo.', hero: 'Cada servicio, bajo control.',
   },
   en: {
     title: 'Sign in', login: 'Username or email', password: 'Password',
     code: 'Verification code', verify: 'Verify code', back: 'Back',
     working: 'Loading…', credentials: 'Unable to sign in. Check your details and try again.',
     codeError: 'Unable to verify the code. Try again or sign in again.',
+    showPassword: 'Show password', hidePassword: 'Hide password', welcome: 'Welcome back', subtitle: 'Sign in to your workspace.', hero: 'Every service, in sync.',
   },
 };
 
@@ -33,6 +35,7 @@ export class LoginComponent {
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   protected password = '';
+  protected readonly passwordVisible = signal(false);
   private readonly navigation = (inject(Location).getState() ?? {}) as { locale?: string };
   protected readonly language = signal<'es' | 'en'>(this.navigation.locale === 'en' ? 'en' : 'es');
   protected readonly t = computed(() => labels[this.language()]);
@@ -44,6 +47,7 @@ export class LoginComponent {
 
   protected async signIn(login: string, password: string): Promise<void> {
     this.password = '';
+    this.passwordVisible.set(false);
     await this.run(async () => {
       const { data } = await this.api.login(login, password, this.language());
       if ('requires_2fa' in data) {

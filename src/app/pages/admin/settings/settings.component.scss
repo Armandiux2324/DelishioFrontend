@@ -12,3 +12,5 @@ textarea { resize: vertical; min-height: 7rem; }
 fieldset { display: grid; gap: 1.5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
 input:disabled { opacity: .6; }
 @media (max-width: 40rem) { .fields { grid-template-columns: 1fr; } .actions .d-button { flex: 1 1 auto; } }
+
+.logo-preview{max-width:10rem;max-height:7rem;object-fit:contain;border-radius:.75rem}.hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.loyalty-example{padding:1rem;border-radius:.75rem;background:var(--d-neutral-soft);font-weight:600}

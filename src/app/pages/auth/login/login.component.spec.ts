@@ -20,6 +20,15 @@ describe('LoginComponent', () => {
     user: { id: 1, name: 'Mesero', user_type: 'employee', locale: 'es', employee: { role: 'waiter' } },
   };
 
+  it('shows and hides the password without submitting credentials', () => {
+    const input = view.querySelector<HTMLInputElement>('#login-password')!;
+    input.value = 'Secret123!'; input.dispatchEvent(new Event('input'));
+    const toggle = view.querySelector<HTMLButtonElement>('[aria-controls="login-password"]')!;
+    expect(input.type).toBe('password'); toggle.click(); fixture.detectChanges();
+    expect(input.type).toBe('text'); expect(input.value).toBe('Secret123!'); expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    toggle.click(); fixture.detectChanges(); expect(input.type).toBe('password'); expect(api.login).not.toHaveBeenCalled();
+  });
+
   beforeEach(fakeAsync(() => {
     sessionStorage.removeItem('delishio.access_token');
     api = jasmine.createSpyObj<ApiService>('ApiService', ['login', 'verifyTwoFactor', 'logout']);

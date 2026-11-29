@@ -14,3 +14,10 @@ strong { display: block; font-size: 1.125rem; letter-spacing: -.025em; }
 
 .profile-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: var(--d-brand); text-decoration: none; }
 .profile-link:focus-visible { outline: 3px solid var(--d-brand); outline-offset: 3px; border-radius: .5rem; }
+
+.sidebar-logout { padding-block: .75rem; }
+.sidebar-logout button { width:100%; justify-content:flex-start; }
+@media (min-width: 48rem) and (max-width: 75rem) {
+  .sidebar-logout button { justify-content: center; padding-inline: .5rem; }
+  .sidebar-logout button span { display: none; }
+}

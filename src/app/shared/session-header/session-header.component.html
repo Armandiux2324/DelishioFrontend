@@ -1,4 +1,5 @@
 @let english = session.user?.locale === 'en';
+@if (sidebar) {<div class="sidebar-logout"><ng-container [ngTemplateOutlet]="logoutButton" /></div>} @else {
 <header [class.compact]="compact">
   <div class="brand">
     @if (!compact) { <strong>Delishio</strong> }
@@ -9,12 +10,17 @@
       <svg lucideIcon="user-round" [size]="18" aria-hidden="true"></svg>
       <span class="name">{{ (session.session$ | async)?.user?.name }}</span>
     </a>
-    <button dButton variant="ghost" type="button" [disabled]="busy()" (click)="logout()" [attr.aria-busy]="busy()">
-      <svg lucideIcon="log-out" [size]="18" aria-hidden="true"></svg>
-      <span>{{ english ? 'Sign out' : 'Cerrar sesión' }}</span>
-    </button>
+    @if (showLogout) {<ng-container [ngTemplateOutlet]="logoutButton" />}
   </div>
 </header>
+}
 @if (failed()) {
   <app-feedback kind="error" [message]="english ? 'Unable to sign out. Try again.' : 'No se pudo cerrar la sesión. Inténtalo de nuevo.'" />
 }
+
+<ng-template #logoutButton>
+    <button dButton variant="ghost" type="button" [disabled]="busy()" (click)="logout()" [attr.aria-busy]="busy()" [attr.aria-label]="english ? 'Sign out' : 'Cerrar sesión'">
+      <svg lucideIcon="log-out" [size]="18" aria-hidden="true"></svg>
+      <span>{{ english ? 'Sign out' : 'Cerrar sesión' }}</span>
+    </button>
+</ng-template>

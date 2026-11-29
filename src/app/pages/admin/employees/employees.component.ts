@@ -28,7 +28,7 @@ export class EmployeesComponent implements OnInit,OnDestroy {
  @ViewChild('editor',{static:true})protected editor!:DialogComponent;@ViewChild('confirmation',{static:true})protected confirmation!:DialogComponent;@ViewChild('pinSheet',{static:true})protected pinSheet!:DialogComponent;@ViewChild('addButton',{static:true})private addButton!:ElementRef<HTMLButtonElement>;
  ngOnInit():void{void this.loadPage(1);}
  ngOnDestroy():void{this.clearSecrets();this.generatedPin.set(null);}
- protected async loadPage(page:number):Promise<void>{if(this.busy()||!Number.isSafeInteger(page)||page<1)return;await this.request(this.loadState,async token=>{let response=await this.api.getEmployees(page);if(response.data.meta.current_page>response.data.meta.last_page)response=await this.api.getEmployees(response.data.meta.last_page);if(this.session.token!==token)return;this.employees.set(response.data.data);this.pagination.set(response.data.meta);});}
+ protected async loadPage(page:number):Promise<void>{if(this.busy()||!Number.isSafeInteger(page)||page<1)return;await this.request(this.loadState,async token=>{let response=await this.api.getEmployees(page,true);if(response.data.meta.current_page>response.data.meta.last_page)response=await this.api.getEmployees(response.data.meta.last_page,true);if(this.session.token!==token)return;this.employees.set(response.data.data);this.pagination.set(response.data.meta);});}
  protected async openEditor(employee?:Employee):Promise<void>{
   if(this.busy())return;this.notice.set('');this.ready.set(false);this.clearSecrets();this.selected.set(employee??null);this.editor.open();
   await this.request(this.actionState,async token=>{

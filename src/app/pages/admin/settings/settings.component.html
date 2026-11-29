@@ -11,6 +11,7 @@
           <div class="fields">
             @for (field of group.fields; track field) {
               @let control = form.controls[field];
+              @let limits = numericFields[field];
               @if (field === 'loyalty_enabled' || field === 'dual_pricing_enabled') {
                 <label class="toggle wide" [for]="'setting-' + field">
                   <input [id]="'setting-' + field" [name]="field" type="checkbox" [formControlName]="field" (change)="updateToggles()" [attr.aria-describedby]="'hint-' + group.title">
@@ -18,26 +19,36 @@
                 </label>
               } @else {
                 <div class="d-field" [class.wide]="field === 'description'">
-                  <label [for]="'setting-' + field">{{ text[field] }} @if (['description', 'address', 'phone', 'logo_url', 'schedule', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'].includes(field)) { <small>· {{ text.optional }}</small> }</label>
+                  <label [for]="field === 'schedule' ? 'setting-opens' : 'setting-' + field">{{ text[field] }} @if (['description', 'address', 'phone', 'logo_url', 'schedule', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'].includes(field)) { <small>· {{ text.optional }}</small> }</label>
                   @if (field === 'description') {
                     <textarea class="d-input" [id]="'setting-' + field" [name]="field" [formControlName]="field" [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title" rows="3"></textarea>
+                  } @else if (field === 'logo_url') {
+                    <input #logoInput class="d-input" id="setting-logo_url" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" (change)="chooseLogo($event)" aria-describedby="logo-help">
+                    <small id="logo-help">{{ text.logoHelp }} {{ logoFile()?.name }}</small>
+                    @if (logoError()) {<span class="d-field-error" role="alert">{{ logoError() }}</span>}
+                    @if (logoPreview() || form.controls.logo_url.value) {<img class="logo-preview" [src]="logoPreview() || form.controls.logo_url.value" [alt]="text.logo_url">}
+                  } @else if (field === 'schedule') {
+                    <div class="hours" [formGroup]="hours"><label class="d-field" for="setting-opens">{{ text.opens }}<input class="d-input" id="setting-opens" type="time" formControlName="opens_at"></label><label class="d-field" for="setting-closes">{{ text.closes }}<input class="d-input" id="setting-closes" type="time" formControlName="closes_at"></label></div>
+                    @if (hours.invalid && hours.touched) {<span class="d-field-error" role="alert">{{ text.hoursPair }}</span>}
+                    @if (form.controls.schedule.value) {<small>{{ text.currentSchedule }} {{ form.controls.schedule.value }}</small>}
                   } @else if (field === 'currency') {
                     <select class="d-select" [id]="'setting-' + field" [name]="field" [formControlName]="field" required [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title"><option value="USD">USD</option><option value="MXN">MXN</option></select>
                   } @else if (field === 'timezone') {
-                    <input id="timezone-search" class="d-input" type="search" [value]="timezoneSearch()" (input)="timezoneSearch.set($any($event.target).value)" [placeholder]="text.timezoneSearch" [attr.aria-label]="text.timezoneSearch" aria-controls="setting-timezone" autocomplete="off">
                     <select class="d-select" id="setting-timezone" name="timezone" formControlName="timezone" required [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title">
                       <option value="" disabled>{{ text.required }}</option>
                       @for (zone of timezoneOptions(); track zone) { <option [value]="zone">{{ zone }}</option> }
                     </select>
-                  } @else if (field === 'courtesy_daily_limit') {
-                    <input class="d-input" id="setting-courtesy_daily_limit" name="courtesy_daily_limit" formControlName="courtesy_daily_limit" type="number" inputmode="numeric" min="0" max="4294967295" step="1" [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title">
+                  } @else if (limits) {
+                    <input class="d-input" [id]="'setting-' + field" [name]="field" [formControlName]="field" type="number" [min]="limits.min" [max]="limits.max" [step]="limits.step" [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title">
                   } @else {
                     <input class="d-input" [id]="'setting-' + field" [name]="field" [formControlName]="field"
                       [attr.aria-required]="['name', 'timezone', 'overtime_weekly_hours', 'overtime_multiplier', 'loyalty_factor', 'loyalty_redeem_value', 'dual_pricing_percentage'].includes(field) && control.enabled"
-                      [type]="field === 'logo_url' ? 'url' : field === 'phone' ? 'tel' : 'text'"
+                      [type]="field === 'phone' ? 'tel' : 'text'"
                       [attr.inputmode]="['loyalty_factor', 'loyalty_redeem_value', 'discount_limit_per_shift', 'courtesy_percentage', 'dual_pricing_percentage', 'overtime_weekly_hours', 'overtime_multiplier'].includes(field) ? 'decimal' : null"
                       [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]" [attr.aria-describedby]="'error-' + field + ' hint-' + group.title" autocomplete="off">
                   }
+                  @if (field === 'loyalty_factor') { <small>{{ text.factorHelp }} {{ text.factorFuture }}</small> }
+                  @if (field === 'loyalty_redeem_value') { <small>{{ text.redemptionHelp }}</small> }
                   <span class="d-field-error" [id]="'error-' + field">
                     @if (control.invalid && control.touched) {
                       @if (control.getError('decimal'); as range) { {{ range.min }}–{{ range.max }} · {{ range.places }} {{ text.decimals }} }
@@ -49,14 +60,20 @@
               }
             }
           </div>
+          @if (group.title === 'loyalty' && form.controls.loyalty_enabled.value) {
+            <p class="hint loyalty-example">{{ loyaltyExample() }}</p>
+            @if (form.hasError('loyaltyRatio')) { <p class="d-field-error" role="alert">{{ text.ratioError }}</p> }
+          }
         </section></app-panel>
       }
     </fieldset>
     <app-form-feedback id="settings-save" [state]="saveState" [english]="locale === 'en'" />
     @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
     <div class="actions">
-      <button dButton variant="secondary" type="button" [disabled]="busy() || form.pristine" (click)="reset()">{{ text.reset }}</button>
-      <button dButton type="submit" [disabled]="busy() || form.pristine">{{ text.save }}</button>
+      <button dButton variant="secondary" type="button" [disabled]="busy() || (form.pristine && hours.pristine && !logoFile())" (click)="reset()">{{ text.reset }}</button>
+      <button dButton type="submit" [disabled]="busy() || (form.pristine && hours.pristine && !logoFile())">{{ text.save }}</button>
     </div>
   </form>
 }
+
+<app-dialog #loyaltyConfirmation [title]="text.redemptionConfirm" [closeLabel]="text.cancel" [busy]="busy()"><p>{{ text.redemptionWarning }}</p><div class="actions"><button dButton variant="secondary" type="button" (click)="loyaltyConfirmation.close()">{{ text.cancel }}</button><button dButton type="button" (click)="save(true)">{{ text.save }}</button></div></app-dialog>

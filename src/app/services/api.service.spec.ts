@@ -32,6 +32,14 @@ describe('ApiService using Axios', () => {
     session.clear();
   });
 
+  it('uploads restaurant logos with method override and preserves false, zero and null settings', async () => {
+    const file=new File(['png'],'logo.png',{type:'image/png'});
+    await api.updateRestaurantSettings({loyalty_enabled:false,courtesy_daily_limit:0,address:null},file);
+    const config=adapter.calls.mostRecent().args[0], body=config.data as FormData;
+    expect(config.method).toBe('post'); expect(body.get('_method')).toBe('PATCH'); expect(body.get('logo')).toBe(file);
+    expect(body.get('loyalty_enabled')).toBe('0'); expect(body.get('courtesy_daily_limit')).toBe('0'); expect(body.get('address')).toBe('');
+  });
+
   it('uses scoped admin return endpoints and sends the idempotency key as a header', async () => {
     await api.getReturnableOrderItems(7);
     expect(adapter.calls.mostRecent().args[0].url).toBe('/admin/orders/7/items');

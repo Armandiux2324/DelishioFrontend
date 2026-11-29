@@ -33,6 +33,13 @@ describe('ProfileComponent', () => {
 
   afterEach(() => session.clear());
 
+  it('keeps administrator navigation and sign out in the sidebar on profile', () => {
+    session.start({access_token:'admin-token',user:{id:2,name:'Admin',user_type:'employee',locale:'es',employee:{role:'admin'}}}); mount();
+    expect(view.querySelector('aside app-navigation')).not.toBeNull();
+    expect(view.querySelector('aside app-session-header button')?.textContent).toContain('Cerrar sesión');
+    expect(view.querySelector('.topbar app-session-header button')).toBeNull();
+  });
+
   function mount(): void {
     fixture = TestBed.createComponent(ProfileComponent);
     view = fixture.nativeElement;

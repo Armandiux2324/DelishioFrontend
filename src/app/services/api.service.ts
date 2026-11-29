@@ -116,7 +116,7 @@ export class ApiService {
   updateMenuItem(id: number, payload: Partial<MenuItemPayload>) { return this.client.put<{ data: MenuItem }>('/admin/menu-items/' + id, payload, this.auth()); }
   deleteMenuItem(id: number) { return this.client.delete<void>('/admin/menu-items/' + id, this.auth()); }
 
-  getEmployees(page = 1) { return this.client.get<EmployeePage>('/admin/employees', { ...this.auth(), params: { page } }); }
+  getEmployees(page = 1, excludeSelf = false) { return this.client.get<EmployeePage>('/admin/employees', { ...this.auth(), params: { page, ...(excludeSelf ? {exclude_self: 1} : {}) } }); }
   getEmployee(id: number) { return this.client.get<{data:Employee}>('/admin/employees/' + id, this.auth()); }
   createEmployee(payload: EmployeeCreate) { return this.client.post<EmployeeCreated>('/admin/employees', payload, this.auth()); }
   updateEmployee(id: number, payload: EmployeeUpdate) { return this.client.put<{data:Employee}>('/admin/employees/' + id, payload, this.auth()); }
@@ -197,7 +197,12 @@ export class ApiService {
     return this.client.get<{ data: RestaurantSettings }>('/admin/restaurant/configuration', this.auth());
   }
 
-  updateRestaurantSettings(payload: Partial<RestaurantSettingsValues>) {
+  updateRestaurantSettings(payload: Partial<RestaurantSettingsValues>, logo?: File) {
+    if (logo) {
+      const body = new FormData(); body.append('_method', 'PATCH'); body.append('logo', logo);
+      for (const [key, value] of Object.entries(payload)) body.append(key, value === null ? '' : typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
+      return this.client.post<{data: RestaurantSettings}>('/admin/restaurant/configuration', body, this.auth());
+    }
     return this.client.patch<{ data: RestaurantSettings }>('/admin/restaurant/configuration', payload, this.auth());
   }
 

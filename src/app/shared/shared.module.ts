@@ -8,7 +8,7 @@ import {
   LucideUtensils, LucidePercent, LucidePackage, LucideChefHat, LucideUsers,
   LucideTag, LucideChartNoAxesCombined, LucideSettings, LucideReceiptText,
   LucideGift, LucideMenu, LucideX, LucideClock3, LucideLoaderCircle,
-  LucideCircleAlert, LucideSearch, LucideLogOut, LucideUserRound,
+  LucideCircleAlert, LucideSearch, LucideLogOut, LucideUserRound, LucideEye, LucideEyeOff, LucidePencil, LucideTrash2,
 } from '@lucide/angular';
 import { FormFeedbackComponent } from './forms/form-feedback.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
@@ -33,7 +33,7 @@ const components = [CustomerQrComponent,CustomerQrScannerComponent,
       LucideBuilding2, LucideLayoutDashboard, LucideUtensils, LucidePercent,
       LucidePackage, LucideChefHat, LucideUsers, LucideTag, LucideChartNoAxesCombined,
       LucideSettings, LucideReceiptText, LucideGift, LucideMenu, LucideX,
-      LucideClock3, LucideLoaderCircle, LucideCircleAlert, LucideSearch, LucideLogOut, LucideUserRound,
+      LucideClock3, LucideLoaderCircle, LucideCircleAlert, LucideSearch, LucideLogOut, LucideUserRound, LucideEye, LucideEyeOff, LucidePencil, LucideTrash2,
     ),
   ],
   exports: [...components, LucideDynamicIcon],

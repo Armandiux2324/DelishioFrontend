@@ -1,5 +1,5 @@
 :host { display: block; min-height: 100dvh; color: var(--d-ink); background: var(--d-surface); font-family: var(--d-font); }
-main { box-sizing: border-box; width: min(100% - 2rem, 42rem); margin: 0 auto; padding: 1rem 0 3rem; }
+.profile-content { box-sizing: border-box; width: min(100%, 42rem); margin: 0 auto; padding: 1rem 0 3rem; }
 app-panel { margin-top: 1.5rem; }
 .content { padding: clamp(1.25rem, 4vw, 2rem); }
 form { display: grid; gap: 1rem; margin-bottom: 1rem; }

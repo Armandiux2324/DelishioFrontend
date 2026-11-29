@@ -16,8 +16,8 @@
           <tbody>@for (record of records(); track record.id) {
             <tr><td>{{ record.name }}</td><td>{{ kind === 'tax-classes' ? percentage(record) + ' %' : parentName(record) }}</td>
               <td><div class="row-actions">
-                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)">{{ text.edit }}</button>
-                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)">{{ text.delete }}</button>
+                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button>
+                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button>
               </div></td></tr>
           }</tbody>
         </table>

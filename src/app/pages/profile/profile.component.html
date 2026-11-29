@@ -1,6 +1,6 @@
 @let text = t();
-<app-session-header [area]="text.profile" />
-<main [attr.lang]="language()">
+<app-shell [mode]="session.role === 'customer' ? 'customer' : 'admin'" [area]="text.profile" [navigation]="navigation">
+<div class="profile-content" [attr.lang]="language()">
   <app-page-heading [title]="text.profile" [subtitle]="text.profileHint">
     <a dButton variant="secondary" [routerLink]="session.home">{{ text.back }}</a>
   </app-page-heading>
@@ -55,4 +55,6 @@
     }
     <a routerLink="/forgot-password" [state]="{ email: session.user?.email, locale: language() }">{{ text.reset }}</a>
   </section></app-panel>
-</main>
+</div>
+
+</app-shell>
