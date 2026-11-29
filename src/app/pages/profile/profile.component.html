@@ -29,7 +29,7 @@
         </select>
       </label>
       @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalidForm }}</p> }
-      <button dButton type="submit" [disabled]="state.busy() || securityState.busy()">{{ text.save }}</button>
+      <button dButton type="submit" [disabled]="busy()">{{ text.save }}</button>
     </form>
   </div></app-panel>
 
@@ -50,11 +50,32 @@
           <input class="d-input" id="security-password" name="current_password" type="password" formControlName="password" required autocomplete="current-password" aria-describedby="security-feedback" [attr.aria-invalid]="security.controls.password.invalid && security.controls.password.touched">
         </label>
         @if (security.invalid && security.touched) { <p class="d-field-error" role="alert">{{ text.invalidForm }}</p> }
-        <button dButton type="submit" [disabled]="state.busy() || securityState.busy() || security.controls.enabled.value === twoFactorEnabled()">{{ text.confirmSecurity }}</button>
+        <button dButton type="submit" [disabled]="busy() || security.controls.enabled.value === twoFactorEnabled()">{{ text.confirmSecurity }}</button>
       </form>
     }
     <a routerLink="/forgot-password" [state]="{ email: session.user?.email, locale: language() }">{{ text.reset }}</a>
   </section></app-panel>
+  @if (administrator) {
+    <app-panel><section class="content" aria-labelledby="pin-title">
+      <h2 id="pin-title">{{ text.adminPin }}</h2>
+      <p id="pin-hint" class="hint">{{ text.pinHint }}</p>
+      <p class="hint">{{ text.pinLogout }}</p>
+      <app-form-feedback id="pin-feedback" [state]="pinState" [english]="language() === 'en'" />
+      <form [formGroup]="pinForm" (ngSubmit)="changePin()" [attr.aria-busy]="pinState.busy()">
+        <label class="d-field" for="pin-password">{{ text.currentPassword }}
+          <input class="d-input" id="pin-password" name="password" type="password" formControlName="password" required autocomplete="current-password" aria-describedby="pin-feedback" [attr.aria-invalid]="pinForm.controls.password.invalid && pinForm.controls.password.touched || !!pinState.error()?.fields?.['password']">
+        </label>
+        <label class="d-field" for="profile-pin">{{ text.newPin }}
+          <input class="d-input" id="profile-pin" name="pin" type="password" inputmode="numeric" formControlName="pin" required minlength="4" maxlength="6" autocomplete="new-password" aria-describedby="pin-hint pin-feedback" [attr.aria-invalid]="pinForm.controls.pin.invalid && pinForm.controls.pin.touched || !!pinState.error()?.fields?.['pin']">
+        </label>
+        <label class="d-field" for="profile-pin-confirmation">{{ text.confirmPin }}
+          <input class="d-input" id="profile-pin-confirmation" name="pin_confirmation" type="password" inputmode="numeric" formControlName="pin_confirmation" required minlength="4" maxlength="6" autocomplete="new-password" aria-describedby="pin-feedback" [attr.aria-invalid]="pinForm.controls.pin_confirmation.touched && (pinForm.controls.pin_confirmation.invalid || pinForm.hasError('mismatch'))">
+        </label>
+        @if (pinForm.invalid && pinForm.touched) { <p class="d-field-error" role="alert">{{ pinForm.hasError('mismatch') ? text.pinMismatch : text.invalidForm }}</p> }
+        <button dButton type="submit" [disabled]="busy()">{{ text.changePin }}</button>
+      </form>
+    </section></app-panel>
+  }
 </div>
 
 </app-shell>

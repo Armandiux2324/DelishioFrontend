@@ -77,6 +77,10 @@ export class ApiService {
     return this.client.patch<User>('/user', payload, this.auth());
   }
 
+  changeAdminPin(password: string, pin: string, confirmation: string) {
+    return this.client.put<ApiMessage>('/admin/profile/pin', { password, pin, pin_confirmation: confirmation }, this.auth());
+  }
+
   setTwoFactor(enabled: boolean, password: string) {
     return this.client.post<ApiMessage>('/auth/2fa/' + (enabled ? 'enable' : 'disable'), { password }, this.auth());
   }

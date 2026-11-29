@@ -25,6 +25,9 @@ export class ProfileComponent {
   protected readonly t = computed(() => accountCopy[this.language()]);
   protected readonly state = new ApiFormState(() => this.language());
   protected readonly securityState = new ApiFormState(() => this.language());
+  protected readonly pinState = new ApiFormState(() => this.language());
+  protected readonly administrator = this.session.role === 'admin';
+  protected readonly busy = computed(() => this.state.busy() || this.securityState.busy() || this.pinState.busy());
   protected readonly superAdmin = this.session.user?.user_type === 'super_admin';
   protected readonly navigation: NavigationItem[] = this.session.role === 'super_admin' ? superAdminNavigation : this.session.role === 'admin' ? adminNavigation : this.session.role === 'customer' ? customerNavigation : [{label:{es:'Inicio',en:'Home'},icon:'utensils',route:this.session.home},{label:{es:'Turnos',en:'Shifts'},icon:'clock-3',route:this.session.home+'/shifts'}];
   protected readonly form = this.builder.group({
@@ -38,9 +41,32 @@ export class ProfileComponent {
     password: ['', Validators.required],
   });
   protected readonly twoFactorEnabled = computed(() => this.superAdmin || Boolean(this.current()?.user.two_factor_enabled));
+  protected readonly pinForm = this.builder.group({
+    password: ['', Validators.required],
+    pin: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
+    pin_confirmation: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
+  }, { validators: control => control.get('pin')?.value === control.get('pin_confirmation')?.value ? null : { mismatch: true } });
+
+  protected async changePin(): Promise<void> {
+    if (!this.administrator || this.busy()) return;
+    if (this.pinForm.invalid) { this.pinForm.markAllAsTouched(); return; }
+    const value = this.pinForm.getRawValue();
+    await this.protectedRequest(this.pinState, async () => {
+      const token = this.session.token;
+      try {
+        await this.api.changeAdminPin(value.password, value.pin, value.pin_confirmation);
+        if (this.session.token !== token) return;
+        const locale = this.language();
+        this.session.clear();
+        await this.router.navigate(['/login'], { state: { locale } });
+      } finally {
+        this.pinForm.reset();
+      }
+    });
+  }
 
   protected async save(): Promise<void> {
-    if (this.state.busy() || this.securityState.busy()) return;
+    if (this.busy()) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     await this.protectedRequest(this.state, async () => {
       const value = this.form.getRawValue();
@@ -56,7 +82,7 @@ export class ProfileComponent {
   }
 
   protected async changeTwoFactor(): Promise<void> {
-    if (this.superAdmin || this.state.busy() || this.securityState.busy()) return;
+    if (this.superAdmin || this.busy()) return;
     if (this.security.invalid) { this.security.markAllAsTouched(); return; }
     const value = this.security.getRawValue();
     if (value.enabled === this.twoFactorEnabled()) return;

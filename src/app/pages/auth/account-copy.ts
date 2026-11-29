@@ -1,5 +1,9 @@
 export const accountCopy = {
   es: {
+    adminPin: 'PIN de Administrador', newPin: 'Nuevo PIN', confirmPin: 'Confirmar nuevo PIN',
+    pinHint: 'De 4 a 6 dígitos. Debe ser distinto al PIN de otros Administradores de tu restaurante. No necesitas conocer el PIN anterior.',
+    pinLogout: 'Al guardar se cerrarán todas tus sesiones y deberás iniciar sesión de nuevo.',
+    pinMismatch: 'Los PIN deben coincidir.', changePin: 'Cambiar PIN y cerrar sesiones',
     language: 'Idioma', name: 'Nombre', username: 'Usuario', optional: 'Opcional',
     email: 'Correo electrónico', phone: 'Teléfono', password: 'Contraseña',
     confirmPassword: 'Confirmar contraseña', code: 'Código de verificación',
@@ -24,6 +28,10 @@ export const accountCopy = {
     invalidForm: 'Revisa los campos del formulario.',
   },
   en: {
+    adminPin: 'Administrator PIN', newPin: 'New PIN', confirmPin: 'Confirm new PIN',
+    pinHint: '4 to 6 digits. Must differ from other Administrators’ PINs in your restaurant. Your previous PIN is not required.',
+    pinLogout: 'Saving signs you out of all sessions. You will need to sign in again.',
+    pinMismatch: 'PINs must match.', changePin: 'Change PIN and sign out',
     language: 'Language', name: 'Name', username: 'Username', optional: 'Optional',
     email: 'Email address', phone: 'Phone', password: 'Password',
     confirmPassword: 'Confirm password', code: 'Verification code',

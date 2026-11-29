@@ -40,6 +40,14 @@ describe('ApiService using Axios', () => {
     expect(body.get('loyalty_enabled')).toBe('0'); expect(body.get('courtesy_daily_limit')).toBe('0'); expect(body.get('address')).toBe('');
   });
 
+  it('changes only the authenticated administrator PIN with confirmation and bearer credentials', async () => {
+    await api.changeAdminPin('password','004821','004821');
+    const config=adapter.calls.mostRecent().args[0];
+    expect(config.method).toBe('put'); expect(config.url).toBe('/admin/profile/pin');
+    expect(config.headers.get('Authorization')).toBe('Bearer token');
+    expect(JSON.parse(config.data)).toEqual({password:'password',pin:'004821',pin_confirmation:'004821'});
+  });
+
   it('uses scoped admin return endpoints and sends the idempotency key as a header', async () => {
     await api.getReturnableOrderItems(7);
     expect(adapter.calls.mostRecent().args[0].url).toBe('/admin/orders/7/items');

@@ -22,7 +22,7 @@ describe('ProfileComponent', () => {
 
   beforeEach(() => {
     sessionStorage.removeItem('delishio.access_token');
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['updateProfile', 'setTwoFactor', 'logout']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['updateProfile', 'setTwoFactor', 'changeAdminPin', 'logout']);
     TestBed.configureTestingModule({
       imports: [ProfileModule], providers: [provideRouter([]), { provide: ApiService, useValue: api }],
     });
@@ -45,6 +45,64 @@ describe('ProfileComponent', () => {
     view = fixture.nativeElement;
     fixture.detectChanges();
   }
+  function mountAdmin(): void {
+    session.start({access_token:'token',user:{...customer,user_type:'employee',customer:undefined,employee:{role:'admin'}}});
+    mount();
+  }
+
+  it('shows the PIN section only to restaurant administrators', () => {
+    mount(); expect(view.querySelector('#profile-pin')).toBeNull(); fixture.destroy();
+    session.start({access_token:'token',user:{...customer,user_type:'super_admin',customer:undefined}});
+    mount(); expect(view.querySelector('#profile-pin')).toBeNull(); fixture.destroy();
+    mountAdmin(); expect(view.querySelector('#profile-pin')).not.toBeNull();
+    expect(view.querySelector<HTMLInputElement>('#profile-pin')!.type).toBe('password');
+    expect(view.textContent).toContain('Al guardar se cerrarán todas tus sesiones');
+  });
+
+  it('preserves leading zeroes and signs out only after changing PIN successfully', fakeAsync(() => {
+    api.changeAdminPin.and.resolveTo(response({message:'Updated'})); mountAdmin();
+    input('#pin-password','current-password'); input('#profile-pin','004821'); input('#profile-pin-confirmation','004821');
+    submit(2);
+    expect(api.changeAdminPin).toHaveBeenCalledOnceWith('current-password','004821','004821');
+    expect(session.token).toBeNull(); expect(navigate).toHaveBeenCalledWith(['/login'],{state:{locale:'es'}});
+    expect(view.querySelector<HTMLInputElement>('#profile-pin')!.value).toBe('');
+    expect(view.querySelector<HTMLInputElement>('#pin-password')!.value).toBe('');
+  }));
+
+  for (const invalid of ['123','1234567','abcd']) {
+    it('rejects invalid PIN '+invalid+' and mismatched confirmation', fakeAsync(() => {
+      mountAdmin(); input('#pin-password','password'); input('#profile-pin',invalid); input('#profile-pin-confirmation',invalid); submit(2);
+      expect(api.changeAdminPin).not.toHaveBeenCalled();
+      input('#profile-pin','004821'); input('#profile-pin-confirmation','004822'); submit(2);
+      expect(api.changeAdminPin).not.toHaveBeenCalled(); expect(view.textContent).toContain('Los PIN deben coincidir.');
+    }));
+  }
+
+  it('retains the session and shows backend errors while clearing secrets after a rejected PIN', fakeAsync(() => {
+    api.changeAdminPin.and.rejectWith({isAxiosError:true,response:{status:422,data:{message:'Error',errors:{pin:['PIN duplicado']}}}});
+    mountAdmin(); input('#pin-password','password'); input('#profile-pin','004821'); input('#profile-pin-confirmation','004821'); submit(2);
+    expect(session.token).toBe('token'); expect(navigate).not.toHaveBeenCalled(); expect(view.textContent).toContain('PIN duplicado');
+    expect(view.querySelector<HTMLInputElement>('#profile-pin')!.value).toBe('');
+    expect(view.querySelector<HTMLInputElement>('#pin-password')!.value).toBe('');
+  }));
+
+  it('requires the current password and preserves English when returning to login', fakeAsync(() => {
+    session.start({access_token:'token',user:{...customer,user_type:'employee',locale:'en',customer:undefined,employee:{role:'admin'}}}); mount();
+    api.changeAdminPin.and.resolveTo(response({message:'Updated'}));
+    input('#profile-pin','004821'); input('#profile-pin-confirmation','004821'); submit(2);
+    expect(api.changeAdminPin).not.toHaveBeenCalled();
+    input('#pin-password','password'); submit(2);
+    expect(navigate).toHaveBeenCalledWith(['/login'],{state:{locale:'en'}});
+  }));
+
+  it('ignores repeated submissions and never signs out a newer login', fakeAsync(() => {
+    let finish!: (value:AxiosResponse) => void;
+    api.changeAdminPin.and.returnValue(new Promise(resolve=>finish=resolve)); mountAdmin();
+    input('#pin-password','password'); input('#profile-pin','004821'); input('#profile-pin-confirmation','004821'); submit(2); submit(2); submit();
+    expect(api.changeAdminPin).toHaveBeenCalledTimes(1); expect(api.updateProfile).not.toHaveBeenCalled();
+    session.start({access_token:'new-token',user:customer}); finish(response({message:'Updated'})); flushMicrotasks();
+    expect(session.token).toBe('new-token'); expect(navigate).not.toHaveBeenCalled();
+  }));
   function input(selector: string, value: string): void {
     const element = view.querySelector<HTMLInputElement>(selector)!;
     element.value = value;
