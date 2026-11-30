@@ -4,6 +4,32 @@ const response=(data:unknown)=>({data:{data}} as never);
 const order={id:7,status:'open',sent_at:null,closed_at:null,items:[{id:8,menu_item_id:3,cancelled:false,menu_item:{name:'Soup'}}],discounts:[],tax_exemptions:[]} as unknown as WaiterOrder;
 describe('Waiter order adjustments',()=>{let component:AdjustmentsComponent,fixture:ComponentFixture<AdjustmentsComponent>,api:jasmine.SpyObj<ApiService>,session:SessionService;
 beforeEach(()=>{api=jasmine.createSpyObj<ApiService>('ApiService',['discountWaiterOrder','courtesyWaiterOrder','exemptWaiterOrder','cancelWaiterOrder','cancelWaiterOrderItem']);for(const method of [api.discountWaiterOrder,api.courtesyWaiterOrder,api.exemptWaiterOrder,api.cancelWaiterOrder,api.cancelWaiterOrderItem])method.and.resolveTo(response({...order,total:'18.00'}));TestBed.configureTestingModule({imports:[WaiterModule],providers:[provideRouter([]),{provide:ApiService,useValue:api}]});session=TestBed.inject(SessionService);session.start({access_token:'waiter-a',user:{id:1,name:'Waiter',user_type:'employee',locale:'es',employee:{role:'waiter'}}});fixture=TestBed.createComponent(AdjustmentsComponent);component=fixture.componentInstance;component.order=order;fixture.detectChanges();});afterEach(()=>session.clear());
+for(const action of ['discount','courtesy','cancel','cancelItem'] as const)it('toggles PIN for '+action+' without submitting or changing validation',()=>{
+ component.order={...order,status:'sent',sent_at:'2026-11-13T12:00:00Z'};component['open'](action);component['form'].controls.pin.setValue('004821');fixture.detectChanges();
+ const field=fixture.nativeElement.querySelector('#adjustment-pin') as HTMLInputElement,button=fixture.nativeElement.querySelector('button[aria-controls="adjustment-pin"]') as HTMLButtonElement;
+ const before=component['form'].getRawValue(),valid=component['form'].valid;
+ expect(field.type).toBe('password');expect(button.type).toBe('button');button.click();fixture.detectChanges();
+ expect(field.type).toBe('text');expect(field.value).toBe('004821');expect(button.getAttribute('aria-pressed')).toBe('true');expect(button.getAttribute('aria-label')).toBe('Ocultar PIN de Administrador');
+ expect(component['form'].getRawValue()).toEqual(before);expect(component['form'].valid).toBe(valid);
+ for(const method of [api.discountWaiterOrder,api.courtesyWaiterOrder,api.cancelWaiterOrder,api.cancelWaiterOrderItem])expect(method).not.toHaveBeenCalled();
+ button.click();fixture.detectChanges();expect(field.type).toBe('password');expect(button.getAttribute('aria-pressed')).toBe('false');
+});
+it('preserves PIN validation while visible and hides it after a rejected authorization',async()=>{
+ component['open']('courtesy');fixture.detectChanges();fixture.nativeElement.querySelector('button[aria-controls="adjustment-pin"]').click();fixture.detectChanges();
+ component['form'].controls.pin.setValue('abc');await component['save']();expect(api.courtesyWaiterOrder).not.toHaveBeenCalled();
+ component['form'].controls.pin.setValue('004821');api.courtesyWaiterOrder.and.rejectWith({isAxiosError:true,response:{status:422,data:{message:'Invalid PIN'}}});await component['save']();fixture.detectChanges();
+ expect(api.courtesyWaiterOrder).toHaveBeenCalledOnceWith(7,'004821');expect(fixture.nativeElement.querySelector('#adjustment-pin').type).toBe('password');expect(component['pinVisible']()).toBeFalse();expect(component['form'].controls.pin.value).toBe('');
+});
+it('hides the PIN after dismissing or reopening and keeps PIN-free flows unchanged',()=>{
+ component['open']('courtesy');component['pinVisible'].set(true);component['clearPin']();expect(component['pinVisible']()).toBeFalse();
+ component['pinVisible'].set(true);component['open']('discount');fixture.detectChanges();expect(fixture.nativeElement.querySelector('#adjustment-pin').type).toBe('password');
+ for(const action of ['exempt','cancel','cancelItem'] as const){component['open'](action);fixture.detectChanges();expect(fixture.nativeElement.querySelector('#adjustment-pin')).toBeNull();expect(fixture.nativeElement.querySelector('button[aria-controls="adjustment-pin"]')).toBeNull();}
+});
+it('uses English visibility labels and disables the eye while saving',async()=>{
+ fixture.destroy();session.start({access_token:'waiter-a',user:{...session.user!,locale:'en'}});fixture=TestBed.createComponent(AdjustmentsComponent);component=fixture.componentInstance;component.order=order;fixture.detectChanges();component['open']('courtesy');fixture.detectChanges();
+ const button=fixture.nativeElement.querySelector('button[aria-controls="adjustment-pin"]') as HTMLButtonElement;expect(button.getAttribute('aria-label')).toBe('Show Administrator PIN');button.click();fixture.detectChanges();expect(button.getAttribute('aria-label')).toBe('Hide Administrator PIN');
+ let finish!:(value:never)=>void;api.courtesyWaiterOrder.and.returnValue(new Promise(resolve=>finish=resolve));component['form'].controls.pin.setValue('004821');const pending=component['save']();fixture.detectChanges();expect(button.disabled).toBeTrue();finish(response(order));await pending;fixture.detectChanges();expect(component['pinVisible']()).toBeFalse();
+});
 it('submits a whole-order percentage with PIN and server-owned identity',async()=>{component['open']('discount');component['form'].patchValue({value:'10.25',pin:'004821'});const changed=spyOn(component.changed,'emit');await component['save']();expect(api.discountWaiterOrder).toHaveBeenCalledOnceWith(7,{percentage:'10.25',pin:'004821'});expect(changed).toHaveBeenCalledWith(jasmine.objectContaining({total:'18.00'}));expect(component['form'].controls.pin.value).toBe('');});
 it('switches to item amount without sending percentage',async()=>{component['open']('discount');component['form'].patchValue({scope:'8',method:'amount',value:'12.50',pin:'4821'});await component['save']();expect(api.discountWaiterOrder).toHaveBeenCalledOnceWith(7,{order_item_id:8,amount:'12.50',pin:'4821'});});
 for(const value of ['0','-1','100.01','1.001','1e2'])it('rejects invalid percentage '+value,async()=>{component['open']('discount');component['form'].patchValue({value,pin:'4821'});await component['save']();expect(api.discountWaiterOrder).not.toHaveBeenCalled();});
