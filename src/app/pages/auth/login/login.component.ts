@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { ApiFormState } from '../../../shared/forms/api-form-state';
 import { accountCopy } from '../account-copy';
-import { Session } from '../../../services/api.models';
+import { Session, LoginResult } from '../../../services/api.models';
 import { SessionService } from '../../../services/session.service';
 
 const labels = {
@@ -43,6 +43,14 @@ export class LoginComponent {
   protected readonly state = new ApiFormState(() => this.language());
   protected readonly ticket = signal<string | null>(null);
   protected readonly busy = signal(false);
+  protected readonly googleBusy = signal(false);
+  protected async acceptGoogle(result: LoginResult): Promise<void> {
+    this.googleBusy.set(false);
+    await this.run(async () => {
+      if ('requires_2fa' in result) this.ticket.set(result.ticket);
+      else await this.startSession(result);
+    });
+  }
   protected readonly failed = signal(false);
 
   protected async signIn(login: string, password: string): Promise<void> {
@@ -84,7 +92,7 @@ export class LoginComponent {
   }
 
   private async run(work: () => Promise<void>): Promise<void> {
-    if (this.busy()) return;
+    if (this.busy() || this.googleBusy()) return;
     this.busy.set(true);
     this.failed.set(false);
     try {

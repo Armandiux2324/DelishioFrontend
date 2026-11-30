@@ -1,0 +1,37 @@
+<section [attr.aria-label]="text.googleCustomers">
+  <p class="d-field-hint">{{ text.googleCustomers }}</p>
+  <div #button [hidden]="pending() || unavailable()" [style.pointer-events]="disabled || state.busy() ? 'none' : null" [attr.inert]="disabled || state.busy() ? '' : null"></div>
+  @if (loading()) { <p role="status">{{ text.working }}</p> }
+  @if (unavailable()) { <p class="d-field-hint">{{ text.googleUnavailable }}</p> }
+  <app-form-feedback id="google-feedback" [state]="state" [english]="locale === 'en'" />
+  @if (pending(); as account) {
+    <p>{{ account.email }}</p>
+    <p class="d-field-hint">{{ account.google_action === 'link' ? text.googleLink : text.googleRegister }}</p>
+    <form [formGroup]="form" (ngSubmit)="complete()" [attr.aria-busy]="state.busy()">
+      <fieldset [disabled]="disabled || state.busy()">
+        @if (account.google_action === 'register') {
+          <label class="d-field" for="google-name">{{ text.name }}<input class="d-input" id="google-name" formControlName="name" required maxlength="255" autocomplete="name" aria-describedby="google-feedback" [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid || !!state.error()?.fields?.['name']"></label>
+          <label class="d-field" for="google-username">{{ text.username }} · {{ text.optional }}<input class="d-input" id="google-username" formControlName="username" maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="google-username-hint google-feedback" [attr.aria-invalid]="form.controls.username.touched && form.controls.username.invalid || !!state.error()?.fields?.['username']"></label>
+          <small id="google-username-hint" class="d-field-hint">{{ text.usernameHint }}</small>
+          <label class="d-field" for="google-phone">{{ text.phone }}<input class="d-input" id="google-phone" type="tel" formControlName="phone" required maxlength="20" autocomplete="tel" aria-describedby="google-feedback" [attr.aria-invalid]="form.controls.phone.touched && form.controls.phone.invalid || !!state.error()?.fields?.['phone']"></label>
+        }
+        <div class="d-field"><label for="google-password">{{ account.google_action === 'link' ? text.currentPassword : text.password }}</label>
+          <div class="d-secret-field"><input class="d-input" id="google-password" [type]="visible()['password'] ? 'text' : 'password'" formControlName="password" required [attr.autocomplete]="account.google_action === 'link' ? 'current-password' : 'new-password'" aria-describedby="google-feedback" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid || !!state.error()?.fields?.['password']">
+            <button dButton variant="ghost" type="button" aria-controls="google-password" [attr.aria-pressed]="!!visible()['password']" [attr.aria-label]="(visible()['password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggle('password')"><svg [lucideIcon]="visible()['password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg></button>
+          </div>
+        </div>
+        @if (account.google_action === 'register') {
+          <div class="d-field"><label for="google-confirmation">{{ text.confirmPassword }}</label>
+            <div class="d-secret-field"><input class="d-input" id="google-confirmation" [type]="visible()['confirmation'] ? 'text' : 'password'" formControlName="password_confirmation" required autocomplete="new-password" aria-describedby="google-feedback" [attr.aria-invalid]="form.controls.password_confirmation.touched && (form.controls.password_confirmation.invalid || form.hasError('passwordMismatch')) || !!state.error()?.fields?.['password_confirmation']">
+              <button dButton variant="ghost" type="button" aria-controls="google-confirmation" [attr.aria-pressed]="!!visible()['confirmation']" [attr.aria-label]="(visible()['confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggle('confirmation')"><svg [lucideIcon]="visible()['confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg></button>
+            </div>
+          </div>
+          <small class="d-field-hint">{{ text.passwordHint }}</small>
+        }
+        @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ form.hasError('passwordMismatch') ? text.mismatch : text.invalidForm }}</p> }
+        <button dButton type="submit">{{ account.google_action === 'link' ? text.googleLinkAction : text.registerAction }}</button>
+      </fieldset>
+    </form>
+  }
+  @if (unavailable() || pending()) { <button dButton variant="secondary" type="button" [disabled]="disabled || state.busy() || loading()" (click)="load()">{{ text.googleRetry }}</button> }
+</section>

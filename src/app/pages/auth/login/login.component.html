@@ -40,9 +40,10 @@
             </button>
           </div>
         </div>
-        <button dButton type="submit" [disabled]="busy() || credentials.invalid">{{ text.title }}</button>
+        <button dButton type="submit" [disabled]="busy() || googleBusy() || credentials.invalid">{{ text.title }}</button>
       </form>
     }
+    @if (!ticket()) { <app-google-sign-in [locale]="language()" [disabled]="busy()" (working)="googleBusy.set($event)" (authenticated)="acceptGoogle($event)" /> }
   </section>
   <nav class="account-links" [attr.aria-label]="language() === 'en' ? 'Account access' : 'Acceso a la cuenta'">
     <a routerLink="/register" [state]="{ locale: language() }">{{ links.registerAction }}</a>

@@ -315,6 +315,21 @@ Se registran devoluciones **ya realizadas**: esta pantalla no ejecuta pagos/reem
 
 ### Acceso y configuración del restaurante
 
+El login permite elegir usuario/contraseña o el botón oficial de Google, exclusivo
+de Clientes. El Client ID público se obtiene del backend (`GOOGLE_CLIENT_ID`),
+por lo que no se necesita un secreto ni otra configuración en Angular. Un cliente
+existente confirma su contraseña una vez para vincular Google; uno nuevo completa
+nombre, teléfono y contraseña, con alias opcional. Ambos métodos siguen disponibles.
+Se conserva el paso OTP si el cliente activó 2FA. Si Google no carga, el acceso
+convencional sigue disponible y aparece una opción para reintentar.
+
+Después del pull actualiza también Laravel (`composer install`, `php artisan migrate`
+y `php artisan optimize:clear`). Registra el origen exacto de la PWA en Google Auth
+Platform. El SDK requiere conexión a `https://accounts.google.com/gsi/client`;
+no se cachean sus scripts, respuestas ni tokens en el service worker. No hay inicio
+automático: el cliente debe elegir Google. Verifica el flujo con una cuenta real
+en el origen autorizado y, para producción, en HTTPS.
+
 El login usa una imagen local y un formulario con control para mostrar u ocultar
 la contraseña. Fotografía: [Unsplash](https://unsplash.com/photos/a-room-with-tables-and-chairs-e4B5AvA7Jqo).
 La imagen se incluye entre los recursos estáticos de la PWA.

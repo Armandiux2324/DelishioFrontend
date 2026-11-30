@@ -54,3 +54,6 @@ export interface Quote {
   tax_total: string;
   total: string;
 }
+export interface GooglePending { google_action: 'link' | 'register'; ticket: string; name: string; email: string; }
+export type GoogleLoginResult = LoginResult | GooglePending;
+export type GoogleCompletionResult = LoginResult | {verification_required: true; email: string};

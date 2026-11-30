@@ -9,9 +9,10 @@ import { VerifyEmailComponent } from './verify-email/verify-email.component';
 import { ForgotPasswordComponent } from './recovery/forgot-password.component';
 import { ResetPasswordComponent } from './recovery/reset-password.component';
 import { LoginComponent } from './login/login.component';
+import { GoogleSignInComponent } from './login/google-sign-in.component';
 
 @NgModule({
-  declarations: [AuthLayoutComponent, LoginComponent, RegisterComponent, VerifyEmailComponent, ForgotPasswordComponent, ResetPasswordComponent],
+  declarations: [GoogleSignInComponent, AuthLayoutComponent, LoginComponent, RegisterComponent, VerifyEmailComponent, ForgotPasswordComponent, ResetPasswordComponent],
   imports: [
     CommonModule, FormsModule, ReactiveFormsModule, SharedModule,
     RouterModule.forChild([{

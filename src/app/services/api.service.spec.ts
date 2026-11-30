@@ -48,6 +48,15 @@ describe('ApiService using Axios', () => {
     expect(JSON.parse(config.data)).toEqual({password:'password',pin:'004821',pin_confirmation:'004821'});
   });
 
+  it('sends Google challenges and credentials without the current bearer token', async () => {
+    await api.googleChallenge();let config=adapter.calls.mostRecent().args[0];
+    expect(config.url).toBe('/auth/google/challenge');expect(config.method).toBe('post');expect(config.headers.get('Authorization')).toBeUndefined();
+    await api.googleLogin('signed-token','nonce','es');config=adapter.calls.mostRecent().args[0];
+    expect(config.url).toBe('/auth/google');expect(JSON.parse(config.data)).toEqual({credential:'signed-token',nonce:'nonce'});expect(config.headers.get('Authorization')).toBeUndefined();
+    await api.completeGoogle('pending-ticket',{password:'password',locale:'es'});config=adapter.calls.mostRecent().args[0];
+    expect(config.url).toBe('/auth/google/complete');expect(JSON.parse(config.data)).toEqual({ticket:'pending-ticket',password:'password',locale:'es'});expect(config.headers.get('Accept-Language')).toBe('es');expect(config.headers.get('Authorization')).toBeUndefined();
+  });
+
   it('uses scoped admin return endpoints and sends the idempotency key as a header', async () => {
     await api.getReturnableOrderItems(7);
     expect(adapter.calls.mostRecent().args[0].url).toBe('/admin/orders/7/items');

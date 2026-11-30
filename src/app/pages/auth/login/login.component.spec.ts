@@ -48,6 +48,18 @@ describe('LoginComponent', () => {
 
   afterEach(() => session.clear());
 
+  it('uses the existing OTP form for Google and blocks overlapping password sign in',fakeAsync(()=>{
+    fixture.componentInstance['googleBusy'].set(true);
+    void fixture.componentInstance['signIn']('waiter','password');tick();expect(api.login).not.toHaveBeenCalled();
+    void fixture.componentInstance['acceptGoogle']({requires_2fa:true,ticket:'google-otp'});tick();fixture.detectChanges();
+    expect(fixture.componentInstance['ticket']()).toBe('google-otp');expect(session.token).toBeNull();expect(navigate).not.toHaveBeenCalled();
+  }));
+
+  it('routes an authenticated Google customer through the existing session service',fakeAsync(()=>{
+    void fixture.componentInstance['acceptGoogle']({access_token:'google-session',user:{id:2,name:'Client',user_type:'customer',locale:'es'}});tick();fixture.detectChanges();
+    expect(session.role).toBe('customer');expect(session.token).toBe('google-session');expect(navigate).toHaveBeenCalledWith('/cliente');
+  }));
+
   function input(name: string, value: string): void {
     const element = view.querySelector<HTMLInputElement>('input[name="' + name + '"]')!;
     element.value = value;

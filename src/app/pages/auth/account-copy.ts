@@ -1,5 +1,9 @@
 export const accountCopy = {
   es: {
+    googleCustomers: 'O continúa con Google · Solo Clientes', googleUnavailable: 'Google no está disponible. Puedes usar tu usuario y contraseña.',
+    googleLink: 'Confirma tu contraseña de Delishio para vincular esta cuenta de Google. Tu contraseña seguirá funcionando.',
+    googleRegister: 'Completa tu registro. Esta contraseña también te permitirá ingresar sin Google.',
+    googleLinkAction: 'Vincular y continuar', googleRetry: 'Volver a intentar con Google',
     showSecret: 'Mostrar', hideSecret: 'Ocultar',
     adminPin: 'PIN de Administrador', newPin: 'Nuevo PIN', confirmPin: 'Confirmar nuevo PIN',
     pinHint: 'De 4 a 6 dígitos. Debe ser distinto al PIN de otros Administradores de tu restaurante. No necesitas conocer el PIN anterior.',
@@ -29,6 +33,10 @@ export const accountCopy = {
     invalidForm: 'Revisa los campos del formulario.',
   },
   en: {
+    googleCustomers: 'Or continue with Google · Customers only', googleUnavailable: 'Google is unavailable. You can use your username and password.',
+    googleLink: 'Confirm your Delishio password to link this Google account. Your password will keep working.',
+    googleRegister: 'Complete your registration. This password also lets you sign in without Google.',
+    googleLinkAction: 'Link and continue', googleRetry: 'Try Google again',
     showSecret: 'Show', hideSecret: 'Hide',
     adminPin: 'Administrator PIN', newPin: 'New PIN', confirmPin: 'Confirm new PIN',
     pinHint: '4 to 6 digits. Must differ from other Administrators’ PINs in your restaurant. Your previous PIN is not required.',

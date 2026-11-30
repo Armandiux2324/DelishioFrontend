@@ -26,6 +26,7 @@ import { environment } from '../../environments/environment';
 import { ApiMessage, LoginResult, ProfilePayload, Quote, RegisterPayload, ResetPasswordPayload, Session, User } from './api.models';
 import { CreateRestaurantPayload, Restaurant, RestaurantPage, UpdateRestaurantPayload } from './restaurant.models';
 import { SessionService } from './session.service';
+import { GoogleLoginResult, GoogleCompletionResult } from './api.models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -47,6 +48,14 @@ export class ApiService {
 
   login(login: string, password: string, locale: 'en' | 'es' = 'es') {
     return this.client.post<LoginResult>('/auth/login', { login: login.trim(), password }, { headers: { 'Accept-Language': locale } });
+  }
+
+  googleChallenge() { return this.client.post<{client_id: string; nonce: string}>('/auth/google/challenge'); }
+  googleLogin(credential: string, nonce: string, locale: 'en' | 'es') {
+    return this.client.post<GoogleLoginResult>('/auth/google', {credential, nonce}, {headers: {'Accept-Language': locale}});
+  }
+  completeGoogle(ticket: string, payload: {password?: string; password_confirmation?: string; name?: string; username?: string; phone?: string; locale: 'es' | 'en'}) {
+    return this.client.post<GoogleCompletionResult>('/auth/google/complete', {ticket, ...payload}, {headers: {'Accept-Language': payload.locale}});
   }
 
   verifyTwoFactor(ticket: string, code: string, locale: 'en' | 'es' = 'es') {
