@@ -74,6 +74,7 @@
       <button dButton type="submit" [disabled]="busy() || (form.pristine && hours.pristine && !logoFile())">{{ text.save }}</button>
     </div>
   </form>
+  <app-stripe-connect />
 }
 
 <app-dialog #loyaltyConfirmation [title]="text.redemptionConfirm" [closeLabel]="text.cancel" [busy]="busy()"><p>{{ text.redemptionWarning }}</p><div class="actions"><button dButton variant="secondary" type="button" (click)="loyaltyConfirmation.close()">{{ text.cancel }}</button><button dButton type="button" (click)="save(true)">{{ text.save }}</button></div></app-dialog>

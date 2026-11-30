@@ -22,7 +22,7 @@ describe('Super Admin restaurants', () => {
   });
   beforeEach(async () => {
     api = jasmine.createSpyObj<ApiService>('ApiService', [
-      'getRestaurants', 'getRestaurant', 'createRestaurant', 'updateRestaurant',
+      'getStripeConnection', 'getRestaurants', 'getRestaurant', 'createRestaurant', 'updateRestaurant',
       'activateRestaurant', 'suspendRestaurant', 'deleteRestaurant',
     ]);
     api.getRestaurants.and.resolveTo(response(page()));
@@ -33,6 +33,7 @@ describe('Super Admin restaurants', () => {
     TestBed.configureTestingModule({ imports: [SuperAdminModule], providers: [
       provideRouter([]), { provide: ApiService, useValue: api },
     ] });
+    api.getStripeConnection.and.resolveTo({data:{data:{platform_configured:false,connected:false,ready:false}}} as never);
     session = TestBed.inject(SessionService);
     session.start({ access_token: 'super-token', user: { id: 1, name: 'Super', user_type: 'super_admin', locale: 'es' } });
     fixture = TestBed.createComponent(RestaurantsComponent);
@@ -125,31 +126,28 @@ describe('Super Admin restaurants', () => {
     component['openEditor'](restaurant);
     await component['save']();
     expect(api.updateRestaurant).toHaveBeenCalledOnceWith(12, {
-      name: 'Delishio', address: 'Main street', phone: '5551234', logo_url: null, stripe_account_id: null,
-    });
+      name: 'Delishio', address: 'Main street', phone: '5551234',
+    }, undefined);
     expect(api.createRestaurant).not.toHaveBeenCalled();
   });
 
-  it('rejects an invalid Stripe account before sending an update', async () => {
-    component['openEditor'](restaurant);
-    component['form'].controls.stripe_account_id.setValue('invalid');
-    await component['save']();
-    expect(api.updateRestaurant).not.toHaveBeenCalled();
+  it('uses a file input for logos and has no editable Stripe account field', () => {
+    component['openEditor'](restaurant);fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#restaurant-logo_url').type).toBe('file');
+    expect(fixture.nativeElement.querySelector('#restaurant-stripe_account_id')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-stripe-connect')).not.toBeNull();
   });
-
-  for (const logo of ['not-a-url', 'javascript:alert(1)', 'data:image/png;base64,AA', 'ftp://example.test/logo.png']) it('rejects unsupported logo ' + logo, async () => {
-    component['openEditor'](restaurant); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#restaurant-logo_url').type).toBe('url');
-    component['form'].controls.logo_url.setValue(logo); await component['save']();
-    expect(api.updateRestaurant).not.toHaveBeenCalled();
+  it('uploads a PNG image with the general restaurant fields and clears the selection after saving', async () => {
+    component['openEditor'](restaurant);fixture.detectChanges();const file=new File(['png'],'logo.png',{type:'image/png'});
+    component['chooseLogo']({target:{files:[file]}} as unknown as Event);await component['save']();
+    expect(api.updateRestaurant).toHaveBeenCalledOnceWith(12,{name:'Delishio',address:'Main street',phone:'5551234'},file);
+    expect(component['logoFile']()).toBeNull();
   });
-
-  it('accepts and trims an HTTPS logo while keeping optional null behavior', async () => {
-    component['openEditor'](restaurant);
-    component['form'].controls.logo_url.setValue(' https://example.test/logo.png '); await component['save']();
-    expect(api.updateRestaurant.calls.mostRecent().args[1].logo_url).toBe('https://example.test/logo.png');
+  it('rejects unsupported logos without sending an update', async () => {
+    component['openEditor'](restaurant);fixture.detectChanges();
+    component['chooseLogo']({target:{files:[new File(['bad'],'logo.svg',{type:'image/svg+xml'})]}} as unknown as Event);await component['save']();
+    expect(api.updateRestaurant).not.toHaveBeenCalled();expect(component['logoError']()).not.toBe('');
   });
-
   for (const action of ['activate', 'suspend', 'delete'] as const) {
     it(`requires explicit confirmation to ${action}`, async () => {
       await component['showDetails'](restaurant);

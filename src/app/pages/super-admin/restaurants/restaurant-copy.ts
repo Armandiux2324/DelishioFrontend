@@ -1,5 +1,6 @@
 export const restaurantCopy = {
   es: {
+    logoHelp:'PNG o JPG, máximo 2 MB.',logoInvalid:'Selecciona una imagen PNG o JPG de hasta 2 MB.',
     showSecret: 'Mostrar', hideSecret: 'Ocultar',
     title: 'Restaurantes registrados', subtitle: 'Administración de restaurantes',
     create: 'Nuevo restaurante', edit: 'Editar restaurante', detail: 'Detalle del restaurante',
@@ -10,7 +11,7 @@ export const restaurantCopy = {
     adminEmail: 'Correo del Administrador', adminPassword: 'Contraseña del Administrador',
     confirmPassword: 'Confirmar contraseña', passwordHint: 'Al menos 8 caracteres.',
     adminHint: 'El restaurante y la cuenta del Administrador se crearán juntos.',
-    logo: 'URL o ruta del logo', stripe: 'Cuenta Stripe Connect',
+    logo: 'Logo del restaurante', stripe: 'Cuenta Stripe Connect',
     stripeHint: 'Identificador acct_ de la cuenta conectada del restaurante.',
     optional: 'Opcional', missing: 'Sin información', view: 'Ver detalle',
     save: 'Guardar cambios', createAction: 'Crear restaurante', cancel: 'Cancelar', close: 'Cerrar',
@@ -28,6 +29,7 @@ export const restaurantCopy = {
     activated: 'Restaurante activado.', suspendedNotice: 'Restaurante suspendido.', deleted: 'Restaurante eliminado.',
   },
   en: {
+    logoHelp:'PNG or JPG, up to 2 MB.',logoInvalid:'Choose a PNG or JPG image up to 2 MB.',
     showSecret: 'Show', hideSecret: 'Hide',
     title: 'Registered restaurants', subtitle: 'Restaurant administration',
     create: 'New restaurant', edit: 'Edit restaurant', detail: 'Restaurant details',
@@ -38,7 +40,7 @@ export const restaurantCopy = {
     adminEmail: 'Administrator email', adminPassword: 'Administrator password',
     confirmPassword: 'Confirm password', passwordHint: 'At least 8 characters.',
     adminHint: 'The restaurant and Administrator account will be created together.',
-    logo: 'Logo URL or path', stripe: 'Stripe Connect account',
+    logo: 'Restaurant logo', stripe: 'Stripe Connect account',
     stripeHint: 'The connected restaurant account identifier starting with acct_.',
     optional: 'Optional', missing: 'Not provided', view: 'View details',
     save: 'Save changes', createAction: 'Create restaurant', cancel: 'Cancel', close: 'Close',

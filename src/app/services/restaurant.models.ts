@@ -31,6 +31,4 @@ export interface UpdateRestaurantPayload {
   name: string;
   address: string;
   phone: string;
-  logo_url: string | null;
-  stripe_account_id: string | null;
 }

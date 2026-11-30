@@ -22,12 +22,13 @@ describe('Administrator restaurant settings', () => {
   const response = (value = settings) => ({ data: { data: value } } as never);
 
   beforeEach(async () => {
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['getRestaurantSettings', 'updateRestaurantSettings']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['getStripeConnection', 'getRestaurantSettings', 'updateRestaurantSettings']);
     api.getRestaurantSettings.and.resolveTo(response());
     api.updateRestaurantSettings.and.resolveTo(response());
     TestBed.configureTestingModule({ imports: [AdminModule], providers: [
       provideRouter([]), { provide: ApiService, useValue: api },
     ] });
+    api.getStripeConnection.and.resolveTo({data:{data:{platform_configured:false,connected:false,ready:false}}} as never);
     session = TestBed.inject(SessionService);
     session.start({ access_token: 'admin-a', user: {
       id: 1, name: 'Admin', user_type: 'employee', locale: 'es', employee: { role: 'admin' },

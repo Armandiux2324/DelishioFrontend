@@ -1,0 +1,24 @@
+<app-panel><section [attr.aria-label]="text.title" style="padding:1.5rem">
+  <h2>{{ text.title }}</h2><p class="hint">{{ text.hint }}</p>
+  <app-form-feedback id="stripe-connect-feedback" [state]="state" [english]="english" />
+  @if (state.busy()) { <p role="status">{{ text.processing }}</p> }
+  @if (status(); as account) {
+    <p class="hint">{{ account.mode === 'test' ? text.test : text.live }}</p>
+    <span class="d-badge" [attr.data-status]="account.ready ? 'active' : 'pending'">{{ account.ready ? text.ready : account.connected ? text.pending : text.none }}</span>
+    @if (!account.platform_configured) { <p class="hint">{{ text.unavailable }}</p> }
+    @if (account.connected) {
+      <dl><dt>{{ text.charges }}</dt><dd>{{ account.charges_enabled ? text.yes : text.no }}</dd><dt>{{ text.payouts }}</dt><dd>{{ account.payouts_enabled ? text.yes : text.no }}</dd></dl>
+      @if (account.country) { <p>{{ text.country }}: {{ account.country === 'US' ? text.us : account.country === 'MX' ? text.mx : account.country }}</p> }
+      <small class="hint">{{ text.reference }}: <code>{{ account.account_id }}</code></small>
+    } @else if (account.platform_configured) {
+      <label class="d-field">{{ text.country }}<select class="d-select" [value]="country()" (change)="selectCountry($event)" [disabled]="state.busy()" required>
+        <option value="" disabled>{{ text.select }}</option><option value="US">{{ text.us }}</option><option value="MX">{{ text.mx }}</option>
+      </select></label><small class="hint">{{ text.countryHint }}</small>
+    }
+    <div class="actions">
+      @if (account.platform_configured && !account.ready) { <button dButton type="button" [disabled]="state.busy() || !account.connected && !country()" (click)="start()">{{ account.connected ? text.continue : text.start }}</button> }
+      @if (account.dashboard_url) { <a dButton variant="secondary" [href]="account.dashboard_url" target="_blank" rel="noopener noreferrer">{{ text.dashboard }}</a> }
+      <button dButton variant="secondary" type="button" [disabled]="state.busy()" (click)="load()">{{ text.refresh }}</button>
+    </div>
+  } @else if (!state.busy()) { <button dButton variant="secondary" type="button" (click)="load()">{{ text.refresh }}</button> }
+</section></app-panel>

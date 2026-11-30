@@ -1,6 +1,6 @@
-import { Component, ElementRef, inject, OnInit, signal, computed, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, OnDestroy, signal, computed, ViewChild } from '@angular/core';
 import { NonNullableFormBuilder, ValidatorFn, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { Restaurant } from '../../../services/restaurant.models';
 import { SessionService } from '../../../services/session.service';
@@ -9,12 +9,6 @@ import { ApiFormState } from '../../../shared/forms/api-form-state';
 import { restaurantCopy } from './restaurant-copy';
 
 type RestaurantAction = 'activate' | 'suspend' | 'delete';
-
-const httpUrl: ValidatorFn = control => {
-  if (!control.value) return null;
-  try { return ['http:', 'https:'].includes(new URL(control.value).protocol) ? null : {url: true}; }
-  catch { return {url: true}; }
-};
 
 const matchingAdminPasswords: ValidatorFn = form => {
   const confirmation = form.get('admin_password_confirmation')?.value;
@@ -28,10 +22,11 @@ const matchingAdminPasswords: ValidatorFn = form => {
   templateUrl: './restaurants.component.html',
   styleUrl: './restaurants.component.scss',
 })
-export class RestaurantsComponent implements OnInit {
+export class RestaurantsComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly builder = inject(NonNullableFormBuilder);
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
   protected readonly text = restaurantCopy[this.locale];
@@ -44,6 +39,7 @@ export class RestaurantsComponent implements OnInit {
   protected readonly pagination = signal({ current_page: 1, last_page: 1, total: 0 });
   protected readonly selected = signal<Restaurant | null>(null);
   protected readonly editing = signal(false);
+  protected readonly editorOpen = signal(false);
   protected readonly action = signal<RestaurantAction>('suspend');
   protected readonly notice = signal('');
   protected readonly secretVisible = signal<Record<string, boolean>>({});
@@ -58,18 +54,35 @@ export class RestaurantsComponent implements OnInit {
     admin_email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
     admin_password: ['', [Validators.required, Validators.minLength(8)]],
     admin_password_confirmation: ['', Validators.required],
-    logo_url: ['', [httpUrl, Validators.maxLength(255)]],
-    stripe_account_id: ['', [Validators.maxLength(255), Validators.pattern(/^acct_[a-zA-Z0-9]+$/)]],
   }, { validators: matchingAdminPasswords });
+  protected readonly logoFile = signal<File|null>(null);
+  protected readonly logoPreview = signal('');
+  protected readonly logoError = signal('');
+  @ViewChild('logoInput') private logoInput?:ElementRef<HTMLInputElement>;
+  ngOnDestroy():void {this.clearLogo();}
+  protected chooseLogo(event:Event):void {
+    const file=(event.target as HTMLInputElement).files?.[0];this.clearLogo();if(!file)return;
+    if(!['image/png','image/jpeg'].includes(file.type)||!/\.(png|jpe?g)$/i.test(file.name)||file.size>2*1024*1024){this.logoError.set(this.text.logoInvalid);return;}
+    this.logoFile.set(file);this.logoPreview.set(URL.createObjectURL(file));
+  }
+  protected clearLogo():void {if(this.logoPreview())URL.revokeObjectURL(this.logoPreview());this.logoFile.set(null);this.logoPreview.set('');this.logoError.set('');if(this.logoInput)this.logoInput.nativeElement.value='';}
   @ViewChild('details', { static: true }) protected details!: DialogComponent;
   @ViewChild('editor', { static: true }) protected editor!: DialogComponent;
   @ViewChild('confirmation', { static: true }) protected confirmation!: DialogComponent;
   @ViewChild('newRestaurant', { static: true }) private newRestaurant!: ElementRef<HTMLButtonElement>;
 
   ngOnInit(): void {
-    void this.loadPage(1);
+    void this.initialize();
   }
 
+  private async initialize():Promise<void> {
+    await this.loadPage(1);
+    const id=Number(this.route.snapshot.queryParamMap.get('stripe_restaurant'));
+    if(!Number.isSafeInteger(id)||id<1)return;
+    let target:Restaurant|undefined;
+    await this.run(this.listState,async token=>{const {data}=await this.api.getRestaurant(id);if(this.session.token===token)target=data.data;});
+    if(target)this.openEditor(target);
+  }
   protected async loadPage(page: number): Promise<void> {
     if (!Number.isSafeInteger(page) || page < 1 || this.busy()) return;
     await this.run(this.listState, async token => {
@@ -95,6 +108,7 @@ export class RestaurantsComponent implements OnInit {
 
   protected openEditor(restaurant?: Restaurant): void {
     if (this.busy()) return;
+    this.clearLogo();
     this.secretVisible.set({});
     this.editing.set(restaurant !== undefined);
     this.notice.set('');
@@ -104,21 +118,18 @@ export class RestaurantsComponent implements OnInit {
     this.form.reset({
       name: restaurant?.name ?? '', address: restaurant?.address ?? '', phone: restaurant?.phone ?? '',
       admin_name: '', admin_email: '', admin_password: '', admin_password_confirmation: '',
-      logo_url: restaurant?.logo_url ?? '', stripe_account_id: restaurant?.stripe_account_id ?? '',
     });
     for (const name of ['admin_name', 'admin_email', 'admin_password', 'admin_password_confirmation'] as const) {
       if (restaurant) this.form.controls[name].disable();
       else this.form.controls[name].enable();
     }
-    for (const name of ['logo_url', 'stripe_account_id'] as const) {
-      if (restaurant) this.form.controls[name].enable();
-      else this.form.controls[name].disable();
-    }
+    this.editorOpen.set(true);
     this.editor.open();
   }
 
   protected async save(): Promise<void> {
     if (this.busy()) return;
+    if (this.logoError()) return;
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const value = this.form.getRawValue();
     const restaurant = this.selected();
@@ -128,14 +139,15 @@ export class RestaurantsComponent implements OnInit {
         const general = { name: value.name.trim(), address: value.address.trim(), phone: value.phone.trim() };
         const response = this.editing() && restaurant
           ? await this.api.updateRestaurant(restaurant.id, {
-              ...general, logo_url: value.logo_url.trim() || null, stripe_account_id: value.stripe_account_id || null,
-            })
+              ...general,
+            }, this.logoFile() ?? undefined)
           : await this.api.createRestaurant({
               ...general, admin_name: value.admin_name.trim(), admin_email: value.admin_email.trim().toLowerCase(),
               admin_password: value.admin_password, admin_password_confirmation: value.admin_password_confirmation,
             });
         if (this.session.token !== token) return;
         this.selected.set(response.data.data);
+        this.clearLogo();
         this.notice.set(this.editing() ? this.text.updated : this.text.created);
         this.editor.close();
         saved = true;

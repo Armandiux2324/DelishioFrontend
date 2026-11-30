@@ -64,7 +64,7 @@
   }
 </app-dialog>
 
-<app-dialog #editor [title]="editing() ? text.edit : text.create" [closeLabel]="text.close" [busy]="formState.busy()" (closed)="clearPasswords()">
+<app-dialog #editor [title]="editing() ? text.edit : text.create" [closeLabel]="text.close" [busy]="formState.busy()" (closed)="editorOpen.set(false); clearPasswords(); clearLogo()">
   <app-form-feedback id="restaurant-form-feedback" [state]="formState" [english]="locale === 'en'" />
   <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="formState.busy()">
     <label class="d-field" for="restaurant-name">{{ text.name }}
@@ -80,15 +80,12 @@
         [attr.aria-invalid]="(form.controls.phone.invalid && form.controls.phone.touched) || !!formState.error()?.fields?.['phone']" aria-describedby="restaurant-form-feedback">
     </label>
     @if (editing()) {
-    <label class="d-field" for="restaurant-logo_url">{{ text.logo }} · {{ text.optional }}
-      <input class="d-input" id="restaurant-logo_url" name="logo_url" type="url" formControlName="logo_url" maxlength="255"
-        [attr.aria-invalid]="(form.controls.logo_url.invalid && form.controls.logo_url.touched) || !!formState.error()?.fields?.['logo_url']" aria-describedby="restaurant-form-feedback">
-    </label>
-    <label class="d-field" for="restaurant-stripe_account_id">{{ text.stripe }} · {{ text.optional }}
-      <input class="d-input" id="restaurant-stripe_account_id" name="stripe_account_id" type="text" formControlName="stripe_account_id" maxlength="255" autocapitalize="none" spellcheck="false"
-        [attr.aria-invalid]="(form.controls.stripe_account_id.invalid && form.controls.stripe_account_id.touched) || !!formState.error()?.fields?.['stripe_account_id']" aria-describedby="restaurant-form-feedback">
-    </label>
-      <small class="d-field-hint">{{ text.stripeHint }}</small>
+    <div class="d-field"><label for="restaurant-logo_url">{{ text.logo }} · {{ text.optional }}</label>
+      <input #logoInput class="d-input" id="restaurant-logo_url" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" (change)="chooseLogo($event)" aria-describedby="restaurant-logo-hint restaurant-form-feedback">
+      <small id="restaurant-logo-hint" class="d-field-hint">{{ text.logoHelp }} {{ logoFile()?.name }}</small>
+      @if (logoError()) {<span class="d-field-error" role="alert">{{ logoError() }}</span>}
+      @if (logoPreview() || selected()?.logo_url) {<img class="logo-preview" [src]="logoPreview() || selected()?.logo_url" [alt]="text.logo">}
+    </div>
     } @else {
       <fieldset><legend>{{ text.administrator }}</legend>
         <p class="muted">{{ text.adminHint }}</p>
@@ -126,6 +123,7 @@
       <button dButton type="submit" [disabled]="formState.busy()">{{ editing() ? text.save : text.createAction }}</button>
     </div>
   </form>
+  @if (editing() && editorOpen() && selected(); as restaurant) {<app-stripe-connect [restaurantId]="restaurant.id" />}
 </app-dialog>
 
 <app-dialog #confirmation [title]="actionTitle()" [closeLabel]="text.close" [busy]="actionState.busy()">

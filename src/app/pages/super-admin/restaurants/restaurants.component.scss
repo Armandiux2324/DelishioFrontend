@@ -29,3 +29,5 @@ input.ng-invalid.ng-touched { border-color: var(--d-danger); }
   .actions .d-button { flex: 1 1 100%; }
   dl > div { grid-template-columns: 1fr; gap: .25rem; }
 }
+
+.logo-preview {max-width:8rem;max-height:8rem;object-fit:contain;}

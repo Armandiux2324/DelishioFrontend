@@ -183,8 +183,14 @@ describe('ApiService using Axios', () => {
   });
 
 
+  it('uploads Super Admin logos through multipart PUT override and scopes Stripe endpoints', async () => {
+    const logo=new File(['png'],'logo.png',{type:'image/png'});await api.updateRestaurant(12,{name:'Test',address:'Street',phone:'123'},logo);
+    let config=adapter.calls.mostRecent().args[0];expect(config.method).toBe('post');expect((config.data as FormData).get('_method')).toBe('PUT');expect((config.data as FormData).get('logo')).toBe(logo);expect((config.data as FormData).has('stripe_account_id')).toBeFalse();
+    await api.getStripeConnection();expect(adapter.calls.mostRecent().args[0].url).toBe('/admin/stripe-connect');
+    await api.startStripeOnboarding({country:'US'},12);config=adapter.calls.mostRecent().args[0];expect(config.url).toBe('/auth/super-admin/restaurants/12/stripe-connect/onboarding');expect(JSON.parse(config.data)).toEqual({country:'US'});expect(config.headers.get('Authorization')).toBe('Bearer token');
+  });
   it('uses authenticated restaurant endpoints, pagination and PUT for editing', async () => {
-    const payload = { name: 'Test', address: 'Street', phone: '123', logo_url: null, stripe_account_id: null };
+    const payload = { name: 'Test', address: 'Street', phone: '123' };
     await api.getRestaurants(2);
     await api.getRestaurant(12);
     await api.createRestaurant({ name: 'Test', address: 'Street', phone: '123', admin_name: 'Admin', admin_email: 'a@example.test', admin_password: 'Password123!', admin_password_confirmation: 'Password123!' });

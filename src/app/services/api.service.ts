@@ -1,3 +1,4 @@
+import { StripeConnection } from './stripe-connection.models';
 import { ReturnableOrderItem, OrderItemReturnInput, OrderItemReturn } from './order-item-return.models';
 import {AdminReportKind,AdminReportFilter,AdminReportData} from './admin-reports.models';
 import {CourtesiesFilter,CourtesiesData} from './courtesies.models';
@@ -231,7 +232,14 @@ export class ApiService {
     return this.client.post<{ data: Restaurant }>('/auth/super-admin/restaurants', payload, this.auth());
   }
 
-  updateRestaurant(id: number, payload: UpdateRestaurantPayload) {
+  getStripeConnection(restaurantId?: number) {
+    return this.client.get<{data:StripeConnection}>(restaurantId === undefined ? '/admin/stripe-connect' : '/auth/super-admin/restaurants/'+restaurantId+'/stripe-connect',this.auth());
+  }
+  startStripeOnboarding(payload: {country?:'US'|'MX'},restaurantId?:number) {
+    return this.client.post<{url:string}>(restaurantId === undefined ? '/admin/stripe-connect/onboarding' : '/auth/super-admin/restaurants/'+restaurantId+'/stripe-connect/onboarding',payload,this.auth());
+  }
+  updateRestaurant(id: number, payload: UpdateRestaurantPayload, logo?:File) {
+    if(logo){const body=new FormData();body.append('_method','PUT');body.append('logo',logo);for(const [key,value] of Object.entries(payload))body.append(key,String(value));return this.client.post<{data:Restaurant}>('/auth/super-admin/restaurants/'+id,body,this.auth());}
     return this.client.put<{ data: Restaurant }>('/auth/super-admin/restaurants/' + id, payload, this.auth());
   }
 
