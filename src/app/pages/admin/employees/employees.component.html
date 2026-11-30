@@ -23,10 +23,28 @@
     <small class="hint" id="station-hint">{{ text.stationHint }}</small>
     <label class="d-field" for="employee-rate">{{ text.hourly_rate }}<input class="d-input" id="employee-rate" name="hourly_rate" formControlName="hourly_rate" required inputmode="decimal" aria-describedby="rate-hint employee-feedback" [attr.aria-invalid]="form.controls.hourly_rate.invalid && form.controls.hourly_rate.touched || !!actionState.error()?.fields?.['hourly_rate']"></label><small class="hint" id="rate-hint">{{ text.rateHint }}</small>
     <label class="toggle" for="employee-active"><input id="employee-active" name="active" type="checkbox" formControlName="active">{{ text.active }}</label>
-    <label class="d-field" for="employee-password">{{ text.password }} @if (selected()) { · {{ text.optional }} }<input class="d-input" id="employee-password" name="password" formControlName="password" type="password" [required]="!selected()" minlength="8" autocomplete="new-password" aria-describedby="password-hint employee-feedback" [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched || !!actionState.error()?.fields?.['password']"></label>
-    <label class="d-field" for="employee-confirmation">{{ text.confirmation }}<input class="d-input" id="employee-confirmation" name="password_confirmation" formControlName="password_confirmation" type="password" [required]="!selected() || !!form.controls.password.value" autocomplete="new-password" aria-describedby="password-hint employee-feedback" [attr.aria-invalid]="form.hasError('mismatch') && form.controls.password_confirmation.touched"></label><small class="hint" id="password-hint">{{ text.passwordHint }}</small>
+    <div class="d-field"><label for="employee-password">{{ text.password }} @if (selected()) { · {{ text.optional }} }</label>
+          <div class="d-secret-field"><input class="d-input" id="employee-password" name="password" formControlName="password" [type]="secretVisible()['employee-password'] ? 'text' : 'password'" [required]="!selected()" minlength="8" autocomplete="new-password" aria-describedby="password-hint employee-feedback" [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched || !!actionState.error()?.fields?.['password']">
+            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="employee-password" [attr.aria-pressed]="!!secretVisible()['employee-password']" [attr.aria-label]="(secretVisible()['employee-password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggleSecret('employee-password')">
+              <svg [lucideIcon]="secretVisible()['employee-password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div>
+    <div class="d-field"><label for="employee-confirmation">{{ text.confirmation }}</label>
+          <div class="d-secret-field"><input class="d-input" id="employee-confirmation" name="password_confirmation" formControlName="password_confirmation" [type]="secretVisible()['employee-confirmation'] ? 'text' : 'password'" [required]="!selected() || !!form.controls.password.value" autocomplete="new-password" aria-describedby="password-hint employee-feedback" [attr.aria-invalid]="form.hasError('mismatch') && form.controls.password_confirmation.touched">
+            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="employee-confirmation" [attr.aria-pressed]="!!secretVisible()['employee-confirmation']" [attr.aria-label]="(secretVisible()['employee-confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmation" (click)="toggleSecret('employee-confirmation')">
+              <svg [lucideIcon]="secretVisible()['employee-confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div><small class="hint" id="password-hint">{{ text.passwordHint }}</small>
     @if (form.hasError('mismatch') && form.controls.password_confirmation.touched) { <p class="d-field-error" role="alert">{{ text.mismatch }}</p> }
-    <label class="d-field" for="employee-pin">{{ text.pin }}<input class="d-input" id="employee-pin" name="pin" formControlName="pin" type="password" inputmode="numeric" minlength="4" maxlength="6" autocomplete="off" aria-describedby="pin-hint employee-feedback" [attr.aria-invalid]="form.controls.pin.invalid && form.controls.pin.touched || !!actionState.error()?.fields?.['pin']"></label><small class="hint" id="pin-hint">{{ text.pinHint }}</small>
+    <div class="d-field"><label for="employee-pin">{{ text.pin }}</label>
+          <div class="d-secret-field"><input class="d-input" id="employee-pin" name="pin" formControlName="pin" [type]="secretVisible()['employee-pin'] ? 'text' : 'password'" inputmode="numeric" minlength="4" maxlength="6" autocomplete="off" aria-describedby="pin-hint employee-feedback" [attr.aria-invalid]="form.controls.pin.invalid && form.controls.pin.touched || !!actionState.error()?.fields?.['pin']">
+            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="employee-pin" [attr.aria-pressed]="!!secretVisible()['employee-pin']" [attr.aria-label]="(secretVisible()['employee-pin'] ? text.hideSecret : text.showSecret) + ' ' + text.pin" (click)="toggleSecret('employee-pin')">
+              <svg [lucideIcon]="secretVisible()['employee-pin'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
+            </button>
+          </div>
+        </div><small class="hint" id="pin-hint">{{ text.pinHint }}</small>
     <p class="hint">{{ text.selfHint }}</p>
    </fieldset>
    @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }

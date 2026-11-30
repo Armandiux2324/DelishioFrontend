@@ -19,6 +19,8 @@ export class EmployeesComponent implements OnInit,OnDestroy {
  protected readonly busy=computed(()=>this.loadState.busy()||this.actionState.busy());
  protected readonly employees=signal<Employee[]>([]);protected readonly selected=signal<Employee|null>(null);protected readonly ready=signal(false);protected readonly notice=signal('');protected readonly generatedPin=signal<string|null>(null);
  protected readonly pagination=signal({current_page:1,last_page:1,total:0});
+ protected readonly secretVisible=signal<Record<string,boolean>>({});
+ protected toggleSecret(field:string):void{this.secretVisible.update(visible=>({...visible,[field]:!visible[field]}));}
  protected readonly form=this.builder.group({
   name:['',[Validators.required,Validators.pattern(/\S/),Validators.maxLength(255)]],email:['',[Validators.required,Validators.email,Validators.maxLength(255)]],username:['',[Validators.pattern(/^[a-z0-9_-]*$/),Validators.maxLength(50)]],phone:['',Validators.maxLength(20)],
   locale:this.builder.control<'en'|'es'>('es',[Validators.required,Validators.pattern(/^(en|es)$/)]),role:this.builder.control<EmployeeRole>('waiter',[Validators.required,Validators.pattern(/^(admin|waiter|chef)$/)]),station:this.builder.control<EmployeeStation|''>('',[Validators.required,Validators.pattern(/^(kitchen|bar)$/)]),
@@ -42,7 +44,7 @@ export class EmployeesComponent implements OnInit,OnDestroy {
   const promoted=this.selected()!==null&&this.selected()!.role!=='admin'&&this.form.controls.role.value==='admin';
   this.form.controls.pin.setValidators(promoted?[Validators.required,Validators.pattern(/^[0-9]{4,6}$/)]:[Validators.pattern(/^[0-9]{4,6}$/)]);this.form.controls.pin.updateValueAndValidity();
  }
- protected clearSecrets():void{this.form.controls.password.reset();this.form.controls.password_confirmation.reset();this.form.controls.pin.reset();}
+ protected clearSecrets():void{this.form.controls.password.reset();this.form.controls.password_confirmation.reset();this.form.controls.pin.reset();this.secretVisible.set({});}
  protected dismissPin():void{this.generatedPin.set(null);if(this.addButton?.nativeElement.isConnected)this.addButton.nativeElement.focus();}
  protected async save():Promise<void>{
   if(this.busy()||!this.ready())return;if(this.form.invalid){this.form.markAllAsTouched();return;}

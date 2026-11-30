@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -26,6 +26,10 @@ export class ProfileComponent {
   protected readonly state = new ApiFormState(() => this.language());
   protected readonly securityState = new ApiFormState(() => this.language());
   protected readonly pinState = new ApiFormState(() => this.language());
+  protected readonly secretVisible = signal<Record<string, boolean>>({});
+  protected toggleSecret(field: string): void {
+    this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
+  }
   protected readonly administrator = this.session.role === 'admin';
   protected readonly busy = computed(() => this.state.busy() || this.securityState.busy() || this.pinState.busy());
   protected readonly superAdmin = this.session.user?.user_type === 'super_admin';
@@ -61,6 +65,7 @@ export class ProfileComponent {
         await this.router.navigate(['/login'], { state: { locale } });
       } finally {
         this.pinForm.reset();
+        this.secretVisible.update(visible => ({ ...visible, 'pin-password': false, 'profile-pin': false, 'profile-pin-confirmation': false }));
       }
     });
   }
@@ -97,6 +102,7 @@ export class ProfileComponent {
         this.securityState.success.set(result.message);
       } finally {
         this.security.controls.password.reset();
+        this.secretVisible.update(visible => ({ ...visible, 'security-password': false }));
       }
     });
   }

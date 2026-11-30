@@ -1,5 +1,6 @@
 export const accountCopy = {
   es: {
+    showSecret: 'Mostrar', hideSecret: 'Ocultar',
     adminPin: 'PIN de Administrador', newPin: 'Nuevo PIN', confirmPin: 'Confirmar nuevo PIN',
     pinHint: 'De 4 a 6 dígitos. Debe ser distinto al PIN de otros Administradores de tu restaurante. No necesitas conocer el PIN anterior.',
     pinLogout: 'Al guardar se cerrarán todas tus sesiones y deberás iniciar sesión de nuevo.',
@@ -28,6 +29,7 @@ export const accountCopy = {
     invalidForm: 'Revisa los campos del formulario.',
   },
   en: {
+    showSecret: 'Show', hideSecret: 'Hide',
     adminPin: 'Administrator PIN', newPin: 'New PIN', confirmPin: 'Confirm new PIN',
     pinHint: '4 to 6 digits. Must differ from other Administrators’ PINs in your restaurant. Your previous PIN is not required.',
     pinLogout: 'Saving signs you out of all sessions. You will need to sign in again.',

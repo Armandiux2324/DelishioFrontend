@@ -33,6 +33,9 @@
 }
 
 .d-field { display: grid; gap: var(--d-space-2); font-size: .875rem; font-weight: 500; }
+.d-secret-field { position: relative; }
+.d-secret-field input { padding-inline-end: 3.5rem; }
+.d-secret-field button { position: absolute; inset-inline-end: .25rem; top: 50%; transform: translateY(-50%); padding: .6rem; }
 .d-input, .d-select {
   box-sizing: border-box;
   width: 100%;

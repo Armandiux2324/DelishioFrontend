@@ -50,6 +50,43 @@ describe('ProfileComponent', () => {
     mount();
   }
 
+  for (const id of ['security-password','pin-password','profile-pin','profile-pin-confirmation']) {
+    it('toggles only '+id+' without changing its value, validity or submitting', () => {
+      mountAdmin(); input('#'+id, id.includes('password') ? 'secret-password' : '004821');
+      const field=view.querySelector<HTMLInputElement>('#'+id)!;
+      const button=view.querySelector<HTMLButtonElement>('button[aria-controls="'+id+'"]')!;
+      const form=field.closest('form')!, submit= jasmine.createSpy('submit'); form.addEventListener('submit',submit);
+      const before=fixture.componentInstance['pinForm'].getRawValue();
+      const valid=fixture.componentInstance['pinForm'].valid;
+      expect(field.type).toBe('password'); expect(button.type).toBe('button');
+      button.click(); fixture.detectChanges();
+      expect(field.type).toBe('text'); expect(button.getAttribute('aria-pressed')).toBe('true');
+      expect(button.getAttribute('aria-label')).toContain('Ocultar'); expect(field.value).toBe(id.includes('password') ? 'secret-password' : '004821');
+      expect(fixture.componentInstance['pinForm'].getRawValue()).toEqual(before); expect(fixture.componentInstance['pinForm'].valid).toBe(valid);
+      for(const other of view.querySelectorAll<HTMLInputElement>('.d-secret-field input')) if(other.id!==id)expect(other.type).toBe('password');
+      button.click(); fixture.detectChanges(); expect(field.type).toBe('password'); expect(button.getAttribute('aria-pressed')).toBe('false');
+      expect(submit).not.toHaveBeenCalled();
+    });
+  }
+
+  it('hides PIN fields again after the server rejects a change', fakeAsync(() => {
+    mountAdmin(); api.changeAdminPin.and.rejectWith({isAxiosError:true,response:{status:422,data:{message:'Invalid'}}});
+    input('#pin-password','password'); input('#profile-pin','004821'); input('#profile-pin-confirmation','004821');
+    view.querySelector<HTMLButtonElement>('button[aria-controls="profile-pin"]')!.click(); fixture.detectChanges();
+    submit(2); expect(view.querySelector<HTMLInputElement>('#profile-pin')!.type).toBe('password');
+    expect(view.querySelector<HTMLInputElement>('#profile-pin')!.value).toBe('');
+  }));
+
+  it('labels visibility controls in English and hides the 2FA password after submission', fakeAsync(() => {
+    session.start({access_token:'token',user:{...customer,locale:'en'}}); mount();
+    const button=view.querySelector<HTMLButtonElement>('button[aria-controls="security-password"]')!;
+    expect(button.getAttribute('aria-label')).toBe('Show Current password');
+    input('#security-password','password'); button.click();
+    view.querySelector<HTMLInputElement>('#two-factor')!.click(); fixture.detectChanges();
+    api.setTwoFactor.and.resolveTo(response({message:'Updated'})); submit(1);
+    expect(view.querySelector<HTMLInputElement>('#security-password')!.type).toBe('password');
+  }));
+
   it('shows the PIN section only to restaurant administrators', () => {
     mount(); expect(view.querySelector('#profile-pin')).toBeNull(); fixture.destroy();
     session.start({access_token:'token',user:{...customer,user_type:'super_admin',customer:undefined}});
