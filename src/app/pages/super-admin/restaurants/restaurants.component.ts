@@ -46,6 +46,10 @@ export class RestaurantsComponent implements OnInit {
   protected readonly editing = signal(false);
   protected readonly action = signal<RestaurantAction>('suspend');
   protected readonly notice = signal('');
+  protected readonly secretVisible = signal<Record<string, boolean>>({});
+  protected toggleSecret(field: string): void {
+    this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
+  }
   protected readonly form = this.builder.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     address: ['', [Validators.required, Validators.maxLength(255)]],
@@ -91,6 +95,7 @@ export class RestaurantsComponent implements OnInit {
 
   protected openEditor(restaurant?: Restaurant): void {
     if (this.busy()) return;
+    this.secretVisible.set({});
     this.editing.set(restaurant !== undefined);
     this.notice.set('');
     this.selected.set(restaurant ?? null);
@@ -187,6 +192,7 @@ export class RestaurantsComponent implements OnInit {
   }
 
   protected clearPasswords(): void {
+    this.secretVisible.set({});
     this.form.controls.admin_password.reset();
     this.form.controls.admin_password_confirmation.reset();
   }

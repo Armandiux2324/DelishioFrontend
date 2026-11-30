@@ -100,15 +100,23 @@
       <input class="d-input" id="restaurant-admin_email" name="admin_email" type="email" formControlName="admin_email" required maxlength="255" autocomplete="off" autocapitalize="none"
         [attr.aria-invalid]="(form.controls.admin_email.invalid && form.controls.admin_email.touched) || !!formState.error()?.fields?.['admin_email']" aria-describedby="restaurant-form-feedback">
     </label>
-    <label class="d-field" for="restaurant-admin_password">{{ text.adminPassword }}
-      <input class="d-input" id="restaurant-admin_password" name="admin_password" type="password" formControlName="admin_password" required minlength="8" autocomplete="new-password"
+    <div class="d-field"><label for="restaurant-admin_password">{{ text.adminPassword }}</label>
+        <div class="d-secret-field"><input class="d-input" id="restaurant-admin_password" name="admin_password" [type]="secretVisible()['restaurant-admin_password'] ? 'text' : 'password'" formControlName="admin_password" required minlength="8" autocomplete="new-password"
         [attr.aria-invalid]="(form.controls.admin_password.invalid && form.controls.admin_password.touched) || !!formState.error()?.fields?.['admin_password']" aria-describedby="restaurant-form-feedback">
-    </label>
+          <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="restaurant-admin_password" [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password']" [attr.aria-label]="(secretVisible()['restaurant-admin_password'] ? text.hideSecret : text.showSecret) + ' ' + text.adminPassword" (click)="toggleSecret('restaurant-admin_password')">
+            <svg [lucideIcon]="secretVisible()['restaurant-admin_password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
         <small class="d-field-hint">{{ text.passwordHint }}</small>
-    <label class="d-field" for="restaurant-admin_password_confirmation">{{ text.confirmPassword }}
-      <input class="d-input" id="restaurant-admin_password_confirmation" name="admin_password_confirmation" type="password" formControlName="admin_password_confirmation" required autocomplete="new-password"
+    <div class="d-field"><label for="restaurant-admin_password_confirmation">{{ text.confirmPassword }}</label>
+        <div class="d-secret-field"><input class="d-input" id="restaurant-admin_password_confirmation" name="admin_password_confirmation" [type]="secretVisible()['restaurant-admin_password_confirmation'] ? 'text' : 'password'" formControlName="admin_password_confirmation" required autocomplete="new-password"
         [attr.aria-invalid]="(form.controls.admin_password_confirmation.invalid && form.controls.admin_password_confirmation.touched) || !!formState.error()?.fields?.['admin_password_confirmation']" aria-describedby="restaurant-form-feedback">
-    </label>
+          <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="restaurant-admin_password_confirmation" [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password_confirmation']" [attr.aria-label]="(secretVisible()['restaurant-admin_password_confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggleSecret('restaurant-admin_password_confirmation')">
+            <svg [lucideIcon]="secretVisible()['restaurant-admin_password_confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </div>
       </fieldset>
       @if (form.hasError('passwordMismatch') && form.controls.admin_password_confirmation.touched) { <p class="d-field-error" role="alert">{{ text.mismatch }}</p> }
     }

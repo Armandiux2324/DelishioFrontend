@@ -63,6 +63,32 @@ describe('Account flows', () => {
     input('password_confirmation', 'NewPassword123!');
   }
 
+  for (const page of [RegisterComponent, ResetPasswordComponent]) {
+    for (const id of ['password', 'password_confirmation']) {
+      it('toggles only '+id+' in '+page.name+' without changing values or validation', fakeAsync(() => {
+        mount(page); input('password','NewPassword123!'); input('password_confirmation','different-password');
+        const form=page===RegisterComponent ? (fixture.componentInstance as RegisterComponent)['form'] : (fixture.componentInstance as ResetPasswordComponent)['form'];
+        const language=page===RegisterComponent ? (fixture.componentInstance as RegisterComponent)['language'] : (fixture.componentInstance as ResetPasswordComponent)['language'];
+        const before=form.getRawValue(),valid=form.valid;
+        const field=view.querySelector<HTMLInputElement>('#'+id)!,button=view.querySelector<HTMLButtonElement>('button[aria-controls="'+id+'"]')!;
+        expect(field.type).toBe('password'); expect(button.type).toBe('button');button.click();fixture.detectChanges();
+        expect(field.type).toBe('text'); expect(button.getAttribute('aria-pressed')).toBe('true');expect(button.getAttribute('aria-label')).toContain('Ocultar');
+        expect(view.querySelector<HTMLInputElement>('#'+(id==='password'?'password_confirmation':'password'))!.type).toBe('password');
+        expect(form.getRawValue()).toEqual(before);expect(form.valid).toBe(valid);
+        expect(api.register).not.toHaveBeenCalled();expect(api.resetPassword).not.toHaveBeenCalled();
+        language.set('en');fixture.detectChanges();expect(button.getAttribute('aria-label')).toContain('Hide');
+        button.click();fixture.detectChanges();expect(field.type).toBe('password');expect(button.getAttribute('aria-pressed')).toBe('false');
+      }));
+    }
+    it('hides cleared passwords after a rejected '+page.name+' submission', fakeAsync(() => {
+      api.register.and.rejectWith(failure(422,{message:'Invalid'}));api.resetPassword.and.rejectWith(failure(422,{message:'Invalid'}));
+      mount(page);
+      if(page===RegisterComponent)registerFields();else {input('code','123456');input('password','NewPassword123!');input('password_confirmation','NewPassword123!');}
+      view.querySelector<HTMLButtonElement>('button[aria-controls="password"]')!.click();fixture.detectChanges();submit();
+      expect(view.querySelector<HTMLInputElement>('#password')!.type).toBe('password');expect(view.querySelector<HTMLInputElement>('#password')!.value).toBe('');
+    }));
+  }
+
   it('registers only Customer fields and carries email to verification without a token', fakeAsync(() => {
     api.register.and.resolveTo(response({ message: 'Created' }));
     mount(RegisterComponent);

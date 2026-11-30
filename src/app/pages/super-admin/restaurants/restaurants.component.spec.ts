@@ -52,6 +52,27 @@ describe('Super Admin restaurants', () => {
     fixture.detectChanges();
   }
 
+  for (const id of ['restaurant-admin_password','restaurant-admin_password_confirmation']) {
+    it('toggles only '+id+' without submitting or changing validation', () => {
+      createForm();const view=fixture.nativeElement as HTMLElement;
+      const field=view.querySelector<HTMLInputElement>('#'+id)!,button=view.querySelector<HTMLButtonElement>('button[aria-controls="'+id+'"]')!;
+      const before=component['form'].getRawValue(),valid=component['form'].valid;
+      expect(field.type).toBe('password');expect(button.type).toBe('button');button.click();fixture.detectChanges();
+      expect(field.type).toBe('text');expect(button.getAttribute('aria-pressed')).toBe('true');expect(button.getAttribute('aria-label')).toContain('Ocultar');
+      for(const other of view.querySelectorAll<HTMLInputElement>('.d-secret-field input'))if(other.id!==id)expect(other.type).toBe('password');
+      expect(component['form'].getRawValue()).toEqual(before);expect(component['form'].valid).toBe(valid);expect(api.createRestaurant).not.toHaveBeenCalled();
+      button.click();fixture.detectChanges();expect(field.type).toBe('password');expect(button.getAttribute('aria-pressed')).toBe('false');
+    });
+  }
+
+  it('restores hidden passwords after a rejected creation and when reopening the form', async () => {
+    createForm();api.createRestaurant.and.rejectWith({isAxiosError:true,response:{status:422,data:{message:'Invalid'}}});
+    fixture.nativeElement.querySelector('button[aria-controls="restaurant-admin_password"]').click();fixture.detectChanges();
+    await component['save']();fixture.detectChanges();expect(fixture.nativeElement.querySelector('#restaurant-admin_password').type).toBe('password');
+    fixture.nativeElement.querySelector('button[aria-controls="restaurant-admin_password"]').click();fixture.detectChanges();
+    component['openEditor']();fixture.detectChanges();expect(fixture.nativeElement.querySelector('#restaurant-admin_password').type).toBe('password');
+  });
+
   it('loads the real page and renders nullable fields without invented administrator data', async () => {
     expect(api.getRestaurants).toHaveBeenCalledOnceWith(1);
     expect(fixture.nativeElement.textContent).toContain('Delishio');

@@ -22,6 +22,10 @@ export class ResetPasswordComponent {
   protected readonly notice = this.navigation.notice ?? '';
   protected readonly state = new ApiFormState(() => this.language());
   protected readonly completed = signal(false);
+  protected readonly secretVisible = signal<Record<string, boolean>>({});
+  protected toggleSecret(field: string): void {
+    this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
+  }
   protected readonly form = this.builder.group({
     email: [this.navigation.email ?? '', [Validators.required, Validators.email]],
     code: ['', [Validators.required, Validators.pattern(/^[0-9]{6}$/)]],
@@ -40,6 +44,7 @@ export class ResetPasswordComponent {
         this.state.success.set(data.message);
         this.form.controls.code.reset();
       } finally {
+        this.secretVisible.set({});
         this.form.controls.password.reset();
         this.form.controls.password_confirmation.reset();
       }

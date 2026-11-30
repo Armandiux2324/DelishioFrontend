@@ -20,6 +20,10 @@ export class RegisterComponent {
   protected readonly language = signal<'es' | 'en'>(this.navigation.locale === 'en' ? 'en' : 'es');
   protected readonly t = computed(() => accountCopy[this.language()]);
   protected readonly state = new ApiFormState(() => this.language());
+  protected readonly secretVisible = signal<Record<string, boolean>>({});
+  protected toggleSecret(field: string): void {
+    this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
+  }
   protected readonly form = this.builder.group({
     name: ['', [Validators.required, Validators.maxLength(255)]],
     username: ['', [Validators.maxLength(50), Validators.pattern(/^[a-z0-9_-]*$/)]],
@@ -40,6 +44,7 @@ export class RegisterComponent {
         });
         await this.router.navigate(['/verify-email'], { state: { email: value.email.trim().toLowerCase(), locale: this.language() } });
       } finally {
+        this.secretVisible.set({});
         this.form.controls.password.reset();
         this.form.controls.password_confirmation.reset();
       }

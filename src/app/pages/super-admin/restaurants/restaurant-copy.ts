@@ -1,5 +1,6 @@
 export const restaurantCopy = {
   es: {
+    showSecret: 'Mostrar', hideSecret: 'Ocultar',
     title: 'Restaurantes registrados', subtitle: 'Administración de restaurantes',
     create: 'Nuevo restaurante', edit: 'Editar restaurante', detail: 'Detalle del restaurante',
     restaurant: 'Restaurante', name: 'Nombre', address: 'Dirección', phone: 'Teléfono',
@@ -27,6 +28,7 @@ export const restaurantCopy = {
     activated: 'Restaurante activado.', suspendedNotice: 'Restaurante suspendido.', deleted: 'Restaurante eliminado.',
   },
   en: {
+    showSecret: 'Show', hideSecret: 'Hide',
     title: 'Registered restaurants', subtitle: 'Restaurant administration',
     create: 'New restaurant', edit: 'Edit restaurant', detail: 'Restaurant details',
     restaurant: 'Restaurant', name: 'Name', address: 'Address', phone: 'Phone',
