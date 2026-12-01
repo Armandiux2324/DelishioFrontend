@@ -1,54 +1,142 @@
 <main class="layout" [attr.lang]="language()" [attr.aria-busy]="busy()">
   @let text = t();
   @let links = account();
-  <aside class="hero" aria-hidden="true">
-    <img src="/images/login-restaurant.jpg" alt="" fetchpriority="high">
-    <div class="hero-copy"><span>DELISHIO</span><p>{{ text.hero }}</p></div>
-  </aside>
-  <div class="auth-panel">
-  <header class="top"><strong>Delishio</strong>
-    <label class="d-field">Idioma / Language
-      <select class="d-select" [ngModel]="language()" (ngModelChange)="language.set($event)">
-        <option value="es">Español</option><option value="en">English</option>
-      </select>
-    </label>
-  </header>
-  @if (busy()) { <p role="status">{{ text.working }}</p> }
-  @if (failed()) { <p role="alert">{{ state.error()?.message ?? (ticket() ? text.codeError : text.credentials) }}</p> }
-  <section class="card" aria-labelledby="access-title">
-    <p class="eyebrow">{{ text.welcome }}</p>
-    <h1 id="access-title">{{ text.title }}</h1>
-    <p class="subtitle">{{ text.subtitle }}</p>
-    @if (ticket()) {
-      <form #verification="ngForm" (ngSubmit)="verify(code.value)">
-        <label class="d-field">{{ text.code }}<input class="d-input" #code name="code" ngModel required pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-        <button dButton type="submit" [disabled]="busy() || verification.invalid">{{ text.verify }}</button>
-        <button dButton type="button" variant="secondary" [disabled]="busy()" (click)="cancelVerification()">{{ text.back }}</button>
-      </form>
-    } @else {
-      <form #credentials="ngForm" (ngSubmit)="signIn(login.value, password)">
-        <label class="d-field">{{ text.login }}<input class="d-input" #login name="login" ngModel required autocomplete="username" maxlength="255"></label>
-        <div class="d-field">
-          <label for="login-password">{{ text.password }}</label>
-          <div class="password-field">
-            <input class="d-input" id="login-password" [type]="passwordVisible() ? 'text' : 'password'"
-              name="password" [(ngModel)]="password" required autocomplete="current-password">
-            <button dButton variant="ghost" type="button" aria-controls="login-password"
-              [attr.aria-label]="passwordVisible() ? text.hidePassword : text.showPassword"
-              [attr.aria-pressed]="passwordVisible()" (click)="passwordVisible.set(!passwordVisible())">
-              <svg [lucideIcon]="passwordVisible() ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
-          </div>
+  @let en = language() === 'en';
+
+  <aside class="brand">
+    <div class="logo">
+      <span class="logo-mark">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>
+      </span>
+      <strong>Delishio</strong>
+    </div>
+
+    <div class="board" aria-hidden="true">
+      <div class="glass wide">
+        <small>{{ en ? 'Sales today' : 'Ventas de hoy' }}</small>
+        <b>$24,860</b>
+        <div class="bars">
+          @for (height of [35, 52, 44, 68, 58, 82, 96]; track $index) {
+          <i [style.height.%]="height"></i>
+          }
         </div>
-        <button dButton type="submit" [disabled]="busy() || googleBusy() || credentials.invalid">{{ text.title }}</button>
-      </form>
-    }
-    @if (!ticket()) { <app-google-sign-in [locale]="language()" [disabled]="busy()" (working)="googleBusy.set($event)" (authenticated)="acceptGoogle($event)" /> }
-  </section>
-  <nav class="account-links" [attr.aria-label]="language() === 'en' ? 'Account access' : 'Acceso a la cuenta'">
-    <a routerLink="/register" [state]="{ locale: language() }">{{ links.registerAction }}</a>
-    <a routerLink="/verify-email" [state]="{ locale: language() }">{{ links.verifyLink }}</a>
-    <a routerLink="/forgot-password" [state]="{ locale: language() }">{{ links.forgotLink }}</a>
-  </nav>
+      </div>
+      <div class="glass">
+        <small>{{ en ? 'Occupied tables' : 'Mesas ocupadas' }}</small>
+        <b>8 / 12</b>
+        <div class="tables">
+          @for (occupied of [1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0]; track $index) {
+          <i [class.on]="occupied"></i>
+          }
+        </div>
+      </div>
+      <div class="glass">
+        <small>{{ en ? 'Kitchen' : 'Cocina' }}</small>
+        <p>{{ en ? 'Table' : 'Mesa' }} 4 <span class="tag ready">{{ en ? 'Ready' : 'Listo' }}</span></p>
+        <p>{{ en ? 'Table' : 'Mesa' }} 7 <span class="tag">{{ en ? 'Preparing' : 'Preparando' }}</span></p>
+        <p>{{ en ? 'Table' : 'Mesa' }} 2 <span class="tag">{{ en ? 'Preparing' : 'Preparando' }}</span></p>
+      </div>
+    </div>
+
+    <div>
+      <h2>{{ en ? 'Your entire restaurant, in perfect harmony.' : 'Todo tu restaurante, en perfecta armonía.' }}</h2>
+      <p class="lead">{{ en ? 'Run your operation, track your sales and deliver extraordinary experiences from a single place.' : 'Administra tu operación, controla tus ventas y ofrece experiencias extraordinarias desde un solo lugar.' }}</p>
+    </div>
+  </aside>
+
+  <div class="auth">
+    <header class="top">
+      <div class="logo mobile-logo">
+        <span class="logo-mark">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>
+        </span>
+        <strong>Delishio</strong>
+      </div>
+      <label class="d-field language">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" /></svg>
+        <select class="d-select" aria-label="Idioma / Language" [ngModel]="language()" (ngModelChange)="language.set($event)">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </header>
+
+    <div class="center">
+      <section class="card" aria-labelledby="access-title">
+        <span class="logo-mark large">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg>
+        </span>
+
+        @if (ticket()) {
+        <h1 id="access-title">{{ en ? 'Security verification' : 'Verificación de seguridad' }}</h1>
+        <p class="intro">{{ en ? 'To protect your account, we sent a six-digit verification code to your email.' : 'Para proteger tu cuenta, hemos enviado un código de verificación de seis dígitos a tu correo electrónico.' }}</p>
+        } @else {
+        <h1 id="access-title">{{ en ? 'Welcome back' : 'Bienvenido de nuevo' }}</h1>
+        <p class="intro">{{ en ? 'Enter your credentials to continue.' : 'Ingresa tus credenciales para continuar.' }}</p>
+        }
+
+        @if (busy()) { <p class="sr-only" role="status">{{ text.working }}</p> }
+        @if (failed()) { <p class="alert" role="alert">{{ state.error()?.message ?? (ticket() ? text.codeError : text.credentials) }}</p> }
+
+        @if (ticket()) {
+        <form #verification="ngForm" (ngSubmit)="verify(code.value)">
+          <label class="d-field">
+            <span class="sr-only">{{ text.code }}</span>
+            <span class="otp">
+              <input class="d-input" #code name="code" ngModel required pattern="[0-9]{6}" inputmode="numeric"
+                autocomplete="one-time-code" maxlength="6" (input)="null"
+                (click)="code.setSelectionRange(code.value.length, code.value.length)">
+              @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+              <span aria-hidden="true" [class.active]="i === (code.value.length < 6 ? code.value.length : 5)">{{ code.value[i] }}</span>
+              }
+            </span>
+          </label>
+          <button dButton type="submit" [disabled]="busy() || verification.invalid">
+            @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
+            {{ text.verify }}
+          </button>
+          <button dButton type="button" variant="secondary" [disabled]="busy()" (click)="cancelVerification()">{{ text.back }}</button>
+        </form>
+        } @else {
+        <form #credentials="ngForm" (ngSubmit)="signIn(login.value, password)">
+          <label class="d-field">{{ text.login }}
+            <span class="control">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0" /></svg>
+              <input class="d-input" #login #loginState="ngModel" name="login" ngModel required autocomplete="username"
+                maxlength="255" [placeholder]="en ? 'Enter your username or email' : 'Ingresa tu usuario o correo electrónico'">
+            </span>
+            @if (loginState.invalid && loginState.touched) {
+            <small class="field-error">{{ en ? 'Enter your username or email.' : 'Ingresa tu usuario o correo.' }}</small>
+            }
+          </label>
+          <label class="d-field">{{ text.password }}
+            <span class="control">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+              <input class="d-input" #secret #passwordState="ngModel" type="password" name="password" [(ngModel)]="password"
+                required autocomplete="current-password" [placeholder]="en ? 'Enter your password' : 'Ingresa tu contraseña'">
+              <button #eye class="reveal" type="button" aria-pressed="false" [attr.aria-label]="en ? 'Show password' : 'Mostrar contraseña'"
+                (click)="secret.type = secret.type === 'password' ? 'text' : 'password'; eye.setAttribute('aria-pressed', secret.type === 'text' ? 'true' : 'false')">
+                <svg class="icon eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" /></svg>
+                <svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1C11.1 5 11.6 5 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M6.6 6.6A17.5 17.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" /></svg>
+              </button>
+            </span>
+            @if (passwordState.invalid && passwordState.touched) {
+            <small class="field-error">{{ en ? 'Enter your password.' : 'Ingresa tu contraseña.' }}</small>
+            }
+          </label>
+          <button dButton type="submit" [disabled]="busy() || credentials.invalid">
+            @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
+            {{ en ? 'Sign in' : 'Iniciar sesión' }}
+          </button>
+        </form>
+
+        <nav class="account-links" [attr.aria-label]="en ? 'Account access' : 'Acceso a la cuenta'">
+          <a routerLink="/forgot-password" [state]="{ locale: language() }">{{ links.forgotLink }}</a>
+          <a routerLink="/verify-email" [state]="{ locale: language() }">{{ links.verifyLink }}</a>
+          <a routerLink="/register" [state]="{ locale: language() }">{{ links.registerAction }}</a>
+        </nav>
+        }
+      </section>
+    </div>
   </div>
 </main>
