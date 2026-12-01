@@ -6,7 +6,7 @@ import {ApiService} from '../../services/api.service';
 import {SessionService} from '../../services/session.service';
 import {StripeConnection} from '../../services/stripe-connection.models';
 
-const initial:StripeConnection={platform_configured:true,connected:false,account_id:null,ready:false,charges_enabled:false,payouts_enabled:false,details_submitted:false,country:null,mode:'test',dashboard_url:null};
+const initial:StripeConnection={platform_configured:true,connected:false,account_id:null,ready:false,charges_enabled:false,payouts_enabled:false,country:null,mode:'test',dashboard_url:null};
 const response=(value:StripeConnection)=>({data:{data:value}} as never);
 describe('Restaurant Stripe setup',()=>{
   let fixture:ComponentFixture<StripeConnectComponent>,component:StripeConnectComponent,api:jasmine.SpyObj<ApiService>,session:SessionService,redirect:jasmine.Spy,navigate:jasmine.Spy;
@@ -46,6 +46,14 @@ describe('Restaurant Stripe setup',()=>{
   });
   it('returns expired sessions to login without opening onboarding',async()=>{
     api.getStripeConnection.and.rejectWith({isAxiosError:true,response:{status:401}});await mount();expect(session.token).toBeNull();expect(navigate).toHaveBeenCalledWith(['/login']);expect(redirect).not.toHaveBeenCalled();
+  });
+  it('shows actionable backend errors without opening Stripe and allows retry',async()=>{
+    await mount();component['country'].set('MX');
+    api.startStripeOnboarding.and.rejectWith({isAxiosError:true,response:{status:503,data:{message:'Completa la configuración de Connect de Delishio en Stripe antes de conectar restaurantes.'}}});
+    await component['start']();fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Completa la configuración de Connect');expect(redirect).not.toHaveBeenCalled();
+    api.startStripeOnboarding.and.resolveTo({data:{url:'https://connect.stripe.com/setup/retry'}} as never);
+    await component['start']();expect(redirect).toHaveBeenCalledWith('https://connect.stripe.com/setup/retry');
   });
   it('does not redirect after the Super Admin closes the editor',async()=>{
     await mount();component['country'].set('US');let finish!:(value:never)=>void;api.startStripeOnboarding.and.returnValue(new Promise(resolve=>finish=resolve));const pending=component['start']();

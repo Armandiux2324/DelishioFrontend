@@ -1,6 +1,7 @@
 <app-panel><section [attr.aria-label]="text.title" style="padding:1.5rem">
   <h2>{{ text.title }}</h2><p class="hint">{{ text.hint }}</p>
   <app-form-feedback id="stripe-connect-feedback" [state]="state" [english]="english" />
+  @if (state.error()) { <p class="hint">{{ text.retryHint }}</p> }
   @if (state.busy()) { <p role="status">{{ text.processing }}</p> }
   @if (status(); as account) {
     <p class="hint">{{ account.mode === 'test' ? text.test : text.live }}</p>
