@@ -1,4 +1,4 @@
-<main class="layout" [attr.lang]="language()" [attr.aria-busy]="busy()">
+<main class="layout" [attr.lang]="language()" [attr.aria-busy]="busy() || googleBusy()">
   @let text = t();
   @let links = account();
   @let en = language() === 'en';
@@ -112,10 +112,11 @@
           <label class="d-field">{{ text.password }}
             <span class="control">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-              <input class="d-input" #secret #passwordState="ngModel" type="password" name="password" [(ngModel)]="password"
+              <input class="d-input" id="login-password" #passwordState="ngModel" [type]="passwordVisible() ? 'text' : 'password'" name="password" [(ngModel)]="password"
                 required autocomplete="current-password" [placeholder]="en ? 'Enter your password' : 'Ingresa tu contraseña'">
-              <button #eye class="reveal" type="button" aria-pressed="false" [attr.aria-label]="en ? 'Show password' : 'Mostrar contraseña'"
-                (click)="secret.type = secret.type === 'password' ? 'text' : 'password'; eye.setAttribute('aria-pressed', secret.type === 'text' ? 'true' : 'false')">
+              <button class="reveal" type="button" aria-controls="login-password" [attr.aria-pressed]="passwordVisible()"
+                [attr.aria-label]="passwordVisible() ? text.hidePassword : text.showPassword"
+                (click)="passwordVisible.set(!passwordVisible())">
                 <svg class="icon eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" /></svg>
                 <svg class="icon eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.7 5.1C11.1 5 11.6 5 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M6.6 6.6A17.5 17.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20" /></svg>
               </button>
@@ -124,11 +125,14 @@
             <small class="field-error">{{ en ? 'Enter your password.' : 'Ingresa tu contraseña.' }}</small>
             }
           </label>
-          <button dButton type="submit" [disabled]="busy() || credentials.invalid">
+          <button dButton type="submit" [disabled]="busy() || googleBusy() || credentials.invalid">
             @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
             {{ en ? 'Sign in' : 'Iniciar sesión' }}
           </button>
         </form>
+
+        <app-google-sign-in [locale]="language()" [disabled]="busy()"
+          (working)="googleBusy.set($event)" (authenticated)="acceptGoogle($event)" />
 
         <nav class="account-links" [attr.aria-label]="en ? 'Account access' : 'Acceso a la cuenta'">
           <a routerLink="/forgot-password" [state]="{ locale: language() }">{{ links.forgotLink }}</a>
