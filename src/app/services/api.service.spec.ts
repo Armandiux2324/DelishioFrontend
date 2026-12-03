@@ -240,6 +240,12 @@ describe('ApiService using Axios', () => {
     }
   });
 
+  it('uses real inventory summaries atomic adjustments and filtered movements',async()=>{
+    await api.getInventorySummary();await api.getInventoryItems(2,'Flour');await api.getInventoryMovements(3,{inventory_item_id:10,employee_id:1,from:'2026-12-01',to:'2026-12-03'});await api.adjustInventoryItem(10,{direction:'out',quantity:'0.125',reason:'Count'});await api.getInventoryLosses(1,1);
+    const calls=adapter.calls.allArgs().map(([config])=>config);
+    expect(calls[0].url).toBe('/admin/inventory/summary');expect(calls[1].params).toEqual({page:2,search:'Flour'});expect(calls[2].url).toBe('/admin/inventory/movements');expect(calls[2].params.inventory_item_id).toBe(10);expect(calls[3].method).toBe('post');expect(JSON.parse(calls[3].data)).toEqual({direction:'out',quantity:'0.125',reason:'Count'});expect(calls[4].params).toEqual({page:1,employee_id:1});
+    for(const config of calls)expect(config.headers.get('Authorization')).toBe('Bearer token');
+  });
   it('uses authenticated inventory endpoints, partial PUT and immutable loss requests', async () => {
     await api.getInventoryItems(2); await api.getInventoryItem(10);
     await api.createInventoryItem({ name:'Flour',unit:'kg',unit_cost:'12.3456',current_stock:'15.125' });

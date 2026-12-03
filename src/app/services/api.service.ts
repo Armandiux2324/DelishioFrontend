@@ -18,7 +18,7 @@ import { CashMovement, CashMovementPayload, CashRegister, OperationsPage, WorkSh
 import { AdminCustomer, AdminPage, Promotion, PromotionPayload } from './customer-promotion.models';
 import { Employee, EmployeeCreate, EmployeeCreated, EmployeePage, EmployeeUpdate } from './employee.models';
 import { MenuItem, MenuItemPayload, MenuItemsPage } from './menu-item.models';
-import { InventoryItem, InventoryLoss, InventoryLossPayload, InventoryPage, InventoryPayload } from './inventory.models';
+import { InventoryItem, InventoryLoss, InventoryLossPayload, InventoryPage, InventoryPayload, InventorySummary, InventoryMovement, InventoryMovementFilter, InventoryAdjustmentInput } from './inventory.models';
 import { CatalogKind, CatalogPage, CatalogPayloads, CatalogRecords } from './catalog.models';
 import { RestaurantSettings, RestaurantSettingsValues } from './restaurant-settings.models';
 import { inject, Injectable } from '@angular/core';
@@ -115,12 +115,15 @@ export class ApiService {
     return this.client.delete<void>('/admin/' + kind + '/' + id, this.auth());
   }
 
-  getInventoryItems(page = 1) { return this.client.get<InventoryPage<InventoryItem>>('/admin/inventory-items', { ...this.auth(), params: { page } }); }
+  getInventoryItems(page = 1, search = '') { return this.client.get<InventoryPage<InventoryItem>>('/admin/inventory-items', { ...this.auth(), params: { page, ...(search ? { search } : {}) } }); }
+  getInventorySummary() {return this.client.get<{data:InventorySummary}>('/admin/inventory/summary',this.auth());}
+  getInventoryMovements(page=1, filter:InventoryMovementFilter={}) {return this.client.get<InventoryPage<InventoryMovement>>('/admin/inventory/movements',{...this.auth(),params:{page,...filter}});}
+  adjustInventoryItem(id:number,payload:InventoryAdjustmentInput) {return this.client.post<{data:InventoryItem}>('/admin/inventory-items/'+id+'/adjustments',payload,this.auth());}
   getInventoryItem(id: number) { return this.client.get<{ data: InventoryItem }>('/admin/inventory-items/' + id, this.auth()); }
   createInventoryItem(payload: InventoryPayload) { return this.client.post<{ data: InventoryItem }>('/admin/inventory-items', payload, this.auth()); }
   updateInventoryItem(id: number, payload: Partial<InventoryPayload>) { return this.client.put<{ data: InventoryItem }>('/admin/inventory-items/' + id, payload, this.auth()); }
   deleteInventoryItem(id: number) { return this.client.delete<void>('/admin/inventory-items/' + id, this.auth()); }
-  getInventoryLosses(page = 1) { return this.client.get<InventoryPage<InventoryLoss>>('/admin/inventory-losses', { ...this.auth(), params: { page } }); }
+  getInventoryLosses(page = 1, employeeId?: number) { return this.client.get<InventoryPage<InventoryLoss>>('/admin/inventory-losses', { ...this.auth(), params: { page, ...(employeeId ? { employee_id: employeeId } : {}) } }); }
   getInventoryLoss(id: number) { return this.client.get<{ data: InventoryLoss }>('/admin/inventory-losses/' + id, this.auth()); }
   createInventoryLoss(payload: InventoryLossPayload) { return this.client.post<{ data: InventoryLoss }>('/admin/inventory-losses', payload, this.auth()); }
 

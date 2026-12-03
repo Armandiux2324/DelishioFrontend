@@ -1,5 +1,6 @@
 export const inventoryCopy = {
   es: {
+    low_stock_threshold: 'Alerta de stock bajo',
     items: 'Ingredientes y existencias', losses: 'Pérdidas', inventory: 'Inventario', subtitle: 'Ingredientes, existencias y pérdidas del restaurante',
     add: 'Agregar ingrediente', register: 'Registrar pérdida', edit: 'Editar ingrediente', delete: 'Eliminar', detail: 'Ver detalle',
     name: 'Nombre', unit: 'Unidad', unit_cost: 'Costo unitario', current_stock: 'Existencias', quantity: 'Cantidad', reason: 'Motivo',
@@ -20,6 +21,7 @@ export const inventoryCopy = {
     confirmDelete: 'Confirmar eliminación', previous: 'Anterior', next: 'Siguiente', page: 'Página', of: 'de', total: 'registros',
   },
   en: {
+    low_stock_threshold: 'Low stock threshold',
     items: 'Ingredients and stock', losses: 'Losses', inventory: 'Inventory', subtitle: 'Restaurant ingredients, stock and losses',
     add: 'Add ingredient', register: 'Record loss', edit: 'Edit ingredient', delete: 'Delete', detail: 'View details',
     name: 'Name', unit: 'Unit', unit_cost: 'Unit cost', current_stock: 'Stock', quantity: 'Quantity', reason: 'Reason',

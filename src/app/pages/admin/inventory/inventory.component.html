@@ -30,6 +30,14 @@
     </a>
   </nav>
 
+  @if(summary();as totals){
+    <div class="i-stats">
+      <article class="i-card i-stat"><span>{{ locale==='en'?'Ingredients':'Ingredientes' }}</span><strong>{{ totals.ingredient_count }}</strong><small>{{ locale==='en'?'Inventoried ingredients':'Ingredientes inventariados' }}</small></article>
+      <article class="i-card i-stat"><span>{{ locale==='en'?'Current valuation':'Valuación actual' }}</span><strong>{{ money(totals.value) }}</strong><small>{{ locale==='en'?'Unit cost × stock':'Costo por existencia' }}</small></article>
+      <article class="i-card i-stat"><span>{{ locale==='en'?'Low stock alerts':'Alertas de stock bajo' }}</span><strong>{{ totals.low_stock_count }}</strong><small>{{ locale==='en'?'Require replenishment':'Requieren reposición' }}</small></article>
+    </div>
+  }
+  <app-form-feedback [state]="overviewState" [english]="locale==='en'" />
   @if (notice()) {
     <p role="status" class="i-notice">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
@@ -42,9 +50,14 @@
   @if (!loadState.busy() && !loadState.error()) {
     <section class="i-card">
 
-      <div class="i-card__head">
+      <div class="i-card__head i-card__head--toolbar"><div>
         <h2 class="i-card__title">{{ lossesView ? text.losses : text.items }}</h2>
-        <p class="i-card__sub">{{ text.subtitle }}</p>
+        <p class="i-card__sub">{{ text.subtitle }}</p></div>
+        @if(!lossesView){
+          <label class="i-search"><svg lucideIcon="search" [size]="16" aria-hidden="true"></svg><span class="i-sr">{{ locale==='en'?'Search ingredient':'Buscar ingrediente' }}</span><input type="search" maxlength="255" [value]="search()" (input)="searchItems($any($event.target).value)" [placeholder]="locale==='en'?'Search ingredient':'Buscar ingrediente'"></label>
+        } @else {
+          <label class="i-loss-filter">{{ text.employee }}<select class="i-input" [value]="lossEmployee()" [disabled]="busy()" (change)="filterLosses($any($event.target).value)"><option value="">{{ locale==='en'?'All':'Todos' }}</option>@for(employee of employees();track employee.user_id){<option [value]="employee.user_id">{{ employee.name }}</option>}</select></label>
+        }
       </div>
 
       @if (lossesView ? losses().length : items().length) {
@@ -58,7 +71,7 @@
                   <th scope="col">{{ text.ingredient }}</th>
                   <th scope="col">{{ text.quantity }}</th>
                   <th scope="col">{{ text.reason }}</th>
-                  <th scope="col">{{ text.date }}</th>
+                  <th scope="col">{{ text.employee }}</th><th scope="col">{{ text.date }}</th>
                   <th scope="col" class="i-th-actions">
                     <span class="i-sr">{{ text.detail }}</span>
                   </th>
@@ -68,12 +81,12 @@
               <tbody>
                 @for (loss of losses(); track loss.id) {
                   <tr>
-                    <td class="i-strong">{{ ingredientName(loss.inventory_item_id) }}</td>
+                    <td class="i-strong">{{ loss.ingredient_name ?? ingredientName(loss.inventory_item_id) }}</td>
                     <td>{{ loss.quantity }}</td>
                     <td>
                       <span class="i-badge i-badge--warn">{{ loss.reason }}</span>
                     </td>
-                    <td class="i-soft">{{ date(loss.created_at) }}</td>
+                    <td>{{ loss.registered_by_name ?? (locale==='en'?'Unavailable':'No disponible') }}</td><td class="i-soft">{{ date(loss.created_at) }}</td>
                     <td>
                       <div class="i-actions">
                         <button
@@ -96,7 +109,7 @@
                   <th scope="col" class="i-num">{{ text.current_stock }}</th>
                   <th scope="col">{{ text.unit }}</th>
                   <th scope="col">{{ text.unit_cost }}</th>
-                  <th scope="col">{{ locale === 'en' ? 'Valuation' : 'Valuación' }}</th>
+                  <th scope="col">{{ locale === 'en' ? 'Valuation' : 'Valuación' }}</th><th scope="col">{{ locale==='en'?'Status':'Estado' }}</th>
                   <th scope="col" class="i-th-actions">
                     <span class="i-sr">{{ text.edit }} / {{ text.delete }}</span>
                   </th>
@@ -109,8 +122,9 @@
                     <td class="i-strong">{{ item.name }}</td>
                     <td class="i-num">{{ item.current_stock }}</td>
                     <td>{{ item.unit }}</td>
-                    <td>{{ +item.unit_cost | currency:'MXN':'symbol-narrow':'1.2-2':locale }}</td>
-                    <td>{{ +item.unit_cost * +item.current_stock | currency:'MXN':'symbol-narrow':'1.2-2':locale }}</td>
+                    <td>{{ money(item.unit_cost) }}</td>
+                    <td>{{ money(+item.unit_cost * +item.current_stock) }}</td>
+                    <td><span class="i-badge" [class.i-badge--warn]="lowStock(item)" [class.i-badge--ok]="!lowStock(item)">{{ lowStock(item)?(locale==='en'?'Low stock':'Stock bajo'):(locale==='en'?'Available':'Disponible') }}</span></td>
                     <td>
                       <div class="i-actions">
                         <button
@@ -123,9 +137,10 @@
                           {{ text.edit }}
                         </button>
 
-                        <button
-                          type="button"
-                          class="i-mini i-mini--danger"
+                        <button type="button" class="i-mini" [disabled]="busy()" (click)="openAdjustment(item)">{{ locale==='en'?'Adjust':'Ajustar' }}</button>
+                        <button type="button" class="i-mini" [disabled]="busy()" (click)="openHistory(item)">{{ locale==='en'?'History':'Historial' }}</button>
+                        <button type="button" class="i-mini" [disabled]="busy()" (click)="openLoss(item)">{{ locale==='en'?'Loss':'Merma' }}</button>
+                        <button type="button" class="i-mini i-mini--danger"
                           [disabled]="busy()"
                           [attr.aria-label]="text.delete + ' — ' + item.name"
                           (click)="prepareDelete(item)"
@@ -173,8 +188,8 @@
       }
     </section>
   }
+  <section class="i-card i-movements"><header class="i-card__head i-card__head--toolbar"><div><h2 class="i-card__title">{{ locale==='en'?'Recent movements':'Movimientos recientes' }}</h2><p class="i-card__sub">{{ locale==='en'?'Losses, adjustments and recipe consumption. Values at current unit cost.':'Mermas, ajustes y consumo por receta. Valores al costo unitario actual.' }}</p></div><button type="button" class="i-link" [disabled]="busy()" (click)="openHistory()">{{ locale==='en'?'View movements':'Ver movimientos' }} ↗</button></header><ng-container *ngTemplateOutlet="movementTable;context:{$implicit:recent()}" /></section>
 </div>
-
 <!-- ============ DRAWER: INGREDIENTE ============ -->
 <app-dialog #editor class="i-drawer" [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()">
   <app-form-feedback id="item-feedback" [state]="actionState" [english]="locale === 'en'" />
@@ -247,6 +262,18 @@
   }
 </app-dialog>
 
+<ng-template #movementTable let-rows>
+  <div class="i-table-wrap" tabindex="0" [attr.aria-label]="locale==='en'?'Inventory movements':'Movimientos de inventario'">
+    <table class="i-table"><thead><tr><th>{{ locale==='en'?'Type':'Tipo' }}</th><th>{{ locale==='en'?'Detail':'Detalle' }}</th><th>{{ locale==='en'?'Responsible':'Responsable' }}</th><th>{{ text.date }}</th><th>{{ text.quantity }}</th><th>{{ locale==='en'?'Value':'Valor' }}</th></tr></thead>
+      <tbody>@for(row of rows;track row.type+'-'+row.id){<tr>
+        <td><span class="i-badge" [class.i-badge--warn]="row.type==='loss'" [class.i-badge--ok]="row.type==='adjustment' && +row.quantity>0">{{ movementType(row) }}</span></td>
+        <td><strong>{{ row.ingredient_name }}</strong><br>{{ row.reason ?? '' }} @if(row.order_id){ · {{ locale==='en'?'Order':'Orden' }} #{{ row.order_id }}}</td>
+        <td>{{ row.employee_name ?? (locale==='en'?'Unavailable':'No disponible') }}</td><td>{{ date(row.created_at) }}</td><td>{{ row.quantity }} {{ row.unit }}</td><td>{{ money(row.value) }}</td>
+      </tr>}@empty{<tr><td colspan="6">{{ locale==='en'?'No movements recorded for these filters.':'Sin movimientos registrados para estos filtros.' }}</td></tr>}</tbody>
+    </table>
+  </div>
+</ng-template>
+
 <!-- ============ DRAWER: MERMA ============ -->
 <app-dialog #lossEditor class="i-drawer" [title]="text.register" [closeLabel]="text.close" [busy]="actionState.busy()">
   <app-form-feedback id="loss-feedback" [state]="actionState" [english]="locale === 'en'" />
@@ -257,6 +284,7 @@
     }
 
     <form class="i-form" [formGroup]="lossForm" (ngSubmit)="saveLoss()" [attr.aria-busy]="actionState.busy()">
+      <label class="i-field">{{ text.employee }}<input class="i-input" [value]="actorName" readonly></label>
       <fieldset class="i-fieldset" [disabled]="actionState.busy()">
 
         <div class="i-field">
@@ -345,7 +373,7 @@
   @if (lossDetail(); as loss) {
     <dl class="i-dl">
       <dt>{{ text.ingredient }}</dt>
-      <dd>{{ ingredientName(loss.inventory_item_id) }}</dd>
+      <dd>{{ loss.ingredient_name ?? ingredientName(loss.inventory_item_id) }}</dd>
 
       <dt>{{ text.quantity }}</dt>
       <dd>{{ loss.quantity }}</dd>
@@ -354,7 +382,7 @@
       <dd>{{ loss.reason }}</dd>
 
       <dt>{{ text.employee }}</dt>
-      <dd>#{{ loss.registered_by_employee_id }}</dd>
+      <dd>{{ loss.registered_by_name ?? (locale==='en'?'Unavailable':'No disponible') }}</dd>
 
       <dt>{{ text.date }}</dt>
       <dd>{{ date(loss.created_at) }}</dd>
@@ -378,4 +406,19 @@
       {{ text.confirmDelete }}
     </button>
   </div>
+</app-dialog>
+
+<app-dialog #adjustment class="i-drawer" [title]="locale==='en'?'Adjust stock':'Ajustar existencia'" [closeLabel]="text.close" [busy]="actionState.busy()">
+ <app-form-feedback [state]="actionState" [english]="locale==='en'" />
+ @if(ready()){<p class="i-hint">{{ selected()?.name }} · {{ selected()?.current_stock }} {{ selected()?.unit }}</p><form class="i-form" [formGroup]="adjustmentForm" (ngSubmit)="saveAdjustment()"><fieldset class="i-fieldset" [disabled]="actionState.busy()">
+ <label class="i-field">{{ locale==='en'?'Adjustment type':'Tipo de ajuste' }}<select class="i-input" formControlName="direction"><option value="in">{{ locale==='en'?'Entry':'Entrada' }}</option><option value="out">{{ locale==='en'?'Exit':'Salida' }}</option></select></label>
+ <label class="i-field">{{ text.quantity }}<input class="i-input" formControlName="quantity" type="number" min="0.001" max="999999999.999" step="0.001" required></label>
+ <label class="i-field">{{ text.reason }}<input class="i-input" formControlName="reason" maxlength="255" required></label>
+ </fieldset>@if(adjustmentForm.invalid && adjustmentForm.touched){<p class="i-error" role="alert">{{ text.invalid }}</p>}<button type="submit" class="i-btn i-btn--primary" [disabled]="actionState.busy()">{{ locale==='en'?'Record adjustment':'Registrar ajuste' }}</button></form>}
+</app-dialog>
+<app-dialog #history class="i-drawer" [title]="locale==='en'?'Movement history':'Historial de movimientos'" [closeLabel]="text.close" [busy]="historyState.busy()">
+ @if(movementItem()){<p class="i-hint">{{ movementItem()?.name }}</p>}
+ <form class="i-history-filters" [formGroup]="movementFilters" (ngSubmit)="loadHistory(1)"><fieldset class="i-fieldset" [disabled]="historyState.busy()"><label class="i-field">{{ locale==='en'?'From':'Desde' }}<input class="i-input" type="date" formControlName="from"></label><label class="i-field">{{ locale==='en'?'To':'Hasta' }}<input class="i-input" type="date" formControlName="to"></label><label class="i-field">{{ locale==='en'?'Employee':'Empleado' }}<select class="i-input" formControlName="employee_id"><option value="">{{ locale==='en'?'All':'Todos' }}</option>@for(employee of employees();track employee.user_id){<option [value]="employee.user_id">{{ employee.name }}</option>}</select></label><button type="submit" class="i-btn i-btn--primary">{{ locale==='en'?'Filter':'Filtrar' }}</button></fieldset>@if(movementFilters.invalid && movementFilters.touched){<p class="i-error" role="alert">{{ text.invalid }}</p>}</form>
+ <app-form-feedback [state]="historyState" [english]="locale==='en'" /><ng-container *ngTemplateOutlet="movementTable;context:{$implicit:movements()}" />
+ <footer class="i-footer"><span>{{ movementPage().total }} {{ text.total }}</span><div class="i-pager"><button type="button" class="i-mini" [disabled]="busy() || movementPage().current_page<=1" (click)="loadHistory(movementPage().current_page-1)">{{ text.previous }}</button><button type="button" class="i-mini" [disabled]="busy() || movementPage().current_page>=movementPage().last_page" (click)="loadHistory(movementPage().current_page+1)">{{ text.next }}</button></div></footer>
 </app-dialog>

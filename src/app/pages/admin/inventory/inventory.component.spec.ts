@@ -1,5 +1,5 @@
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick, discardPeriodicTasks } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { InventoryItem, InventoryLoss, inventoryUnits } from '../../../services/inventory.models';
@@ -15,7 +15,9 @@ describe('Administrator inventory', () => {
  const response = (data: unknown) => ({ data } as never);
  const page = (data: unknown[], current = 1, last = 1) => response({ data, meta: { current_page: current, last_page: last, total: data.length } });
  beforeEach(async () => {
-  api = jasmine.createSpyObj<ApiService>('ApiService', ['getInventoryItems', 'getInventoryItem', 'createInventoryItem', 'updateInventoryItem', 'deleteInventoryItem', 'getInventoryLosses', 'getInventoryLoss', 'createInventoryLoss']);
+  api = jasmine.createSpyObj<ApiService>('ApiService', ['getInventoryItems', 'getInventoryItem', 'createInventoryItem', 'updateInventoryItem', 'deleteInventoryItem', 'getInventoryLosses', 'getInventoryLoss', 'createInventoryLoss','getInventorySummary','getInventoryMovements','adjustInventoryItem','getEmployees']);
+  api.getInventorySummary.and.resolveTo(response({data:{ingredient_count:24,value:'100.50',low_stock_count:2,currency:'MXN',timezone:'America/Mexico_City'}}));
+  api.getInventoryMovements.and.resolveTo(page([]));api.getEmployees.and.resolveTo(page([{user_id:1,name:'Admin',role:'admin'}]));api.adjustInventoryItem.and.resolveTo(response({data:item}));
   api.getInventoryItems.and.resolveTo(page([item])); api.getInventoryItem.and.resolveTo(response({ data: item }));
   api.createInventoryItem.and.resolveTo(response({ data: item })); api.updateInventoryItem.and.resolveTo(response({ data: item })); api.deleteInventoryItem.and.resolveTo(response(undefined));
   api.getInventoryLosses.and.resolveTo(page([loss])); api.getInventoryLoss.and.resolveTo(response({ data: loss })); api.createInventoryLoss.and.resolveTo(response({ data: loss }));
@@ -24,10 +26,10 @@ describe('Administrator inventory', () => {
   fixture = TestBed.createComponent(InventoryComponent); component = fixture.componentInstance; fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
  });
  afterEach(() => session.clear());
- async function fillItem() { await component['openItem'](); component['itemForm'].setValue({ name: ' Flour ', unit: 'kg', unit_cost: '12.3456', current_stock: '15.125' }); }
+ async function fillItem() { await component['openItem'](); component['itemForm'].patchValue({ name: ' Flour ', unit: 'kg', unit_cost: '12.3456', current_stock: '15.125' }); }
  async function fillLoss() { await component['openLoss'](); component['lossForm'].setValue({ inventory_item_id: '10', quantity: '0.125', reason: ' Damaged ' }); }
- it('lists exact stock, cost and units from Laravel', () => { expect(api.getInventoryItems).toHaveBeenCalledOnceWith(1); expect(fixture.nativeElement.textContent).toContain('15.125'); expect(fixture.nativeElement.textContent).toContain('12.3456'); });
- it('creates only the four editable fields with decimal strings', async () => { await fillItem(); await component['saveItem'](); expect(api.createInventoryItem).toHaveBeenCalledOnceWith({ name: 'Flour', unit: 'kg', unit_cost: '12.3456', current_stock: '15.125' }); });
+ it('lists exact stock, cost and units from Laravel', () => { expect(api.getInventoryItems).toHaveBeenCalledOnceWith(1); expect(fixture.nativeElement.textContent).toContain('15.125'); expect(component['items']()[0].unit_cost).toBe('12.3456'); });
+ it('creates the editable stock and threshold fields with decimal strings', async () => { await fillItem(); await component['saveItem'](); expect(api.createInventoryItem).toHaveBeenCalledOnceWith({ name: 'Flour', unit: 'kg', unit_cost: '12.3456', current_stock: '15.125',low_stock_threshold:'1.000' }); });
  it('fetches a fresh record and omits unchanged stock when editing metadata', async () => { await component['openItem'](item); component['itemForm'].controls.name.setValue('Updated'); await component['saveItem'](); expect(api.getInventoryItem).toHaveBeenCalledOnceWith(10); expect(api.updateInventoryItem).toHaveBeenCalledOnceWith(10, { name: 'Updated' }); });
  it('sends an explicit absolute stock replacement, including zero', async () => { await component['openItem'](item); component['itemForm'].controls.current_stock.setValue('0'); await component['saveItem'](); expect(api.updateInventoryItem).toHaveBeenCalledOnceWith(10, { current_stock: '0' }); });
  it('does not send an update when nothing changed', async () => { await component['openItem'](item); await component['saveItem'](); expect(api.updateInventoryItem).not.toHaveBeenCalled(); });
@@ -59,4 +61,15 @@ describe('Administrator inventory', () => {
   component['lossForm'].setValue({inventory_item_id:'10',quantity:'1',reason:'Damage'});await component['saveLoss']();
   expect(api.createInventoryLoss).not.toHaveBeenCalled();expect(fixture.nativeElement.textContent).toContain('No hay ingredientes disponibles');
  });
+ it('shows restaurant-wide totals rather than totals from the current page',()=>{fixture.detectChanges();const stats=fixture.nativeElement.querySelector('.i-stats').textContent;expect(stats).toContain('24');expect(stats).toContain('100,50');expect(stats).toContain('2');});
+ it('uses each ingredient threshold including equality',()=>{expect(component['lowStock']({...item,current_stock:'2',low_stock_threshold:'2'})).toBeTrue();expect(component['lowStock']({...item,current_stock:'2.001',low_stock_threshold:'2'})).toBeFalse();});
+ it('prefills the selected ingredient when recording a loss from its row',async()=>{await component['openLoss'](item);expect(component['lossForm'].controls.inventory_item_id.value).toBe('10');});
+ it('sends atomic adjustment direction quantity and reason and refreshes totals',async()=>{await component['openAdjustment'](item);component['adjustmentForm'].setValue({direction:'out',quantity:'0.125',reason:' Count '});await component['saveAdjustment']();expect(api.adjustInventoryItem).toHaveBeenCalledOnceWith(10,{direction:'out',quantity:'0.125',reason:'Count'});expect(api.getInventorySummary.calls.count()).toBe(2);});
+ it('keeps a rejected adjustment open without losing its values',async()=>{await component['openAdjustment'](item);component['adjustmentForm'].setValue({direction:'out',quantity:'20',reason:'Count'});api.adjustInventoryItem.and.rejectWith({isAxiosError:true,response:{status:422,data:{errors:{quantity:['Insufficient stock']}}}});await component['saveAdjustment']();expect(component['actionState'].error()?.fields['quantity']).toBeDefined();expect(component['adjustmentForm'].controls.quantity.value).toBe('20');});
+ it('filters history by exact ingredient id instead of matching similar names',async()=>{await component['openHistory'](item);expect(api.getInventoryMovements).toHaveBeenCalledWith(1,{inventory_item_id:10});component['movementFilters'].patchValue({from:'2026-12-01',to:'2026-12-03',employee_id:'1'});await component['loadHistory'](1);expect(api.getInventoryMovements).toHaveBeenCalledWith(1,{inventory_item_id:10,from:'2026-12-01',to:'2026-12-03',employee_id:1});});
+ it('rejects an inverted history date range',async()=>{await component['openHistory']();api.getInventoryMovements.calls.reset();component['movementFilters'].patchValue({from:'2026-12-04',to:'2026-12-01'});await component['loadHistory'](1);expect(api.getInventoryMovements).not.toHaveBeenCalled();});
+ it('searches the server from page one after typing',fakeAsync(()=>{component['searchItems']('Flour');tick(300);expect(api.getInventoryItems).toHaveBeenCalledWith(1,'Flour');discardPeriodicTasks();}));
+ it('refreshes stock summaries and movements automatically',fakeAsync(()=>{fixture.destroy();const callbacks:(()=>void)[]=[];spyOn(window,'setInterval').and.callFake(((callback:()=>void)=>{callbacks.push(callback);return 1;}) as typeof window.setInterval);fixture=TestBed.createComponent(InventoryComponent);component=fixture.componentInstance;fixture.detectChanges();tick();api.getInventoryItems.calls.reset();api.getInventorySummary.calls.reset();callbacks[0]();tick();expect(api.getInventoryItems).toHaveBeenCalledWith(1);expect(api.getInventorySummary).toHaveBeenCalled();}));
+ it('stops polling after destruction',fakeAsync(()=>{fixture.destroy();tick(30000);expect(api.getInventoryItems.calls.count()).toBe(1);}));
+
 });
