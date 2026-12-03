@@ -69,6 +69,10 @@ describe('Admin reports navigation', () => {
     expect(router.url).toBe('/admin/reports/discounts');
     expect(menu.querySelector('summary')!.textContent).toContain('Reporte de descuentos');
     expect(harness.routeNativeElement!.querySelector('#admin-report-from')).not.toBeNull();
+    const report = harness.routeNativeElement!.querySelector('app-admin-report-detail')!;
+    expect(report.querySelector('app-page-heading form')).toBeNull();
+    expect(report.querySelector('app-panel form')).not.toBeNull();
+    expect(report.textContent).not.toMatch(/RFA-\d{3}/);
   });
 
   it('keeps the selector and the current title while opening every report', async () => {
@@ -85,6 +89,7 @@ describe('Admin reports navigation', () => {
       expect(harness.routeNativeElement!.querySelectorAll('.report-selector').length).toBe(1);
       expect(selector().querySelector('summary')!.textContent).toContain(link.title);
       expect(selector().querySelectorAll('a.current').length).toBe(1);
+      expect(harness.routeNativeElement!.textContent).not.toMatch(/RFA-\d{3}/);
     }
   });
 

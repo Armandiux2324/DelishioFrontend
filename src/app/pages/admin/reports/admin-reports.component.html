@@ -11,7 +11,8 @@
         [routerLink]="'/admin/reports/' + report.path"
         routerLinkActive="current"
         ariaCurrentWhenActive="page"
-        (click)="reportMenu.open = false">
+        (click)="reportMenu.open = false"
+      >
         {{ report.title[english ? 1 : 0] }}
       </a>
     }

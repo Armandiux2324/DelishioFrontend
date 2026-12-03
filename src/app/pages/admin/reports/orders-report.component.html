@@ -1,6 +1,4 @@
-
 <div class="o-page">
-
   <!-- HEADER -->
   <header class="o-header">
     <div>
@@ -9,7 +7,20 @@
 
     @if (data()) {
       <button type="button" class="o-btn o-btn--ghost" [disabled]="busy()" (click)="download()">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+          <path d="M14 3v5h5M9 13h6M9 17h6" />
+        </svg>
         {{ text.export }}
       </button>
     }
@@ -19,7 +30,6 @@
   <section class="o-card">
     <form class="o-form" [formGroup]="form" (ngSubmit)="load()" [attr.aria-busy]="state.busy()">
       <fieldset class="o-fieldset" [disabled]="busy()">
-
         <div class="o-row-type">
           <label class="o-field o-field--type" for="orders-report-type">
             {{ text.type }}
@@ -29,7 +39,9 @@
               }
             </select>
           </label>
-          <span class="o-available">{{ types.length }} {{ locale === 'en' ? 'reports available' : 'reportes disponibles' }}</span>
+          <span class="o-available">
+            {{ types.length }} {{ locale === 'en' ? 'reports available' : 'reportes disponibles' }}
+          </span>
         </div>
 
         <div class="o-row-filters">
@@ -42,7 +54,11 @@
               formControlName="from"
               required
               aria-describedby="orders-report-feedback"
-              [attr.aria-invalid]="form.controls.from.touched && form.controls.from.invalid || !!state.error()?.fields?.['from']">
+              [attr.aria-invalid]="
+                (form.controls.from.touched && form.controls.from.invalid) ||
+                !!state.error()?.fields?.['from']
+              "
+            />
           </label>
 
           <label class="o-field" for="orders-report-to">
@@ -54,14 +70,22 @@
               formControlName="to"
               required
               aria-describedby="orders-report-feedback"
-              [attr.aria-invalid]="form.controls.to.touched && (form.controls.to.invalid || form.hasError('range')) || !!state.error()?.fields?.['to']">
+              [attr.aria-invalid]="
+                (form.controls.to.touched &&
+                  (form.controls.to.invalid || form.hasError('range'))) ||
+                !!state.error()?.fields?.['to']
+              "
+            />
           </label>
 
           <label class="o-field" for="orders-report-employee">
             {{ text.employee }}
-            <select class="o-input" id="orders-report-employee"
+            <select
+              class="o-input"
+              id="orders-report-employee"
               [value]="employeeFilter()"
-              (change)="employeeFilter.set($any($event.target).value)">
+              (change)="employeeFilter.set($any($event.target).value)"
+            >
               <option value="all">{{ locale === 'en' ? 'All' : 'Todos' }}</option>
               @for (employee of employees(); track employee) {
                 <option [value]="employee">{{ text.employee }} #{{ employee }}</option>
@@ -71,7 +95,19 @@
 
           <button type="submit" class="o-btn o-btn--primary" [disabled]="busy()">
             {{ text.apply }}
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
           </button>
         </div>
       </fieldset>
@@ -91,13 +127,21 @@
         <article class="o-kpi">
           <p class="o-kpi__label">{{ locale === 'en' ? 'Report rows' : 'Filas del reporte' }}</p>
           <p class="o-kpi__value">{{ rows().length }}</p>
-          <p class="o-kpi__hint">{{ locale === 'en' ? 'Data preview' : 'Vista previa de datos' }}</p>
+          <p class="o-kpi__hint">
+            {{ locale === 'en' ? 'Data preview' : 'Vista previa de datos' }}
+          </p>
         </article>
         <article class="o-kpi">
           <p class="o-kpi__label">{{ text.total }}</p>
-          <p class="o-kpi__value">{{ pageTotal() | currency:currency():'symbol':'1.2-2':locale }}</p>
-          <p class="o-kpi__hint">{{ locale === 'en' ? 'Sum of this page' : 'Suma de esta página' }}
-            @if (activeFilters()) { · {{ activeFilters() }} {{ locale === 'en' ? 'filters applied' : 'filtros aplicados' }} }
+          <p class="o-kpi__value">
+            {{ pageTotal() | currency: currency() : 'symbol' : '1.2-2' : locale }}
+          </p>
+          <p class="o-kpi__hint">
+            {{ locale === 'en' ? 'Sum of this page' : 'Suma de esta página' }}
+            @if (activeFilters()) {
+              · {{ activeFilters() }}
+              {{ locale === 'en' ? 'filters applied' : 'filtros aplicados' }}
+            }
           </p>
         </article>
       </section>
@@ -107,11 +151,10 @@
   <app-form-feedback
     id="orders-report-feedback"
     [state]="state"
-    [english]="locale === 'en'" />
+    [english]="locale === 'en'"
+  ></app-form-feedback>
 
-  <app-form-feedback
-    [state]="exportState"
-    [english]="locale === 'en'" />
+  <app-form-feedback [state]="exportState" [english]="locale === 'en'"></app-form-feedback>
 
   @if (data(); as current) {
     @if (state.error()) {
@@ -119,30 +162,46 @@
     }
 
     <section class="o-card o-card--table">
-
       <div class="o-card__head o-card__head--bar">
         <div>
           <h2 class="o-card__title">{{ text.types[current.filters.type] }}</h2>
           <p class="o-card__sub">
-            {{ current.filters.from }} —
-            {{ current.filters.to }} ·
-            {{ text.timezone }}: {{ current.filters.timezone }}
+            {{ current.filters.from }} — {{ current.filters.to }} · {{ text.timezone }}:
+            {{ current.filters.timezone }}
           </p>
           <p class="o-card__hint">{{ text.hints[current.filters.type] }}</p>
         </div>
 
         <label class="o-search">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" [value]="query()" (input)="query.set($any($event.target).value)"
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            type="search"
+            [value]="query()"
+            (input)="query.set($any($event.target).value)"
             [placeholder]="locale === 'en' ? 'Search results' : 'Buscar en resultados'"
-            [attr.aria-label]="locale === 'en' ? 'Search results' : 'Buscar en resultados'">
+            [attr.aria-label]="locale === 'en' ? 'Search results' : 'Buscar en resultados'"
+          />
         </label>
       </div>
 
       @if (rows().length) {
         <div class="o-table-wrap" tabindex="0" [attr.aria-label]="text.title">
           <table class="o-table">
-            <caption class="o-sr">{{ text.title }}</caption>
+            <caption class="o-sr">
+              {{ text.title }}
+            </caption>
             <thead>
               <tr>
                 <th scope="col">{{ text.order }}</th>
@@ -165,11 +224,17 @@
                   <th scope="row" class="o-strong">#{{ order.id }}</th>
                   <td>{{ text.sources[order.source] }}</td>
                   <td>
-                    <span class="o-badge"
+                    <span
+                      class="o-badge"
                       [class.o-badge--ok]="order.status === 'closed'"
                       [class.o-badge--bad]="order.status === 'cancelled'"
                       [class.o-badge--warn]="order.status === 'sent'"
-                      [class.o-badge--muted]="order.status !== 'closed' && order.status !== 'cancelled' && order.status !== 'sent'">
+                      [class.o-badge--muted]="
+                        order.status !== 'closed' &&
+                        order.status !== 'cancelled' &&
+                        order.status !== 'sent'
+                      "
+                    >
                       {{ text.states[order.status] }}
                     </span>
                   </td>
@@ -180,10 +245,13 @@
                     }
                   </td>
                   <td>
-                    {{ (current.filters.type === 'paid' ? order.closed_at : order.created_at) | date:'medium' }}
+                    {{
+                      (current.filters.type === 'paid' ? order.closed_at : order.created_at)
+                        | date: 'medium'
+                    }}
                   </td>
                   <td class="o-num o-strong">
-                    {{ order.total | currency:currency():'symbol':'1.2-2':locale }}
+                    {{ order.total | currency: currency() : 'symbol' : '1.2-2' : locale }}
                   </td>
                   <td>
                     <div class="o-actions">
@@ -192,7 +260,8 @@
                         class="o-mini"
                         [disabled]="busy()"
                         [attr.aria-label]="text.detail + ' #' + order.id"
-                        (click)="show(order)">
+                        (click)="show(order)"
+                      >
                         {{ text.detail }}
                       </button>
                     </div>
@@ -203,14 +272,13 @@
           </table>
         </div>
       } @else {
-        <app-feedback [message]="text.empty" />
+        <app-feedback [message]="text.empty"></app-feedback>
       }
 
       <footer class="o-footer">
         <span>
-          {{ current.meta.total }} {{ text.records }} ·
-          {{ text.page }} {{ current.meta.current_page }}
-          {{ text.of }} {{ current.meta.last_page }}
+          {{ current.meta.total }} {{ text.records }} · {{ text.page }}
+          {{ current.meta.current_page }} {{ text.of }} {{ current.meta.last_page }}
         </span>
 
         <div class="o-pager">
@@ -219,8 +287,21 @@
             class="o-pager__btn"
             [attr.aria-label]="text.previous"
             [disabled]="busy() || current.meta.current_page <= 1"
-            (click)="page(current.meta.current_page - 1)">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            (click)="page(current.meta.current_page - 1)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
           </button>
 
           <button
@@ -228,20 +309,46 @@
             class="o-pager__btn"
             [attr.aria-label]="text.next"
             [disabled]="busy() || current.meta.current_page >= current.meta.last_page"
-            (click)="page(current.meta.current_page + 1)">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            (click)="page(current.meta.current_page + 1)"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
           </button>
         </div>
       </footer>
     </section>
 
     <p class="o-foot-note">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      <svg
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M8 3v4M16 3v4M3 10h18" />
+      </svg>
       {{ text.exportHint }}
     </p>
   } @else if (!state.busy() && !state.error()) {
     <section class="o-card o-card--table">
-      <app-feedback [message]="text.choose" />
+      <app-feedback [message]="text.choose"></app-feedback>
     </section>
   }
 </div>
@@ -251,8 +358,8 @@
   #detailDialog
   class="o-drawer"
   [title]="text.order + ' #' + (selected()?.id ?? '')"
-  [closeLabel]="text.close">
-
+  [closeLabel]="text.close"
+>
   @if (selected(); as order) {
     <dl class="o-dl">
       <dt>{{ text.source }}</dt>
@@ -280,14 +387,14 @@
 
       @for (key of dates; track key) {
         <dt>{{ text[key] }}</dt>
-        <dd>{{ (order[key] | date:'medium') ?? '—' }}</dd>
+        <dd>{{ (order[key] | date: 'medium') ?? '—' }}</dd>
       }
 
       @for (key of amounts; track key) {
         <dt>{{ text[key] }}</dt>
         <dd>
           @if (order[key] !== null) {
-            {{ order[key] | currency:currency():'symbol':'1.2-2':locale }}
+            {{ order[key] | currency: currency() : 'symbol' : '1.2-2' : locale }}
           } @else {
             —
           }
@@ -295,11 +402,15 @@
       }
     </dl>
 
-    @if (order.status === 'closed' && (order.source === 'pos' || order.advance_payment_status === 'captured')) {
+    @if (
+      order.status === 'closed' &&
+      (order.source === 'pos' || order.advance_payment_status === 'captured')
+    ) {
       <a
         class="o-btn o-btn--ghost o-btn--link"
         routerLink="/admin/returns"
-        [queryParams]="{order: order.id}">
+        [queryParams]="{ order: order.id }"
+      >
         {{ locale === 'en' ? 'Record line item return' : 'Registrar devolución por partida' }}
       </a>
     }
