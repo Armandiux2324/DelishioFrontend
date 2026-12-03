@@ -31,9 +31,9 @@
       <ul class="p-list" tabindex="0" [attr.aria-label]="text.title">
         @for (promotion of promotions(); track promotion.id) {
           <li class="p-item">
-            <div class="p-item__icon" aria-hidden="true">
+            @if(promotion.image_url){<img class="p-item__image" [src]="promotion.image_url" alt="" loading="lazy">} @else {<div class="p-item__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            </div>
+            </div>}
 
             <div class="p-item__body">
               <div class="p-item__top">
@@ -141,6 +141,14 @@
             [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched || !!actionState.error()?.fields?.['name']">
         </label>
 
+        <section class="p-image-field">
+        <label class="p-field" for="promotion-image">{{ locale==='en'?'Promotion image · Optional':'Imagen de la promoción · Opcional' }}
+          <input #imageInput id="promotion-image" class="p-input" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" (change)="selectImage($event)" aria-describedby="promotion-image-help promotion-image-error promotion-feedback" [attr.aria-invalid]="!!imageError() || !!actionState.error()?.fields?.['image']">
+        </label>
+        <small id="promotion-image-help" class="p-help">{{ locale==='en'?'PNG or JPG, up to 2 MB. The current image is kept unless you choose another.':'PNG o JPG, hasta 2 MB. Se conserva la imagen actual si no eliges otra.' }}</small>
+        @if(imageError()){<p id="promotion-image-error" class="p-error" role="alert">{{ imageError() }}</p>}
+        @if(imagePreview() || selected()?.image_url){<div class="p-image-preview"><img [src]="imagePreview() || selected()?.image_url" [alt]="locale==='en'?'Promotion preview':'Vista previa de la promoción'">@if(imageFile()){<button type="button" class="p-mini" (click)="clearImage()">{{ locale==='en'?'Discard selected image':'Descartar imagen seleccionada' }}</button>}</div>}
+        </section>
         <label class="p-field" for="promotion-condition_type">
           {{ text.condition_type }}
 

@@ -538,3 +538,8 @@ select.p-input:not(.p-input--multi) {
     color: $ink;
   }
 }
+.p-item__image {width:4.25rem;height:4.25rem;flex:none;object-fit:cover;border-radius:1rem;}
+.p-image-field {grid-column:1 / -1;min-width:0;}
+.p-image-preview {margin-top:.75rem;display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;}
+.p-image-preview img {max-width:100%;width:100%;max-height:12rem;object-fit:contain;border:1px solid $line;border-radius:.75rem;background:$bg;}
+input[type=file].p-input::file-selector-button {margin-inline-end:.75rem;padding:.375rem .625rem;border:0;border-radius:.5rem;background:$accent-soft;color:$gray-700;font:inherit;cursor:pointer;}

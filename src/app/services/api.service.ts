@@ -143,8 +143,9 @@ export class ApiService {
   getAdminCustomer(id: number) { return this.client.get<{data:AdminCustomer}>('/admin/customers/' + id, this.auth()); }
   getPromotions(page = 1) { return this.client.get<AdminPage<Promotion>>('/admin/promotions', { ...this.auth(), params: { page } }); }
   getPromotion(id: number) { return this.client.get<{data:Promotion}>('/admin/promotions/' + id, this.auth()); }
-  createPromotion(payload: PromotionPayload) { return this.client.post<{data:Promotion}>('/admin/promotions', payload, this.auth()); }
-  updatePromotion(id: number, payload: Partial<PromotionPayload>) { return this.client.put<{data:Promotion}>('/admin/promotions/' + id, payload, this.auth()); }
+  createPromotion(payload: PromotionPayload, image?:File) { return this.client.post<{data:Promotion}>('/admin/promotions', image ? this.promotionFormData(payload,image) : payload, this.auth()); }
+  updatePromotion(id: number, payload: Partial<PromotionPayload>, image?:File) {if(image)return this.client.post<{data:Promotion}>('/admin/promotions/'+id,this.promotionFormData(payload,image,'PUT'),this.auth());return this.client.put<{data:Promotion}>('/admin/promotions/' + id, payload, this.auth()); }
+  private promotionFormData(payload:Partial<PromotionPayload>,image:File,method?:'PUT'):FormData {const body=new FormData();if(method)body.append('_method',method);body.append('payload',JSON.stringify(payload));body.append('image',image);return body;}
   deletePromotion(id: number) { return this.client.delete<void>('/admin/promotions/' + id, this.auth()); }
 
   getWorkShifts(page = 1) { return this.client.get<OperationsPage<WorkShift>>('/work-shifts', { ...this.auth(), params: { page } }); }
