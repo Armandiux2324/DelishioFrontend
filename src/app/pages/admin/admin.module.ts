@@ -1,7 +1,7 @@
 import {MenuWorkspaceComponent} from './menu-workspace/menu-workspace.component';
 import {ReturnsComponent} from './returns/returns.component';
 import {AdminReportsComponent} from './reports/admin-reports.component';
-import {ReportNavigationComponent} from './reports/report-navigation.component';
+import {AdminReportDetailComponent} from './reports/admin-report-detail.component';
 import {adminReportKinds} from '../../services/admin-reports.models';
 import {CourtesiesComponent} from './reports/courtesies.component';
 import {ProductsReportComponent} from './reports/products-report.component';
@@ -31,13 +31,34 @@ import { AdminLayoutComponent } from '../../layouts/admin-layout/admin-layout.co
 import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
-  declarations: [MenuWorkspaceComponent,ReturnsComponent,AdminReportsComponent,ReportNavigationComponent,CourtesiesComponent,ProductsReportComponent,SalesSummaryComponent,TaxAssociationsComponent,OrdersReportComponent,PaymentTransactionsComponent,DashboardComponent, AdminLayoutComponent, SettingsComponent, CatalogComponent, InventoryComponent, MenuComponent, EmployeesComponent, CustomersComponent, PromotionsComponent],
+  declarations: [MenuWorkspaceComponent,ReturnsComponent,AdminReportsComponent,AdminReportDetailComponent,CourtesiesComponent,ProductsReportComponent,SalesSummaryComponent,TaxAssociationsComponent,OrdersReportComponent,PaymentTransactionsComponent,DashboardComponent, AdminLayoutComponent, SettingsComponent, CatalogComponent, InventoryComponent, MenuComponent, EmployeesComponent, CustomersComponent, PromotionsComponent],
   imports: [
     CommonModule, SharedModule, OperationsModule, ReactiveFormsModule,
     RouterModule.forChild([{
       path: '',
       component: AdminLayoutComponent,
-      children: [{path:'reports/menu-audit',pathMatch:'full',redirectTo:'menu/audit'},...adminReportKinds.map(report=>({path:'reports/'+report,component:AdminReportsComponent,data:{report}})),{path:'reports/courtesies',component:CourtesiesComponent},{path:'reports/products',component:ProductsReportComponent},{path:'reports/sales-summary',component:SalesSummaryComponent},{path:'reports/tax-associations',component:TaxAssociationsComponent},{path:'reports/orders',component:OrdersReportComponent},{path:'reports',pathMatch:'full',redirectTo:'reports/payment-transactions'},{path:'reports/payment-transactions',component:PaymentTransactionsComponent},{path:'',component:DashboardComponent},{path:'external-sales',component:ExternalSalesComponent},
+      children: [
+        {
+          path: 'reports',
+          component: AdminReportsComponent,
+          children: [
+            { path: '', pathMatch: 'full', redirectTo: 'payment-transactions' },
+            { path: 'menu-audit', pathMatch: 'full', redirectTo: '/admin/menu/audit' },
+            { path: 'payment-transactions', component: PaymentTransactionsComponent },
+            { path: 'orders', component: OrdersReportComponent },
+            { path: 'tax-associations', component: TaxAssociationsComponent },
+            { path: 'sales-summary', component: SalesSummaryComponent },
+            { path: 'products', component: ProductsReportComponent },
+            { path: 'courtesies', component: CourtesiesComponent },
+            ...adminReportKinds.map(report => ({
+              path: report,
+              component: AdminReportDetailComponent,
+              data: { report },
+            })),
+          ],
+        },
+        { path: '', component: DashboardComponent },
+        { path: 'external-sales', component: ExternalSalesComponent },
         { path: 'returns', component: ReturnsComponent },
         { path: 'settings', component: SettingsComponent },
         { path: 'shifts', component: ShiftsComponent },
@@ -53,7 +74,7 @@ import { SharedModule } from '../../shared/shared.module';
           {path:'',pathMatch:'full',redirectTo:'super-categories'},
           ...(['super-categories','categories','tax-classes'] as const).map(kind=>({path:kind,component:CatalogComponent,data:{catalogKind:kind,menuWorkspace:true}})),
           {path:'products',component:MenuComponent,data:{menuWorkspace:true}},
-          {path:'audit',component:AdminReportsComponent,data:{report:'menu-audit'}},
+          {path:'audit',component:AdminReportDetailComponent,data:{report:'menu-audit'}},
         ]},
         { path: 'inventory', pathMatch: 'full', redirectTo: 'inventory/items' },
         { path: 'inventory/items', component: InventoryComponent },
