@@ -6,7 +6,7 @@
       @if (data(); as meta) {
         <p class="d-kicker">{{ meta.from }} — {{ meta.to }} · {{ text.timezone }}: {{ meta.timezone }}</p>
       }
-      <h1 class="d-title">{{ text.title }}</h1>
+      <h1 class="d-title">{{ text.title }}{{ userName ? ', ' + userName : '' }}</h1>
       <svg class="d-sparkle" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15v4M17 17h4"/></svg>
       <p class="d-subtitle">{{ text.subtitle }}</p>
     </div>
