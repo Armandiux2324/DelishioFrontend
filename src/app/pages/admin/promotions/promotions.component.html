@@ -1,25 +1,378 @@
+<div class="p-page">
 
-<app-page-heading [title]="text.title" [subtitle]="text.subtitle"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button><button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()">{{ text.add }}</button></app-page-heading>
-@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
-<app-form-feedback [state]="loadState" [english]="locale === 'en'" />
-@if (!loadState.busy() && !loadState.error()) { <app-panel>@if (promotions().length) { <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table"><caption class="d-visually-hidden">{{ text.title }}</caption><thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ text.condition_type }}</th><th scope="col">{{ text.discount_type }}</th><th scope="col">{{ text.validity }}</th><th scope="col">{{ text.status }}</th><th scope="col"><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th></tr></thead><tbody>@for (promotion of promotions();track promotion.id) { <tr><td>{{ promotion.name }}</td><td>{{ text.conditions[promotion.condition_type] }} @if (promotion.condition_value !== null) { · {{ promotion.condition_value }} }</td><td>{{ text.discounts[promotion.discount_type] }} · {{ promotion.discount_value }}{{ promotion.discount_type === 'percentage' ? ' %' : '' }}</td><td>{{ promotion.valid_from }} – {{ promotion.valid_to }}</td><td><span class="d-badge" [attr.data-status]="promotion.active ? 'active' : 'suspended'">{{ promotion.active ? text.active : text.inactive }}</span></td><td><div class="row-actions"><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + promotion.name" (click)="openEditor(promotion)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + promotion.name" (click)="prepareDelete(promotion)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button></div></td></tr> }</tbody></table></div><footer class="pagination"><span>{{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ text.previous }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ text.next }}</button></footer> } @else { <app-feedback [title]="text.empty" [message]="text.emptyHint" /> }</app-panel> }
-<app-dialog #editor [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()"><app-form-feedback id="promotion-feedback" [state]="actionState" [english]="locale === 'en'" />@if (ready()) {
- <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy()"><fieldset [disabled]="actionState.busy()">
-  <label class="d-field" for="promotion-name">{{ text.name }}<input class="d-input" id="promotion-name" name="name" formControlName="name" required maxlength="255" aria-describedby="promotion-feedback" [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched || !!actionState.error()?.fields?.['name']"></label>
-  <label class="d-field" for="promotion-condition_type">{{ text.condition_type }}<select class="d-select" id="promotion-condition_type" name="condition_type" formControlName="condition_type" required (change)="updateCondition()" aria-describedby="condition-hint promotion-feedback">@for (type of conditions;track type) { <option [value]="type">{{ text.conditions[type] }}</option> }</select></label>
-  @if (form.controls.condition_type.value !== 'category_discount') { <label class="d-field" for="promotion-condition_value">{{ text.condition_value }}<input class="d-input" id="promotion-condition_value" [type]="form.controls.condition_type.value === 'product_quantity' ? 'number' : 'text'" [attr.min]="form.controls.condition_type.value === 'product_quantity' ? 1 : null" [attr.max]="form.controls.condition_type.value === 'product_quantity' ? 99999999 : null" [attr.step]="form.controls.condition_type.value === 'product_quantity' ? 1 : null" name="condition_value" formControlName="condition_value" required [attr.inputmode]="form.controls.condition_type.value === 'product_quantity' ? 'numeric' : 'decimal'" aria-describedby="condition-hint promotion-feedback" [attr.aria-invalid]="(form.controls.condition_value.invalid || form.hasError('condition')) && form.controls.condition_value.touched || !!actionState.error()?.fields?.['condition_value']"></label> }<small class="hint" id="condition-hint">{{ text.conditionHint }}</small>
-  <label class="d-field" for="promotion-discount_type">{{ text.discount_type }}<select class="d-select" id="promotion-discount_type" name="discount_type" formControlName="discount_type" required aria-describedby="discount-hint promotion-feedback">@for (type of discounts;track type) { <option [value]="type">{{ text.discounts[type] }}</option> }</select></label>
-  <label class="d-field" for="promotion-discount_value">{{ text.discount_value }}<input class="d-input" id="promotion-discount_value" name="discount_value" formControlName="discount_value" required inputmode="decimal" aria-describedby="discount-hint promotion-feedback" [attr.aria-invalid]="(form.controls.discount_value.invalid || form.hasError('discount')) && form.controls.discount_value.touched || !!actionState.error()?.fields?.['discount_value']"></label><small class="hint" id="discount-hint">{{ text.discountHint }}</small>
-  <label class="d-field" for="promotion-valid_from">{{ text.valid_from }}<input class="d-input" id="promotion-valid_from" name="valid_from" formControlName="valid_from" type="date" required aria-describedby="promotion-feedback" [attr.aria-invalid]="form.controls.valid_from.invalid && form.controls.valid_from.touched || !!actionState.error()?.fields?.['valid_from']"></label>
-  <label class="d-field" for="promotion-valid_to">{{ text.valid_to }}<input class="d-input" id="promotion-valid_to" name="valid_to" formControlName="valid_to" type="date" required aria-describedby="promotion-feedback" [attr.aria-invalid]="(form.controls.valid_to.invalid || form.hasError('dateRange')) && form.controls.valid_to.touched || !!actionState.error()?.fields?.['valid_to']"></label>
-  <fieldset aria-describedby="days-hint"><legend>{{ text.days }}</legend><div class="days">@for (day of days;track day) { <label class="toggle" [for]="'promotion-day-' + day"><input [id]="'promotion-day-' + day" type="checkbox" [checked]="hasDay(day)" (change)="toggleDay(day,$event)">{{ text.weekdays[day] }}</label> }</div></fieldset><small class="hint" id="days-hint">{{ text.daysHint }}</small>
-  <label class="d-field" for="promotion-time_start">{{ text.time_start }} · {{ text.optional }}<input class="d-input" id="promotion-time_start" name="time_start" formControlName="time_start" type="time" step="1" aria-describedby="time-hint promotion-feedback" [attr.aria-invalid]="(form.controls.time_start.invalid || form.hasError('timeWindow')) && form.controls.time_start.touched || !!actionState.error()?.fields?.['time_start']"></label>
-  <label class="d-field" for="promotion-time_end">{{ text.time_end }} · {{ text.optional }}<input class="d-input" id="promotion-time_end" name="time_end" formControlName="time_end" type="time" step="1" aria-describedby="time-hint promotion-feedback" [attr.aria-invalid]="(form.controls.time_end.invalid || form.hasError('timeWindow')) && form.controls.time_end.touched || !!actionState.error()?.fields?.['time_end']"></label><small class="hint" id="time-hint">{{ text.timeHint }}</small>
-  <label class="d-field" for="promotion-menu_item_ids">{{ text.menuItems }}<select class="d-select" id="promotion-menu_item_ids" name="menu_item_ids" formControlName="menu_item_ids" multiple size="5" aria-describedby="targets-hint promotion-feedback" [attr.aria-invalid]="form.controls.menu_item_ids.invalid && form.controls.menu_item_ids.touched || !!actionState.error()?.fields?.['menu_item_ids']">@for (item of menuItems();track item.id) { <option [ngValue]="item.id">{{ item.name }} · #{{ item.id }}</option> }</select></label>
-  <label class="d-field" for="promotion-category_ids">{{ text.categories }}<select class="d-select" id="promotion-category_ids" name="category_ids" formControlName="category_ids" multiple size="5" aria-describedby="targets-hint promotion-feedback" [attr.aria-invalid]="(form.controls.category_ids.invalid || form.hasError('categories')) && form.controls.category_ids.touched || !!actionState.error()?.fields?.['category_ids']">@for (category of categories();track category.id) { <option [ngValue]="category.id">{{ category.name }} · #{{ category.id }}</option> }</select></label><small class="hint" id="targets-hint">{{ text.targetHint }}</small>
-  <label class="toggle" for="promotion-active"><input id="promotion-active" name="active" formControlName="active" type="checkbox">{{ text.active }}</label>
- </fieldset>
- @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }} {{ text.stateError }}</p> }
- <div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="editor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()">{{ selected() ? text.save : text.create }}</button></div></form>
-}</app-dialog>
-<app-dialog #confirmation [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()"><p class="record-name">{{ selected()?.name }}</p><p class="hint">{{ text.deleteHint }}</p><app-form-feedback [state]="actionState" [english]="locale === 'en'" /><div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="actionState.busy()" (click)="remove()">{{ text.confirmDelete }}</button></div></app-dialog>
+  <!-- HEADER -->
+  <header class="p-header">
+    <div>
+      <p class="p-kicker">{{ text.subtitle }}</p>
+      <h1 class="p-title">{{ text.title }}</h1>
+    </div>
+    <div class="p-header__actions">
+      <button type="button" class="p-btn p-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
+        {{ text.refresh }}
+      </button>
+      <button #addButton type="button" class="p-btn p-btn--primary" [disabled]="busy()" (click)="openEditor()">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        {{ text.add }}
+      </button>
+    </div>
+  </header>
+
+  @if (notice()) {
+    <p role="status" class="p-notice">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+      {{ notice() }}
+    </p>
+  }
+
+  <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+
+  @if (!loadState.busy() && !loadState.error()) {
+    @if (promotions().length) {
+      <ul class="p-list" tabindex="0" [attr.aria-label]="text.title">
+        @for (promotion of promotions(); track promotion.id) {
+          <li class="p-item">
+            <div class="p-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+
+            <div class="p-item__body">
+              <div class="p-item__top">
+                <h2 class="p-item__name">{{ promotion.name }}</h2>
+                <span class="p-badge"
+                  [class.p-badge--on]="promotion.active"
+                  [class.p-badge--off]="!promotion.active">
+                  {{ promotion.active ? text.active : text.inactive }}
+                </span>
+              </div>
+
+              <p class="p-item__meta">
+                {{ text.conditions[promotion.condition_type] }}
+                @if (promotion.condition_value !== null) {
+                  · {{ promotion.condition_value }}
+                }
+              </p>
+
+              <p class="p-item__meta">
+                {{ text.discounts[promotion.discount_type] }} ·
+                {{ promotion.discount_value }}{{ promotion.discount_type === 'percentage' ? ' %' : '' }}
+              </p>
+
+              <p class="p-item__meta">{{ text.validity }}: {{ promotion.valid_from }} – {{ promotion.valid_to }}</p>
+            </div>
+
+            <div class="p-item__actions">
+              <button
+                type="button"
+                class="p-btn p-btn--outline"
+                [disabled]="busy()"
+                [attr.aria-label]="text.edit + ' — ' + promotion.name"
+                (click)="openEditor(promotion)"
+                [attr.title]="text.edit">
+                {{ text.edit }}
+              </button>
+
+              <button
+                type="button"
+                class="p-mini p-mini--danger"
+                [disabled]="busy()"
+                [attr.aria-label]="text.delete + ' — ' + promotion.name"
+                (click)="prepareDelete(promotion)"
+                [attr.title]="text.delete">
+                {{ text.delete }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <footer class="p-footer">
+        <span>
+          {{ pagination().total }} {{ text.total }} ·
+          {{ text.page }} {{ pagination().current_page }}
+          {{ text.of }} {{ pagination().last_page }}
+        </span>
+
+        <div class="p-pager">
+          <button
+            type="button"
+            class="p-pager__btn"
+            [attr.aria-label]="text.previous"
+            [disabled]="busy() || pagination().current_page <= 1"
+            (click)="loadPage(pagination().current_page - 1)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+
+          <button
+            type="button"
+            class="p-pager__btn"
+            [attr.aria-label]="text.next"
+            [disabled]="busy() || pagination().current_page >= pagination().last_page"
+            (click)="loadPage(pagination().current_page + 1)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </footer>
+    } @else {
+      <section class="p-empty">
+        <app-feedback [title]="text.empty" [message]="text.emptyHint" />
+      </section>
+    }
+  }
+</div>
+
+<!-- ============ DRAWER: CREAR / EDITAR ============ -->
+<app-dialog #editor class="p-drawer" [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()">
+  <app-form-feedback id="promotion-feedback" [state]="actionState" [english]="locale === 'en'" />
+
+  @if (ready()) {
+    <form class="p-form" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy()">
+      <fieldset class="p-fieldset" [disabled]="actionState.busy()">
+
+        <label class="p-field" for="promotion-name">
+          {{ text.name }}
+          <input
+            class="p-input"
+            id="promotion-name"
+            name="name"
+            formControlName="name"
+            required
+            maxlength="255"
+            aria-describedby="promotion-feedback"
+            [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched || !!actionState.error()?.fields?.['name']">
+        </label>
+
+        <label class="p-field" for="promotion-condition_type">
+          {{ text.condition_type }}
+
+          <select
+            class="p-input"
+            id="promotion-condition_type"
+            name="condition_type"
+            formControlName="condition_type"
+            required
+            (change)="updateCondition()"
+            aria-describedby="condition-hint promotion-feedback">
+
+            @for (type of conditions; track type) {
+              <option [value]="type">{{ text.conditions[type] }}</option>
+            }
+          </select>
+        </label>
+
+        @if (form.controls.condition_type.value !== 'category_discount') {
+          <label class="p-field" for="promotion-condition_value">
+            {{ text.condition_value }}
+
+            <input
+              class="p-input"
+              id="promotion-condition_value"
+              [type]="form.controls.condition_type.value === 'product_quantity' ? 'number' : 'text'"
+              [attr.min]="form.controls.condition_type.value === 'product_quantity' ? 1 : null"
+              [attr.max]="form.controls.condition_type.value === 'product_quantity' ? 99999999 : null"
+              [attr.step]="form.controls.condition_type.value === 'product_quantity' ? 1 : null"
+              name="condition_value"
+              formControlName="condition_value"
+              required
+              [attr.inputmode]="form.controls.condition_type.value === 'product_quantity' ? 'numeric' : 'decimal'"
+              aria-describedby="condition-hint promotion-feedback"
+              [attr.aria-invalid]="(form.controls.condition_value.invalid || form.hasError('condition')) && form.controls.condition_value.touched || !!actionState.error()?.fields?.['condition_value']">
+          </label>
+        }
+
+        <label class="p-field" for="promotion-discount_type">
+          {{ text.discount_type }}
+
+          <select
+            class="p-input"
+            id="promotion-discount_type"
+            name="discount_type"
+            formControlName="discount_type"
+            required
+            aria-describedby="discount-hint promotion-feedback">
+
+            @for (type of discounts; track type) {
+              <option [value]="type">{{ text.discounts[type] }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="p-field" for="promotion-discount_value">
+          {{ text.discount_value }}
+
+          <input
+            class="p-input"
+            id="promotion-discount_value"
+            name="discount_value"
+            formControlName="discount_value"
+            required
+            inputmode="decimal"
+            aria-describedby="discount-hint promotion-feedback"
+            [attr.aria-invalid]="(form.controls.discount_value.invalid || form.hasError('discount')) && form.controls.discount_value.touched || !!actionState.error()?.fields?.['discount_value']">
+        </label>
+
+        <small class="p-help" id="condition-hint">{{ text.conditionHint }}</small>
+        <small class="p-help" id="discount-hint">{{ text.discountHint }}</small>
+
+        <label class="p-field" for="promotion-valid_from">
+          {{ text.valid_from }}
+
+          <input
+            class="p-input"
+            id="promotion-valid_from"
+            name="valid_from"
+            formControlName="valid_from"
+            type="date"
+            required
+            aria-describedby="promotion-feedback"
+            [attr.aria-invalid]="form.controls.valid_from.invalid && form.controls.valid_from.touched || !!actionState.error()?.fields?.['valid_from']">
+        </label>
+
+        <label class="p-field" for="promotion-valid_to">
+          {{ text.valid_to }}
+
+          <input
+            class="p-input"
+            id="promotion-valid_to"
+            name="valid_to"
+            formControlName="valid_to"
+            type="date"
+            required
+            aria-describedby="promotion-feedback"
+            [attr.aria-invalid]="(form.controls.valid_to.invalid || form.hasError('dateRange')) && form.controls.valid_to.touched || !!actionState.error()?.fields?.['valid_to']">
+        </label>
+
+        <label class="p-field" for="promotion-time_start">
+          {{ text.time_start }} · {{ text.optional }}
+
+          <input
+            class="p-input"
+            id="promotion-time_start"
+            name="time_start"
+            formControlName="time_start"
+            type="time"
+            step="1"
+            aria-describedby="time-hint promotion-feedback"
+            [attr.aria-invalid]="(form.controls.time_start.invalid || form.hasError('timeWindow')) && form.controls.time_start.touched || !!actionState.error()?.fields?.['time_start']">
+        </label>
+
+        <label class="p-field" for="promotion-time_end">
+          {{ text.time_end }} · {{ text.optional }}
+
+          <input
+            class="p-input"
+            id="promotion-time_end"
+            name="time_end"
+            formControlName="time_end"
+            type="time"
+            step="1"
+            aria-describedby="time-hint promotion-feedback"
+            [attr.aria-invalid]="(form.controls.time_end.invalid || form.hasError('timeWindow')) && form.controls.time_end.touched || !!actionState.error()?.fields?.['time_end']">
+        </label>
+
+        <small class="p-help" id="time-hint">{{ text.timeHint }}</small>
+
+        <fieldset class="p-days" aria-describedby="days-hint">
+          <legend>{{ text.days }}</legend>
+
+          <div class="p-days__list">
+            @for (day of days; track day) {
+              <label class="p-day" [for]="'promotion-day-' + day">
+                <input
+                  [id]="'promotion-day-' + day"
+                  type="checkbox"
+                  [checked]="hasDay(day)"
+                  (change)="toggleDay(day, $event)">
+                {{ text.weekdays[day] }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <small class="p-help" id="days-hint">{{ text.daysHint }}</small>
+
+        <label class="p-field" for="promotion-menu_item_ids">
+          {{ text.menuItems }}
+
+          <select
+            class="p-input p-input--multi"
+            id="promotion-menu_item_ids"
+            name="menu_item_ids"
+            formControlName="menu_item_ids"
+            multiple
+            size="5"
+            aria-describedby="targets-hint promotion-feedback"
+            [attr.aria-invalid]="form.controls.menu_item_ids.invalid && form.controls.menu_item_ids.touched || !!actionState.error()?.fields?.['menu_item_ids']">
+
+            @for (item of menuItems(); track item.id) {
+              <option [ngValue]="item.id">{{ item.name }} · #{{ item.id }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="p-field" for="promotion-category_ids">
+          {{ text.categories }}
+
+          <select
+            class="p-input p-input--multi"
+            id="promotion-category_ids"
+            name="category_ids"
+            formControlName="category_ids"
+            multiple
+            size="5"
+            aria-describedby="targets-hint promotion-feedback"
+            [attr.aria-invalid]="(form.controls.category_ids.invalid || form.hasError('categories')) && form.controls.category_ids.touched || !!actionState.error()?.fields?.['category_ids']">
+
+            @for (category of categories(); track category.id) {
+              <option [ngValue]="category.id">{{ category.name }} · #{{ category.id }}</option>
+            }
+          </select>
+        </label>
+
+        <small class="p-help" id="targets-hint">{{ text.targetHint }}</small>
+
+        <label class="p-check" for="promotion-active">
+          <input
+            id="promotion-active"
+            name="active"
+            formControlName="active"
+            type="checkbox">
+          {{ text.active }}
+        </label>
+
+      </fieldset>
+
+      @if (form.invalid && form.touched) {
+        <p role="alert" class="p-error">{{ text.invalid }} {{ text.stateError }}</p>
+      }
+
+      <div class="p-form__actions">
+        <button type="submit" class="p-btn p-btn--primary p-btn--block" [disabled]="actionState.busy()">
+          {{ selected() ? text.save : text.create }}
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+        </button>
+
+        <button type="button" class="p-link" [disabled]="actionState.busy()" (click)="editor.close()">
+          {{ text.cancel }}
+        </button>
+      </div>
+    </form>
+  }
+</app-dialog>
+
+<!-- ============ CONFIRMAR ELIMINAR ============ -->
+<app-dialog #confirmation class="p-confirm" [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()">
+  <p class="p-confirm__name">{{ selected()?.name }}</p>
+  <p class="p-confirm__hint">{{ text.deleteHint }}</p>
+
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+
+  <div class="p-confirm__actions">
+    <button type="button" class="p-btn p-btn--ghost" [disabled]="actionState.busy()" (click)="confirmation.close()">
+      {{ text.cancel }}
+    </button>
+
+    <button type="button" class="p-btn p-btn--danger" [disabled]="actionState.busy()" (click)="remove()">
+      {{ text.confirmDelete }}
+    </button>
+  </div>
+</app-dialog>

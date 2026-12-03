@@ -1,3 +1,540 @@
-:host{display:block}.table-scroll{position:relative;border:0;border-radius:0}table{min-width:60rem}td{max-width:20rem;overflow-wrap:anywhere}.d-badge,.row-actions{white-space:nowrap}.actions,.row-actions,.pagination{display:flex;gap:.75rem;align-items:center}.actions,.pagination{flex-wrap:wrap}.actions{justify-content:flex-end;margin-top:1rem}.pagination{padding:1rem;border-top:1px solid var(--d-line);font-size:.8125rem;color:var(--d-muted)}.pagination span{margin-inline-end:auto}.notice{padding:.75rem 1rem;color:var(--d-success);background:var(--d-success-soft);border-radius:var(--d-radius-sm)}fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:1rem}form{display:grid;gap:1rem}.hint{font-size:.8125rem;color:var(--d-muted);line-height:1.65}.days{display:flex;gap:.75rem;flex-wrap:wrap}.toggle{display:flex;gap:.5rem;align-items:center;min-height:2.75rem}.toggle input{width:1.2rem;height:1.2rem;accent-color:var(--d-brand)}select[multiple]{min-height:8rem}.record-name{font-weight:600;overflow-wrap:anywhere}@media(max-width:40rem){.actions .d-button{flex:1 1 auto}}
+// ===== Tokens =====
+$bg: #f8f9fa;
+$surface: #ffffff;
+$border: #f1f5f9;
+$line: #e5e7eb;
+$accent: #f46a35;
+$accent-hover: #e05a27;
+$accent-soft: #fdf2ed;
+$ink: #111827;
+$gray-800: #1f2937;
+$gray-700: #374151;
+$gray-600: #4b5563;
+$gray-500: #6b7280;
+$gray-400: #9ca3af;
+$gray-300: #d1d5db;
+$ok-bg: #e8f8ee;
+$ok-fg: #1d9a56;
+$bad-bg: #fdece8;
+$bad-bg-hover: #fadbd3;
+$bad-fg: #d95338;
+$shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 
-td:nth-child(4){white-space:nowrap}
+:host {
+  display: block;
+  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: $ink;
+}
+
+.p-page {
+  min-height: 100%;
+  padding: 2rem;
+  background: $bg;
+
+  @media (max-width: 640px) {
+    padding: 1rem;
+  }
+}
+
+// ===== Header =====
+.p-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.p-kicker {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $gray-400;
+}
+
+.p-title {
+  margin: 0.25rem 0 0;
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: $ink;
+}
+
+// ===== Botones =====
+.p-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: 9999px;
+  padding: 0.625rem 1.25rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, opacity 0.15s;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &--primary {
+    background: $accent;
+    color: #fff;
+    box-shadow: $shadow-sm;
+
+    &:hover:not(:disabled) {
+      background: $accent-hover;
+    }
+  }
+  &--ghost {
+    background: $surface;
+    border: 1px solid $line;
+    color: $gray-700;
+
+    &:hover:not(:disabled) {
+      background: #f9fafb;
+    }
+  }
+  &--outline {
+    padding: 0.625rem 1.5rem;
+    background: $surface;
+    border: 1px solid $line;
+    color: $gray-700;
+    font-weight: 600;
+    border-radius: 9999px;
+
+    &:hover:not(:disabled) {
+      background: #f9fafb;
+    }
+  }
+  &--danger {
+    background: $bad-fg;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: #c4472e;
+    }
+  }
+  &--block {
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+  }
+}
+
+.p-mini {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #f3f4f6;
+  font: inherit;
+  font-size: 0.75rem;
+  color: $gray-500;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover:not(:disabled) {
+    background: #e5e7eb;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &--danger {
+    background: $bad-bg;
+    color: $bad-fg;
+
+    &:hover:not(:disabled) {
+      background: $bad-bg-hover;
+    }
+  }
+}
+
+.p-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: $ok-bg;
+  color: $ok-fg;
+  font-size: 0.8125rem;
+}
+
+// ===== Lista de promociones =====
+.p-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p-item {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: 1.25rem;
+  box-shadow: $shadow-sm;
+
+  @media (max-width: 720px) {
+    flex-wrap: wrap;
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 1rem;
+    background: $accent-soft;
+    color: $accent;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: $ink;
+  }
+
+  &__meta {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    color: $gray-500;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+}
+
+.p-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--on {
+    background: $ok-bg;
+    color: $ok-fg;
+  }
+  &--off {
+    background: #f3f4f6;
+    color: $gray-500;
+  }
+}
+
+.p-empty {
+  margin-top: 1.5rem;
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: 1.25rem;
+  box-shadow: $shadow-sm;
+}
+
+.p-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  color: $gray-400;
+}
+
+.p-pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid $line;
+    border-radius: 0.5rem;
+    background: $surface;
+    color: $gray-400;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #f9fafb;
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ===== Formulario (drawer) =====
+.p-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+}
+
+.p-fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.p-field {
+  display: block;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: $gray-600;
+}
+
+.p-input {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid $line;
+  border-radius: 0.75rem;
+  background: $surface;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: $gray-800;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+
+  &::placeholder {
+    color: $gray-300;
+  }
+  &:focus {
+    outline: 0;
+    border-color: $accent;
+  }
+  &[aria-invalid='true'] {
+    border-color: $bad-fg;
+  }
+  &:disabled {
+    background: #f9fafb;
+    color: $gray-400;
+  }
+}
+
+select.p-input:not(.p-input--multi) {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+
+.p-input--multi {
+  padding: 0.5rem;
+
+  option {
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.5rem;
+  }
+}
+
+.p-help {
+  grid-column: 1 / -1;
+  margin-top: -0.5rem;
+  font-size: 0.6875rem;
+  color: $gray-400;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.p-days {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid $line;
+  border-radius: 0.75rem;
+
+  legend {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: $gray-600;
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.25rem;
+  }
+}
+
+.p-day,
+.p-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: $gray-500;
+  cursor: pointer;
+
+  input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: $accent;
+    cursor: pointer;
+  }
+}
+
+.p-check {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: $gray-700;
+}
+
+.p-error {
+  margin: 1rem 0 0;
+  font-size: 0.75rem;
+  color: $bad-fg;
+}
+
+.p-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.75rem;
+  color: $gray-400;
+  cursor: pointer;
+
+  &:hover {
+    color: $gray-600;
+  }
+}
+
+// ===== Confirmación =====
+.p-confirm {
+  &__name {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: $ink;
+  }
+  &__hint {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: $gray-500;
+  }
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+}
+
+// ===== Slide-over / modal (app-dialog) =====
+// Se asume que <app-dialog> renderiza un <dialog> nativo.
+:host ::ng-deep {
+  app-dialog.p-drawer dialog {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0 0 0 auto;
+    width: 100%;
+    max-width: 760px;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 2rem;
+    border: 0;
+    border-radius: 1.5rem 0 0 1.5rem;
+    background: $surface;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  app-dialog.p-confirm dialog {
+    width: calc(100% - 2rem);
+    max-width: 440px;
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 1rem;
+    background: $surface;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  }
+
+  app-dialog.p-drawer dialog::backdrop,
+  app-dialog.p-confirm dialog::backdrop {
+    background: rgb(0 0 0 / 0.2);
+    backdrop-filter: blur(4px);
+  }
+
+  app-dialog dialog h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $ink;
+  }
+}
