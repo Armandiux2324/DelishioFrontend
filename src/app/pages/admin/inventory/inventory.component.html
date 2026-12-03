@@ -1,70 +1,381 @@
+<div class="i-page">
 
-<app-page-heading [title]="lossesView ? text.losses : text.items" [subtitle]="text.subtitle">
-  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button>
-  <button #addButton dButton type="button" [disabled]="busy()" (click)="lossesView ? openLoss() : openItem()">{{ lossesView ? text.register : text.add }}</button>
-</app-page-heading>
-<nav class="tabs" [attr.aria-label]="text.inventory"><a dButton variant="secondary" routerLink="/admin/inventory/items" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text.items }}</a><a dButton variant="secondary" routerLink="/admin/inventory/losses" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text.losses }}</a></nav>
-@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
-<app-form-feedback [state]="loadState" [english]="locale === 'en'" />
-@if (!loadState.busy() && !loadState.error()) {
-  <app-panel>
-    @if (lossesView ? losses().length : items().length) {
-      <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="lossesView ? text.losses : text.items">
-        <table class="d-table"><caption class="d-visually-hidden">{{ lossesView ? text.losses : text.items }}</caption>
-          @if (lossesView) {
-            <thead><tr><th scope="col">{{ text.ingredient }}</th><th scope="col">{{ text.quantity }}</th><th scope="col">{{ text.reason }}</th><th scope="col">{{ text.date }}</th><th scope="col"><span class="d-visually-hidden">{{ text.detail }}</span></th></tr></thead>
-            <tbody>@for (loss of losses(); track loss.id) { <tr><td>{{ ingredientName(loss.inventory_item_id) }}</td><td>{{ loss.quantity }}</td><td><span class="reason">{{ loss.reason }}</span></td><td>{{ date(loss.created_at) }}</td><td><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.detail + ' #' + loss.id" (click)="showLoss(loss)">{{ text.detail }}</button></td></tr> }</tbody>
-          } @else {
-            <thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ text.unit }}</th><th scope="col">{{ text.unit_cost }}</th><th scope="col">{{ text.current_stock }}</th><th scope="col"><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th></tr></thead>
-            <tbody>@for (item of items(); track item.id) { <tr><td>{{ item.name }}</td><td>{{ item.unit }}</td><td>{{ item.unit_cost }}</td><td>{{ item.current_stock }}</td><td><div class="row-actions"><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + item.name" (click)="openItem(item)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + item.name" (click)="prepareDelete(item)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button></div></td></tr> }</tbody>
-          }
-        </table>
+  <!-- HEADER -->
+  <header class="i-header">
+    <div>
+      <p class="i-kicker">{{ locale === 'en' ? 'Stock control' : 'Control de existencias' }}</p>
+      <h1 class="i-title">{{ text.inventory }}</h1>
+    </div>
+    <div class="i-header__actions">
+      <button type="button" class="i-btn i-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
+        {{ text.refresh }}
+      </button>
+      <button type="button" class="i-btn i-btn--ghost" [disabled]="busy()" (click)="openItem()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        {{ text.add }}
+      </button>
+      <button #addButton type="button" class="i-btn i-btn--primary" [disabled]="busy()" (click)="openLoss()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        {{ text.register }}
+      </button>
+    </div>
+  </header>
+
+  <nav class="i-tabs" [attr.aria-label]="text.inventory">
+    <a class="i-tab" routerLink="/admin/inventory/items" routerLinkActive="active" ariaCurrentWhenActive="page">
+      {{ text.items }}
+    </a>
+    <a class="i-tab" routerLink="/admin/inventory/losses" routerLinkActive="active" ariaCurrentWhenActive="page">
+      {{ text.losses }}
+    </a>
+  </nav>
+
+  @if (notice()) {
+    <p role="status" class="i-notice">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+      {{ notice() }}
+    </p>
+  }
+
+  <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+
+  @if (!loadState.busy() && !loadState.error()) {
+    <section class="i-card">
+
+      <div class="i-card__head">
+        <h2 class="i-card__title">{{ lossesView ? text.losses : text.items }}</h2>
+        <p class="i-card__sub">{{ text.subtitle }}</p>
       </div>
-      <footer class="pagination"><span>{{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ text.previous }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ text.next }}</button></footer>
-    } @else { <app-feedback [title]="text.empty" [message]="text.emptyHint" /> }
-  </app-panel>
-}
-<app-dialog #editor [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()">
+
+      @if (lossesView ? losses().length : items().length) {
+        <div class="i-table-wrap" tabindex="0" [attr.aria-label]="lossesView ? text.losses : text.items">
+          <table class="i-table">
+            <caption class="i-sr">{{ lossesView ? text.losses : text.items }}</caption>
+
+            @if (lossesView) {
+              <thead>
+                <tr>
+                  <th scope="col">{{ text.ingredient }}</th>
+                  <th scope="col">{{ text.quantity }}</th>
+                  <th scope="col">{{ text.reason }}</th>
+                  <th scope="col">{{ text.date }}</th>
+                  <th scope="col" class="i-th-actions">
+                    <span class="i-sr">{{ text.detail }}</span>
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (loss of losses(); track loss.id) {
+                  <tr>
+                    <td class="i-strong">{{ ingredientName(loss.inventory_item_id) }}</td>
+                    <td>{{ loss.quantity }}</td>
+                    <td>
+                      <span class="i-badge i-badge--warn">{{ loss.reason }}</span>
+                    </td>
+                    <td class="i-soft">{{ date(loss.created_at) }}</td>
+                    <td>
+                      <div class="i-actions">
+                        <button
+                          type="button"
+                          class="i-mini"
+                          [disabled]="busy()"
+                          [attr.aria-label]="text.detail + ' #' + loss.id"
+                          (click)="showLoss(loss)">
+                          {{ text.detail }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            } @else {
+              <thead>
+                <tr>
+                  <th scope="col">{{ text.name }}</th>
+                  <th scope="col" class="i-num">{{ text.current_stock }}</th>
+                  <th scope="col">{{ text.unit }}</th>
+                  <th scope="col">{{ text.unit_cost }}</th>
+                  <th scope="col">{{ locale === 'en' ? 'Valuation' : 'Valuación' }}</th>
+                  <th scope="col" class="i-th-actions">
+                    <span class="i-sr">{{ text.edit }} / {{ text.delete }}</span>
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (item of items(); track item.id) {
+                  <tr>
+                    <td class="i-strong">{{ item.name }}</td>
+                    <td class="i-num">{{ item.current_stock }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td>{{ +item.unit_cost | currency:'MXN':'symbol-narrow':'1.2-2':locale }}</td>
+                    <td>{{ +item.unit_cost * +item.current_stock | currency:'MXN':'symbol-narrow':'1.2-2':locale }}</td>
+                    <td>
+                      <div class="i-actions">
+                        <button
+                          type="button"
+                          class="i-mini"
+                          [disabled]="busy()"
+                          [attr.aria-label]="text.edit + ' — ' + item.name"
+                          (click)="openItem(item)"
+                          [attr.title]="text.edit">
+                          {{ text.edit }}
+                        </button>
+
+                        <button
+                          type="button"
+                          class="i-mini i-mini--danger"
+                          [disabled]="busy()"
+                          [attr.aria-label]="text.delete + ' — ' + item.name"
+                          (click)="prepareDelete(item)"
+                          [attr.title]="text.delete">
+                          {{ text.delete }}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            }
+          </table>
+        </div>
+
+        <footer class="i-footer">
+          <span>
+            {{ pagination().total }} {{ text.total }} ·
+            {{ text.page }} {{ pagination().current_page }}
+            {{ text.of }} {{ pagination().last_page }}
+          </span>
+
+          <div class="i-pager">
+            <button
+              type="button"
+              class="i-pager__btn"
+              [attr.aria-label]="text.previous"
+              [disabled]="busy() || pagination().current_page <= 1"
+              (click)="loadPage(pagination().current_page - 1)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <button
+              type="button"
+              class="i-pager__btn"
+              [attr.aria-label]="text.next"
+              [disabled]="busy() || pagination().current_page >= pagination().last_page"
+              (click)="loadPage(pagination().current_page + 1)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </footer>
+      } @else {
+        <app-feedback [title]="text.empty" [message]="text.emptyHint" />
+      }
+    </section>
+  }
+</div>
+
+<!-- ============ DRAWER: INGREDIENTE ============ -->
+<app-dialog #editor class="i-drawer" [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()">
   <app-form-feedback id="item-feedback" [state]="actionState" [english]="locale === 'en'" />
+
   @if (ready()) {
-    <p class="hint" id="item-hint">{{ text.itemHint }}</p>
-    <form [formGroup]="itemForm" (ngSubmit)="saveItem()" [attr.aria-busy]="actionState.busy()">
-      <fieldset [disabled]="actionState.busy()">
+    <p id="item-hint" class="i-hint">{{ text.itemHint }}</p>
+
+    <form class="i-form" [formGroup]="itemForm" (ngSubmit)="saveItem()" [attr.aria-busy]="actionState.busy()">
+      <fieldset class="i-fieldset" [disabled]="actionState.busy()">
         @for (field of itemFields; track field) {
           @let control = itemForm.controls[field];
-          <label class="d-field" [for]="'item-' + field">{{ text[field] }}
-            @if (field === 'unit') { <select class="d-select" [id]="'item-' + field" [name]="field" [formControlName]="field" required [attr.aria-invalid]="control.invalid && control.touched || !!actionState.error()?.fields?.[field]" aria-describedby="item-hint item-feedback">@for (unit of units; track unit) { <option [value]="unit">{{ unit }}</option> }</select> }
-            @else { <input class="d-input" [id]="'item-' + field" [name]="field" [formControlName]="field" required [attr.maxlength]="field === 'name' ? 255 : null" [attr.inputmode]="field === 'name' ? null : 'decimal'" [attr.aria-invalid]="control.invalid && control.touched || !!actionState.error()?.fields?.[field]" [attr.aria-describedby]="'hint-' + field + ' item-feedback'"> }
-          </label>
-          <small class="hint" [id]="'hint-' + field">{{ field === 'unit_cost' ? text.costHint : field === 'current_stock' ? text.stockHint : '' }}</small>
-          @if (control.invalid && control.touched) { <span class="d-field-error" role="alert">{{ text.required }}</span> }
+
+          <div class="i-field">
+            <label [for]="'item-' + field">
+              {{ text[field] }}
+
+              @if (field === 'unit') {
+                <select
+                  class="i-input"
+                  [id]="'item-' + field"
+                  [name]="field"
+                  [formControlName]="field"
+                  required
+                  [attr.aria-invalid]="control.invalid && control.touched || !!actionState.error()?.fields?.[field]"
+                  aria-describedby="item-hint item-feedback">
+
+                  @for (unit of units; track unit) {
+                    <option [value]="unit">{{ unit }}</option>
+                  }
+                </select>
+              } @else {
+                <input
+                  class="i-input"
+                  [id]="'item-' + field"
+                  [name]="field"
+                  [formControlName]="field"
+                  required
+                  [attr.maxlength]="field === 'name' ? 255 : null"
+                  [attr.inputmode]="field === 'name' ? null : 'decimal'"
+                  [attr.aria-invalid]="control.invalid && control.touched || !!actionState.error()?.fields?.[field]"
+                  [attr.aria-describedby]="'hint-' + field + ' item-feedback'">
+              }
+            </label>
+
+            <small class="i-help" [id]="'hint-' + field">
+              {{ field === 'unit_cost' ? text.costHint : field === 'current_stock' ? text.stockHint : '' }}
+            </small>
+
+            @if (control.invalid && control.touched) {
+              <span role="alert" class="i-error">{{ text.required }}</span>
+            }
+          </div>
         }
       </fieldset>
-      @if (itemForm.invalid && itemForm.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
-      <div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="editor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()">{{ selected() ? text.save : text.create }}</button></div>
+
+      @if (itemForm.invalid && itemForm.touched) {
+        <p role="alert" class="i-error i-error--block">{{ text.invalid }}</p>
+      }
+
+      <div class="i-form__actions">
+        <button type="submit" class="i-btn i-btn--primary i-btn--block" [disabled]="actionState.busy()">
+          {{ selected() ? text.save : text.create }}
+        </button>
+
+        <button type="button" class="i-link" [disabled]="actionState.busy()" (click)="editor.close()">
+          {{ text.cancel }}
+        </button>
+      </div>
     </form>
   }
 </app-dialog>
-<app-dialog #lossEditor [title]="text.register" [closeLabel]="text.close" [busy]="actionState.busy()">
+
+<!-- ============ DRAWER: MERMA ============ -->
+<app-dialog #lossEditor class="i-drawer" [title]="text.register" [closeLabel]="text.close" [busy]="actionState.busy()">
   <app-form-feedback id="loss-feedback" [state]="actionState" [english]="locale === 'en'" />
+
   @if (ready()) {
-    <p class="hint" id="loss-hint">{{ text.lossHint }}</p>
-    @if (!options().length) { <p class="hint">{{ text.noItems }}</p> }
-    <form [formGroup]="lossForm" (ngSubmit)="saveLoss()" [attr.aria-busy]="actionState.busy()">
-      <fieldset [disabled]="actionState.busy()">
-        <label class="d-field" for="loss-ingredient">{{ text.ingredient }}<select class="d-select" id="loss-ingredient" name="inventory_item_id" formControlName="inventory_item_id" required aria-describedby="loss-hint loss-feedback" [attr.aria-invalid]="lossForm.controls.inventory_item_id.invalid && lossForm.controls.inventory_item_id.touched || !!actionState.error()?.fields?.['inventory_item_id']"><option value="">{{ text.select }}</option>@for (item of options(); track item.id) { <option [value]="item.id">{{ item.name }} · #{{ item.id }} · {{ item.current_stock }} {{ item.unit }}</option> }</select></label>
-        <label class="d-field" for="loss-quantity">{{ text.quantity }}<input class="d-input" id="loss-quantity" name="quantity" formControlName="quantity" required inputmode="decimal" aria-describedby="quantity-hint loss-feedback" [attr.aria-invalid]="lossForm.controls.quantity.invalid && lossForm.controls.quantity.touched || !!actionState.error()?.fields?.['quantity']"></label>
-        <small class="hint" id="quantity-hint">{{ text.quantityHint }}</small>
-        <label class="d-field" for="loss-reason">{{ text.reason }}<textarea class="d-input" id="loss-reason" name="reason" formControlName="reason" required rows="3" aria-describedby="reason-hint loss-feedback" [attr.aria-invalid]="lossForm.controls.reason.invalid && lossForm.controls.reason.touched || !!actionState.error()?.fields?.['reason']"></textarea></label>
-        <small class="hint" id="reason-hint">{{ text.reasonHint }}</small>
+    @if (!options().length) {
+      <p class="i-hint">{{ text.noItems }}</p>
+    }
+
+    <form class="i-form" [formGroup]="lossForm" (ngSubmit)="saveLoss()" [attr.aria-busy]="actionState.busy()">
+      <fieldset class="i-fieldset" [disabled]="actionState.busy()">
+
+        <div class="i-field">
+          <label for="loss-ingredient">
+            {{ text.ingredient }}
+
+            <select
+              class="i-input"
+              id="loss-ingredient"
+              name="inventory_item_id"
+              formControlName="inventory_item_id"
+              required
+              aria-describedby="loss-hint loss-feedback"
+              [attr.aria-invalid]="lossForm.controls.inventory_item_id.invalid && lossForm.controls.inventory_item_id.touched || !!actionState.error()?.fields?.['inventory_item_id']">
+
+              <option value="">{{ text.select }}</option>
+
+              @for (item of options(); track item.id) {
+                <option [value]="item.id">
+                  {{ item.name }} · #{{ item.id }} · {{ item.current_stock }} {{ item.unit }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="i-field">
+          <label for="loss-quantity">
+            {{ text.quantity }}
+
+            <input
+              class="i-input"
+              id="loss-quantity"
+              name="quantity"
+              formControlName="quantity"
+              required
+              inputmode="decimal"
+              aria-describedby="quantity-hint loss-feedback"
+              [attr.aria-invalid]="lossForm.controls.quantity.invalid && lossForm.controls.quantity.touched || !!actionState.error()?.fields?.['quantity']">
+          </label>
+          <small class="i-help" id="quantity-hint">{{ text.quantityHint }}</small>
+        </div>
+
+        <div class="i-field">
+          <label for="loss-reason">
+            {{ text.reason }}
+
+            <textarea
+              class="i-input"
+              id="loss-reason"
+              name="reason"
+              formControlName="reason"
+              required
+              rows="3"
+              aria-describedby="reason-hint loss-feedback"
+              [attr.aria-invalid]="lossForm.controls.reason.invalid && lossForm.controls.reason.touched || !!actionState.error()?.fields?.['reason']">
+            </textarea>
+          </label>
+          <small class="i-help" id="reason-hint">{{ text.reasonHint }}</small>
+        </div>
       </fieldset>
-      @if (lossForm.invalid && lossForm.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
-      <div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="lossEditor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy() || !options().length">{{ text.confirmLoss }}</button></div>
+
+      <p id="loss-hint" class="i-hint">{{ text.lossHint }}</p>
+
+      @if (lossForm.invalid && lossForm.touched) {
+        <p role="alert" class="i-error i-error--block">{{ text.invalid }}</p>
+      }
+
+      <div class="i-form__actions">
+        <button type="submit" class="i-btn i-btn--primary i-btn--block" [disabled]="actionState.busy() || !options().length">
+          {{ text.confirmLoss }}
+        </button>
+
+        <button type="button" class="i-link" [disabled]="actionState.busy()" (click)="lossEditor.close()">
+          {{ text.cancel }}
+        </button>
+      </div>
     </form>
   }
 </app-dialog>
-<app-dialog #details [title]="text.losses" [closeLabel]="text.close" [busy]="actionState.busy()">
+
+<!-- ============ DRAWER: DETALLE DE MERMA ============ -->
+<app-dialog #details class="i-drawer" [title]="text.losses" [closeLabel]="text.close" [busy]="actionState.busy()">
   <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
-  @if (lossDetail(); as loss) { <dl><dt>{{ text.ingredient }}</dt><dd>{{ ingredientName(loss.inventory_item_id) }}</dd><dt>{{ text.quantity }}</dt><dd>{{ loss.quantity }}</dd><dt>{{ text.reason }}</dt><dd>{{ loss.reason }}</dd><dt>{{ text.employee }}</dt><dd>#{{ loss.registered_by_employee_id }}</dd><dt>{{ text.date }}</dt><dd>{{ date(loss.created_at) }}</dd></dl> }
+
+  @if (lossDetail(); as loss) {
+    <dl class="i-dl">
+      <dt>{{ text.ingredient }}</dt>
+      <dd>{{ ingredientName(loss.inventory_item_id) }}</dd>
+
+      <dt>{{ text.quantity }}</dt>
+      <dd>{{ loss.quantity }}</dd>
+
+      <dt>{{ text.reason }}</dt>
+      <dd>{{ loss.reason }}</dd>
+
+      <dt>{{ text.employee }}</dt>
+      <dd>#{{ loss.registered_by_employee_id }}</dd>
+
+      <dt>{{ text.date }}</dt>
+      <dd>{{ date(loss.created_at) }}</dd>
+    </dl>
+  }
 </app-dialog>
-<app-dialog #confirmation [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()"><p class="record-name">{{ selected()?.name }}</p><p class="hint">{{ text.deleteHint }}</p><app-form-feedback [state]="actionState" [english]="locale === 'en'" /><div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="actionState.busy()" (click)="remove()">{{ text.confirmDelete }}</button></div></app-dialog>
+
+<!-- ============ CONFIRMAR ELIMINAR ============ -->
+<app-dialog #confirmation class="i-confirm" [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()">
+  <p class="i-confirm__name">{{ selected()?.name }}</p>
+  <p class="i-confirm__hint">{{ text.deleteHint }}</p>
+
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+
+  <div class="i-confirm__actions">
+    <button type="button" class="i-btn i-btn--ghost" [disabled]="actionState.busy()" (click)="confirmation.close()">
+      {{ text.cancel }}
+    </button>
+
+    <button type="button" class="i-btn i-btn--danger" [disabled]="actionState.busy()" (click)="remove()">
+      {{ text.confirmDelete }}
+    </button>
+  </div>
+</app-dialog>
