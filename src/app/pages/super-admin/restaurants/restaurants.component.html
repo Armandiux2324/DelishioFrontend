@@ -1,137 +1,397 @@
-<app-page-heading [title]="text.title" [subtitle]="text.subtitle">
-  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button>
-  <button #newRestaurant dButton type="button" [disabled]="busy()" (click)="openEditor()"><span aria-hidden="true">+</span> {{ text.create }}</button>
-</app-page-heading>
-@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
-<app-form-feedback [state]="listState" [english]="locale === 'en'" />
-@if (!listState.busy() && !listState.error()) {
-  <app-panel>
-    @if (restaurants().length) {
-      <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title">
-        <table class="d-table">
-          <caption class="d-visually-hidden">{{ text.title }}</caption>
-          <thead><tr>
-            <th scope="col">{{ text.restaurant }}</th><th scope="col">{{ text.phone }}</th>
-            <th scope="col">{{ text.schedule }}</th><th scope="col">{{ text.status }}</th><th scope="col"><span class="d-visually-hidden">{{ text.view }}</span></th>
-          </tr></thead>
-          <tbody>
-            @for (restaurant of restaurants(); track restaurant.id) {
-              <tr>
-                <td><strong>{{ restaurant.name }}</strong><span class="muted address">{{ restaurant.address ?? text.missing }}</span></td>
-                <td>{{ restaurant.phone ?? text.missing }}</td>
-                <td>{{ restaurant.schedule ?? text.missing }}</td>
-                <td><span class="d-badge" [attr.data-status]="restaurant.status">{{ text[restaurant.status] }}</span></td>
-                <td><button dButton variant="ghost" class="detail-link" type="button" [attr.aria-label]="text.view + ' — ' + restaurant.name" [disabled]="busy()" (click)="showDetails(restaurant)">{{ text.view }} <span aria-hidden="true">→</span></button></td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <footer class="pagination">
-        <span>{{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span>
-        <nav [attr.aria-label]="text.page">
-          <button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ text.previous }}</button>
-          <button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ text.next }}</button>
-        </nav>
-      </footer>
-    } @else {
-      <app-feedback [title]="text.empty" [message]="text.emptyHint" />
-    }
-  </app-panel>
-}
+<div class="rs-page">
 
-<app-dialog #details [title]="text.detail" [closeLabel]="text.close" [busy]="detailState.busy()">
+  <!-- HEADER -->
+  <header class="rs-header">
+    <div>
+      <p class="rs-kicker">{{ ui.kicker }}</p>
+      <h1 class="rs-title">{{ ui.heading }}</h1>
+      <p class="rs-subtitle">{{ ui.headingSub }}</p>
+    </div>
+    <div class="rs-header__actions">
+      <button type="button" class="rs-btn rs-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
+        {{ text.refresh }}
+      </button>
+      <button #newRestaurant type="button" class="rs-btn rs-btn--primary" [disabled]="busy()" (click)="openEditor()">
+        <span class="rs-plus" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        {{ text.create }}
+      </button>
+    </div>
+  </header>
+
+  @if (notice()) {
+    <p role="status" class="rs-notice">{{ notice() }}</p>
+  }
+
+  <app-form-feedback [state]="listState" [english]="locale === 'en'" />
+
+  @if (!listState.busy() && !listState.error()) {
+
+    <!-- KPIs -->
+    <section class="rs-kpis">
+      <article class="rs-kpi">
+        <p class="rs-kpi__label">{{ ui.kpiTotal }}</p>
+        <p class="rs-kpi__value">{{ pagination().total }}</p>
+        <p class="rs-kpi__hint">{{ ui.kpiTotalHint }}</p>
+      </article>
+      <article class="rs-kpi">
+        <p class="rs-kpi__label">{{ ui.kpiActive }}</p>
+        <p class="rs-kpi__value">{{ activeCount() }}</p>
+        <p class="rs-kpi__hint">{{ ui.kpiActiveHint }}</p>
+      </article>
+      <article class="rs-kpi">
+        <p class="rs-kpi__label">{{ ui.kpiSuspended }}</p>
+        <p class="rs-kpi__value">{{ suspendedCount() }}</p>
+        <p class="rs-kpi__hint">{{ ui.kpiSuspendedHint }}</p>
+      </article>
+      <article class="rs-kpi">
+        <p class="rs-kpi__label">{{ ui.kpiStripe }}</p>
+        <p class="rs-kpi__value">{{ stripeCount() }}</p>
+        <p class="rs-kpi__hint">{{ ui.kpiStripeHint }}</p>
+      </article>
+    </section><br>
+
+    <!-- DIRECTORIO -->
+    <app-panel>
+      <section class="rs-card">
+
+        <div class="rs-card__bar">
+          <div>
+            <h2 class="rs-card__title">{{ ui.directory }}</h2>
+            <p class="rs-card__subtitle">{{ ui.directorySub }}</p>
+          </div>
+          <div class="rs-controls">
+            <label class="rs-search">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" [value]="query()" (input)="query.set($any($event.target).value)"
+                [placeholder]="ui.search" [attr.aria-label]="ui.search">
+            </label>
+            <select class="rs-select" [value]="statusFilter()" (change)="statusFilter.set($any($event.target).value)"
+              [attr.aria-label]="text.status">
+              <option value="all">{{ ui.all }}</option>
+              <option value="active">{{ ui.active }}</option>
+              <option value="suspended">{{ ui.suspended }}</option>
+            </select>
+          </div>
+        </div>
+
+        @if (filtered().length) {
+          <div class="rs-table-wrap" tabindex="0" [attr.aria-label]="ui.directory">
+            <table class="rs-table">
+              <caption class="rs-sr">{{ ui.directory }}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ ui.colRestaurant }}</th>
+                  <th scope="col">{{ ui.colSchedule }}</th>
+                  <th scope="col">{{ ui.colCurrency }}</th>
+                  <th scope="col">{{ ui.colStatus }}</th>
+                  <th scope="col">{{ ui.colStripe }}</th>
+                  <th scope="col">{{ ui.colCreated }}</th>
+                  <th scope="col" class="rs-th-actions">{{ ui.colActions }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (restaurant of filtered(); track restaurant.id) {
+                  <tr>
+                    <td>
+                      <div class="rs-cell-main">
+                        <div class="rs-avatar" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.5 2.5 0 0 0 4 2 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4-2"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/></svg>
+                        </div>
+                        <div class="rs-cell-text">
+                          <strong class="rs-name">{{ restaurant.name }}</strong>
+                          <span class="rs-muted">{{ restaurant.address ?? text.missing }}</span>
+                          <span class="rs-muted">{{ restaurant.phone ?? text.missing }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="rs-text">{{ restaurant.schedule ?? text.missing }}</td>
+                    <td class="rs-text rs-text--medium">{{ restaurant.currency }}</td>
+                    <td>
+                      <span class="rs-badge"
+                        [class.rs-badge--active]="restaurant.status === 'active'"
+                        [class.rs-badge--suspended]="restaurant.status !== 'active'">
+                        {{ text[restaurant.status] }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (restaurant.stripe_account_id) {
+                        <span class="rs-stripe">
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                          {{ maskStripe(restaurant.stripe_account_id) }}
+                        </span>
+                      } @else {
+                        <span class="rs-muted">{{ text.missing }}</span>
+                      }
+                    </td>
+                    <td class="rs-text rs-text--soft">{{ createdAt(restaurant.created_at) }}</td>
+                    <td>
+                      <div class="rs-actions">
+                        <button type="button" class="rs-mini" [disabled]="busy()" (click)="showDetails(restaurant)"
+                          [attr.aria-label]="text.view + ' — ' + restaurant.name">{{ text.view }}</button>
+                        <button type="button" class="rs-mini" [disabled]="busy()" (click)="openEditor(restaurant)"
+                          [attr.aria-label]="text.edit + ' — ' + restaurant.name">{{ text.edit }}</button>
+                        <button type="button" class="rs-mini" [disabled]="busy()"
+                          (click)="rowAction(restaurant, restaurant.status === 'active' ? 'suspend' : 'activate')"
+                          [attr.aria-label]="(restaurant.status === 'active' ? text.suspend : text.activate) + ' — ' + restaurant.name">
+                          {{ restaurant.status === 'active' ? text.suspend : text.activate }}
+                        </button>
+                        <button type="button" class="rs-mini rs-mini--danger" [disabled]="busy()"
+                          (click)="rowAction(restaurant, 'delete')"
+                          [attr.aria-label]="text.delete + ' — ' + restaurant.name">{{ text.delete }}</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="rs-footer">
+            <span>{{ ui.showing }} {{ range().start }}–{{ range().end }} {{ ui.of }} {{ pagination().total }} {{ ui.restaurants }}</span>
+            <nav class="rs-pager" [attr.aria-label]="text.page">
+              <button type="button" class="rs-pager__btn" [attr.aria-label]="ui.previous"
+                [disabled]="busy() || pagination().current_page <= 1"
+                (click)="loadPage(pagination().current_page - 1)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button type="button" class="rs-pager__btn" [attr.aria-label]="ui.next"
+                [disabled]="busy() || pagination().current_page >= pagination().last_page"
+                (click)="loadPage(pagination().current_page + 1)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </nav>
+          </footer>
+        } @else {
+          @if (restaurants().length) {
+            <p class="rs-empty">{{ ui.empty }}</p>
+          } @else {
+            <app-feedback [title]="text.empty" [message]="text.emptyHint" />
+          }
+        }
+      </section>
+    </app-panel>
+  }
+</div>
+
+<!-- ============ DRAWER: DETALLE ============ -->
+<app-dialog #details class="rs-drawer" [title]="text.detail" [closeLabel]="text.close" [busy]="detailState.busy()">
   <app-form-feedback [state]="detailState" [english]="locale === 'en'" />
+
   @if (selected(); as restaurant) {
-    <section class="restaurant-detail">
-      <div class="detail-title"><h3>{{ restaurant.name }}</h3><span class="d-badge" [attr.data-status]="restaurant.status">{{ text[restaurant.status] }}</span></div>
-      <dl>
-        <div><dt>{{ text.address }}</dt><dd>{{ restaurant.address ?? text.missing }}</dd></div>
-        <div><dt>{{ text.phone }}</dt><dd>{{ restaurant.phone ?? text.missing }}</dd></div>
-        <div><dt>{{ text.schedule }}</dt><dd>{{ restaurant.schedule ?? text.missing }}</dd></div>
-        <div><dt>{{ text.description }}</dt><dd>{{ restaurant.description ?? text.missing }}</dd></div>
-        <div><dt>{{ text.currency }}</dt><dd>{{ restaurant.currency }}</dd></div>
-        <div><dt>{{ text.logo }}</dt><dd>{{ restaurant.logo_url ?? text.missing }}</dd></div>
-        <div><dt>{{ text.stripe }}</dt><dd>{{ restaurant.stripe_account_id ?? text.missing }}</dd></div>
-        <div><dt>{{ text.createdAt }}</dt><dd>{{ createdAt(restaurant.created_at) }}</dd></div>
+    <section class="rs-detail">
+      <div class="rs-detail__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.5 2.5 0 0 0 4 2 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4 0 2.5 2.5 0 0 0 4-2"/><path d="M5 12v8h14v-8"/><path d="M10 20v-4h4v4"/></svg>
+      </div>
+      <h3 class="rs-detail__name">{{ restaurant.name }}</h3>
+      <span class="rs-detail__status"
+        [class.rs-detail__status--active]="restaurant.status === 'active'"
+        [class.rs-detail__status--suspended]="restaurant.status !== 'active'">
+        {{ text[restaurant.status] }}
+      </span>
+
+      <dl class="rs-dl">
+        <div>
+          <dt>{{ text.address }}</dt>
+          <dd>{{ restaurant.address ?? text.missing }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.phone }}</dt>
+          <dd>{{ restaurant.phone ?? text.missing }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.schedule }}</dt>
+          <dd>{{ restaurant.schedule ?? text.missing }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.description }}</dt>
+          <dd>{{ restaurant.description ?? text.missing }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.currency }}</dt>
+          <dd>{{ restaurant.currency }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.logo }}</dt>
+          <dd class="rs-break">{{ restaurant.logo_url ?? text.missing }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.stripe }}</dt>
+          <dd>{{ restaurant.stripe_account_id ? maskStripe(restaurant.stripe_account_id) : text.missing }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.createdAt }}</dt>
+          <dd>{{ createdAt(restaurant.created_at) }}</dd>
+        </div>
       </dl>
-      <div class="actions">
-        <button dButton type="button" [disabled]="busy()" (click)="openEditor(restaurant)">{{ text.edit }}</button>
-        <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="prepareAction(restaurant.status === 'active' ? 'suspend' : 'activate')">{{ restaurant.status === 'active' ? text.suspend : text.activate }}</button>
-        <button dButton variant="danger" type="button" [disabled]="busy()" (click)="prepareAction('delete')">{{ text.delete }}</button>
+
+      <div class="rs-detail__actions">
+        <button type="button" class="rs-mini" [disabled]="busy()" (click)="openEditor(restaurant)">{{ text.edit }}</button>
+        <button type="button" class="rs-mini" [disabled]="busy()"
+          (click)="prepareAction(restaurant.status === 'active' ? 'suspend' : 'activate')">
+          {{ restaurant.status === 'active' ? text.suspend : text.activate }}
+        </button>
+        <button type="button" class="rs-mini rs-mini--danger" [disabled]="busy()" (click)="prepareAction('delete')">
+          {{ text.delete }}
+        </button>
       </div>
     </section>
   }
 </app-dialog>
 
-<app-dialog #editor [title]="editing() ? text.edit : text.create" [closeLabel]="text.close" [busy]="formState.busy()" (closed)="editorOpen.set(false); clearPasswords(); clearLogo()">
+<!-- ============ DRAWER: NUEVO / EDITAR ============ -->
+<app-dialog
+  #editor
+  class="rs-drawer"
+  [title]="editing() ? text.edit : text.create"
+  [closeLabel]="text.close"
+  [busy]="formState.busy()"
+  (closed)="editorOpen.set(false); clearPasswords(); clearLogo()">
+
   <app-form-feedback id="restaurant-form-feedback" [state]="formState" [english]="locale === 'en'" />
-  <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="formState.busy()">
-    <label class="d-field" for="restaurant-name">{{ text.name }}
-      <input class="d-input" id="restaurant-name" name="name" type="text" formControlName="name" required maxlength="255" autocomplete="organization"
-        [attr.aria-invalid]="(form.controls.name.invalid && form.controls.name.touched) || !!formState.error()?.fields?.['name']" aria-describedby="restaurant-form-feedback">
-    </label>
-    <label class="d-field" for="restaurant-address">{{ text.address }}
-      <input class="d-input" id="restaurant-address" name="address" type="text" formControlName="address" required maxlength="255" autocomplete="street-address"
-        [attr.aria-invalid]="(form.controls.address.invalid && form.controls.address.touched) || !!formState.error()?.fields?.['address']" aria-describedby="restaurant-form-feedback">
-    </label>
-    <label class="d-field" for="restaurant-phone">{{ text.phone }}
-      <input class="d-input" id="restaurant-phone" name="phone" type="tel" formControlName="phone" required maxlength="20" autocomplete="tel"
-        [attr.aria-invalid]="(form.controls.phone.invalid && form.controls.phone.touched) || !!formState.error()?.fields?.['phone']" aria-describedby="restaurant-form-feedback">
-    </label>
-    @if (editing()) {
-    <div class="d-field"><label for="restaurant-logo_url">{{ text.logo }} · {{ text.optional }}</label>
-      <input #logoInput class="d-input" id="restaurant-logo_url" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" (change)="chooseLogo($event)" aria-describedby="restaurant-logo-hint restaurant-form-feedback">
-      <small id="restaurant-logo-hint" class="d-field-hint">{{ text.logoHelp }} {{ logoFile()?.name }}</small>
-      @if (logoError()) {<span class="d-field-error" role="alert">{{ logoError() }}</span>}
-      @if (logoPreview() || selected()?.logo_url) {<img class="logo-preview" [src]="logoPreview() || selected()?.logo_url" [alt]="text.logo">}
+
+  <form class="rs-form" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="formState.busy()">
+
+    <h4 class="rs-section-title">{{ ui.dataTitle }}</h4>
+    <div class="rs-grid">
+
+      <label class="rs-field" for="restaurant-name">
+        {{ text.name }}
+        <input id="restaurant-name" name="name" type="text" formControlName="name" required maxlength="255"
+          autocomplete="organization"
+          [attr.aria-invalid]="(form.controls.name.invalid && form.controls.name.touched) || !!formState.error()?.fields?.['name']"
+          aria-describedby="restaurant-form-feedback">
+      </label>
+
+      <label class="rs-field" for="restaurant-address">
+        {{ text.address }}
+        <input id="restaurant-address" name="address" type="text" formControlName="address" required maxlength="255"
+          autocomplete="street-address"
+          [attr.aria-invalid]="(form.controls.address.invalid && form.controls.address.touched) || !!formState.error()?.fields?.['address']"
+          aria-describedby="restaurant-form-feedback">
+      </label>
+
+      <label class="rs-field" for="restaurant-phone">
+        {{ text.phone }}
+        <input id="restaurant-phone" name="phone" type="tel" formControlName="phone" required maxlength="20"
+          autocomplete="tel"
+          [attr.aria-invalid]="(form.controls.phone.invalid && form.controls.phone.touched) || !!formState.error()?.fields?.['phone']"
+          aria-describedby="restaurant-form-feedback">
+      </label>
+
+      @if (editing()) {
+        <div class="rs-field rs-field--full">
+          <label for="restaurant-logo_url">{{ text.logo }} · {{ text.optional }}</label>
+          <input #logoInput id="restaurant-logo_url" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+            (change)="chooseLogo($event)" aria-describedby="restaurant-logo-hint restaurant-form-feedback">
+          <small id="restaurant-logo-hint" class="rs-hint">{{ text.logoHelp }} {{ logoFile()?.name }}</small>
+          @if (logoError()) {
+            <span role="alert" class="rs-error">{{ logoError() }}</span>
+          }
+          @if (logoPreview() || selected()?.logo_url) {
+            <img class="rs-logo-preview" [src]="logoPreview() || selected()?.logo_url" [alt]="text.logo">
+          }
+        </div>
+      }
     </div>
-    } @else {
-      <fieldset><legend>{{ text.administrator }}</legend>
-        <p class="muted">{{ text.adminHint }}</p>
-    <label class="d-field" for="restaurant-admin_name">{{ text.adminName }}
-      <input class="d-input" id="restaurant-admin_name" name="admin_name" type="text" formControlName="admin_name" required maxlength="255" autocomplete="off"
-        [attr.aria-invalid]="(form.controls.admin_name.invalid && form.controls.admin_name.touched) || !!formState.error()?.fields?.['admin_name']" aria-describedby="restaurant-form-feedback">
-    </label>
-    <label class="d-field" for="restaurant-admin_email">{{ text.adminEmail }}
-      <input class="d-input" id="restaurant-admin_email" name="admin_email" type="email" formControlName="admin_email" required maxlength="255" autocomplete="off" autocapitalize="none"
-        [attr.aria-invalid]="(form.controls.admin_email.invalid && form.controls.admin_email.touched) || !!formState.error()?.fields?.['admin_email']" aria-describedby="restaurant-form-feedback">
-    </label>
-    <div class="d-field"><label for="restaurant-admin_password">{{ text.adminPassword }}</label>
-        <div class="d-secret-field"><input class="d-input" id="restaurant-admin_password" name="admin_password" [type]="secretVisible()['restaurant-admin_password'] ? 'text' : 'password'" formControlName="admin_password" required minlength="8" autocomplete="new-password"
-        [attr.aria-invalid]="(form.controls.admin_password.invalid && form.controls.admin_password.touched) || !!formState.error()?.fields?.['admin_password']" aria-describedby="restaurant-form-feedback">
-          <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="restaurant-admin_password" [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password']" [attr.aria-label]="(secretVisible()['restaurant-admin_password'] ? text.hideSecret : text.showSecret) + ' ' + text.adminPassword" (click)="toggleSecret('restaurant-admin_password')">
-            <svg [lucideIcon]="secretVisible()['restaurant-admin_password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-          </button>
+
+    @if (!editing()) {
+      <fieldset class="rs-fieldset">
+        <legend class="rs-section-title">{{ text.administrator }}</legend>
+        <p class="rs-hint">{{ text.adminHint }}</p>
+
+        <div class="rs-grid">
+          <label class="rs-field" for="restaurant-admin_name">
+            {{ text.adminName }}
+            <input id="restaurant-admin_name" name="admin_name" type="text" formControlName="admin_name" required
+              maxlength="255" autocomplete="off"
+              [attr.aria-invalid]="(form.controls.admin_name.invalid && form.controls.admin_name.touched) || !!formState.error()?.fields?.['admin_name']"
+              aria-describedby="restaurant-form-feedback">
+          </label>
+
+          <label class="rs-field" for="restaurant-admin_email">
+            {{ text.adminEmail }}
+            <input id="restaurant-admin_email" name="admin_email" type="email" formControlName="admin_email" required
+              maxlength="255" autocomplete="off" autocapitalize="none"
+              [attr.aria-invalid]="(form.controls.admin_email.invalid && form.controls.admin_email.touched) || !!formState.error()?.fields?.['admin_email']"
+              aria-describedby="restaurant-form-feedback">
+          </label>
+
+          <div class="rs-field">
+            <label for="restaurant-admin_password">{{ text.adminPassword }}</label>
+            <div class="rs-password">
+              <input id="restaurant-admin_password" name="admin_password"
+                [type]="secretVisible()['restaurant-admin_password'] ? 'text' : 'password'"
+                formControlName="admin_password" required minlength="8" autocomplete="new-password"
+                [attr.aria-invalid]="(form.controls.admin_password.invalid && form.controls.admin_password.touched) || !!formState.error()?.fields?.['admin_password']"
+                aria-describedby="restaurant-form-feedback">
+              <button type="button" class="rs-eye" [disabled]="busy()" aria-controls="restaurant-admin_password"
+                [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password']"
+                [attr.aria-label]="(secretVisible()['restaurant-admin_password'] ? text.hideSecret : text.showSecret) + ' ' + text.adminPassword"
+                (click)="toggleSecret('restaurant-admin_password')">
+                <svg [lucideIcon]="secretVisible()['restaurant-admin_password'] ? 'eye-off' : 'eye'" [size]="18" aria-hidden="true"></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="rs-field">
+            <label for="restaurant-admin_password_confirmation">{{ text.confirmPassword }}</label>
+            <div class="rs-password">
+              <input id="restaurant-admin_password_confirmation" name="admin_password_confirmation"
+                [type]="secretVisible()['restaurant-admin_password_confirmation'] ? 'text' : 'password'"
+                formControlName="admin_password_confirmation" required autocomplete="new-password"
+                [attr.aria-invalid]="(form.controls.admin_password_confirmation.invalid && form.controls.admin_password_confirmation.touched) || !!formState.error()?.fields?.['admin_password_confirmation']"
+                aria-describedby="restaurant-form-feedback">
+              <button type="button" class="rs-eye" [disabled]="busy()" aria-controls="restaurant-admin_password_confirmation"
+                [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password_confirmation']"
+                [attr.aria-label]="(secretVisible()['restaurant-admin_password_confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword"
+                (click)="toggleSecret('restaurant-admin_password_confirmation')">
+                <svg [lucideIcon]="secretVisible()['restaurant-admin_password_confirmation'] ? 'eye-off' : 'eye'" [size]="18" aria-hidden="true"></svg>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-        <small class="d-field-hint">{{ text.passwordHint }}</small>
-    <div class="d-field"><label for="restaurant-admin_password_confirmation">{{ text.confirmPassword }}</label>
-        <div class="d-secret-field"><input class="d-input" id="restaurant-admin_password_confirmation" name="admin_password_confirmation" [type]="secretVisible()['restaurant-admin_password_confirmation'] ? 'text' : 'password'" formControlName="admin_password_confirmation" required autocomplete="new-password"
-        [attr.aria-invalid]="(form.controls.admin_password_confirmation.invalid && form.controls.admin_password_confirmation.touched) || !!formState.error()?.fields?.['admin_password_confirmation']" aria-describedby="restaurant-form-feedback">
-          <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="restaurant-admin_password_confirmation" [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password_confirmation']" [attr.aria-label]="(secretVisible()['restaurant-admin_password_confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggleSecret('restaurant-admin_password_confirmation')">
-            <svg [lucideIcon]="secretVisible()['restaurant-admin_password_confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-          </button>
-        </div>
-      </div>
+
+        <small class="rs-hint">{{ text.passwordHint }}</small>
       </fieldset>
-      @if (form.hasError('passwordMismatch') && form.controls.admin_password_confirmation.touched) { <p class="d-field-error" role="alert">{{ text.mismatch }}</p> }
+
+      @if (form.hasError('passwordMismatch') && form.controls.admin_password_confirmation.touched) {
+        <p role="alert" class="rs-error">{{ text.mismatch }}</p>
+      }
     }
-    @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
-    <div class="actions">
-      <button dButton variant="secondary" type="button" [disabled]="formState.busy()" (click)="editor.close()">{{ text.cancel }}</button>
-      <button dButton type="submit" [disabled]="formState.busy()">{{ editing() ? text.save : text.createAction }}</button>
+
+    @if (form.invalid && form.touched) {
+      <p role="alert" class="rs-error">{{ text.invalid }}</p>
+    }
+
+    <div class="rs-form__footer">
+      <button type="button" class="rs-link" [disabled]="formState.busy()" (click)="editor.close()">{{ text.cancel }}</button>
+      <button type="submit" class="rs-btn rs-btn--primary" [disabled]="formState.busy()">
+        {{ editing() ? text.save : text.createAction }}
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+      </button>
     </div>
   </form>
-  @if (editing() && editorOpen() && selected(); as restaurant) {<app-stripe-connect [restaurantId]="restaurant.id" />}
+
+  @if (editing() && editorOpen() && selected(); as restaurant) {
+    <div class="rs-stripe-connect">
+      <app-stripe-connect [restaurantId]="restaurant.id" />
+    </div>
+  }
 </app-dialog>
 
-<app-dialog #confirmation [title]="actionTitle()" [closeLabel]="text.close" [busy]="actionState.busy()">
-  <p class="confirmation-name">{{ selected()?.name }}</p>
-  <p class="muted">{{ actionHint() }}</p>
+<!-- ============ CONFIRMACIÓN ============ -->
+<app-dialog #confirmation class="rs-confirm" [title]="actionTitle()" [closeLabel]="text.close" [busy]="actionState.busy()">
+  <p class="rs-confirm__name">{{ selected()?.name }}</p>
+  <p class="rs-confirm__hint">{{ actionHint() }}</p>
+
   <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
-  <div class="actions">
-    <button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button>
-    <button dButton [variant]="action() === 'activate' ? 'primary' : 'danger'" type="button" [disabled]="actionState.busy()" (click)="confirmAction()">{{ text.confirm }}</button>
+
+  <div class="rs-confirm__actions">
+    <button type="button" class="rs-mini" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button>
+    <button type="button" class="rs-btn rs-btn--primary rs-btn--sm" [disabled]="actionState.busy()" (click)="confirmAction()">
+      {{ text.confirm }}
+    </button>
   </div>
 </app-dialog>

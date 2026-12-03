@@ -9,6 +9,7 @@ import { ApiFormState } from '../../../shared/forms/api-form-state';
 import { restaurantCopy } from './restaurant-copy';
 
 type RestaurantAction = 'activate' | 'suspend' | 'delete';
+type StatusFilter = 'all' | 'active' | 'suspended';
 
 const matchingAdminPasswords: ValidatorFn = form => {
   const confirmation = form.get('admin_password_confirmation')?.value;
@@ -30,6 +31,35 @@ export class RestaurantsComponent implements OnInit, OnDestroy {
   private readonly builder = inject(NonNullableFormBuilder);
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
   protected readonly text = restaurantCopy[this.locale];
+  // ---- NUEVO: textos de la interfaz (no dependen de restaurant-copy.ts) ----
+  protected readonly ui = this.locale === 'en' ? {
+    kicker: 'Restaurant administration', heading: 'Your platform at a glance',
+    headingSub: 'Manage access and data for registered restaurants.',
+    kpiTotal: 'Registered restaurants', kpiTotalHint: 'In the directory',
+    kpiActive: 'Active restaurants', kpiActiveHint: 'Account status',
+    kpiSuspended: 'Suspended restaurants', kpiSuspendedHint: 'Need review',
+    kpiStripe: 'Stripe connected', kpiStripeHint: 'Account identified',
+    directory: 'Restaurant directory', directorySub: 'Name, contact, schedule, currency and payment connection.',
+    search: 'Search by name, address or phone', all: 'All', active: 'Active', suspended: 'Suspended',
+    colRestaurant: 'Restaurant and contact', colSchedule: 'Schedule', colCurrency: 'Currency',
+    colStatus: 'Status', colStripe: 'Stripe', colCreated: 'Registered', colActions: 'Actions',
+    showing: 'Showing', of: 'of', restaurants: 'restaurants', dataTitle: 'Restaurant data',
+    previous: 'Previous', next: 'Next', empty: 'No restaurants match your search.',
+  } : {
+    kicker: 'Administración de restaurantes', heading: 'Tu plataforma, de un vistazo',
+    headingSub: 'Gestiona accesos y datos de los restaurantes registrados.',
+    kpiTotal: 'Restaurantes registrados', kpiTotalHint: 'En el directorio',
+    kpiActive: 'Restaurantes activos', kpiActiveHint: 'Estado de la cuenta',
+    kpiSuspended: 'Restaurantes suspendidos', kpiSuspendedHint: 'Requieren revisión',
+    kpiStripe: 'Con Stripe conectado', kpiStripeHint: 'Cuenta identificada',
+    directory: 'Directorio de restaurantes', directorySub: 'Nombre, contacto, horario, moneda y conexión de pagos.',
+    search: 'Buscar por nombre, dirección o teléfono', all: 'Todos', active: 'Activo', suspended: 'Suspendido',
+    colRestaurant: 'Restaurante y contacto', colSchedule: 'Horario', colCurrency: 'Moneda',
+    colStatus: 'Estado', colStripe: 'Stripe', colCreated: 'Registro', colActions: 'Acciones',
+    showing: 'Mostrando', of: 'de', restaurants: 'restaurantes', dataTitle: 'Datos del restaurante',
+    previous: 'Anterior', next: 'Siguiente', empty: 'Ningún restaurante coincide con la búsqueda.',
+  };
+  // ---- FIN NUEVO ----
   protected readonly listState = new ApiFormState(() => this.locale);
   protected readonly detailState = new ApiFormState(() => this.locale);
   protected readonly formState = new ApiFormState(() => this.locale);
@@ -43,6 +73,39 @@ export class RestaurantsComponent implements OnInit, OnDestroy {
   protected readonly action = signal<RestaurantAction>('suspend');
   protected readonly notice = signal('');
   protected readonly secretVisible = signal<Record<string, boolean>>({});
+
+  // ---- NUEVO: búsqueda, filtro y KPIs (sobre la página cargada) ----
+  protected readonly query = signal('');
+  protected readonly statusFilter = signal<StatusFilter>('all');
+  protected readonly filtered = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const status = this.statusFilter();
+    return this.restaurants().filter(r =>
+      (status === 'all' || r.status === status) &&
+      (!q || [r.name, r.address, r.phone].some(v => (v ?? '').toLowerCase().includes(q))));
+  });
+  protected readonly activeCount = computed(() => this.restaurants().filter(r => r.status === 'active').length);
+  protected readonly suspendedCount = computed(() => this.restaurants().filter(r => r.status === 'suspended').length);
+  protected readonly stripeCount = computed(() => this.restaurants().filter(r => !!r.stripe_account_id).length);
+
+  private pageSize = 0;
+  protected readonly range = computed(() => {
+    const n = this.restaurants().length;
+    const start = n ? (this.pagination().current_page - 1) * this.pageSize + 1 : 0;
+    return { start, end: n ? start + n - 1 : 0 };
+  });
+
+  protected maskStripe(id: string): string {
+    return id.length > 4 ? 'acct_••••' + id.slice(-4) : id;
+  }
+
+  protected rowAction(restaurant: Restaurant, action: RestaurantAction): void {
+    if (this.busy()) return;
+    this.selected.set(restaurant);
+    this.prepareAction(action);
+  }
+  // ---- FIN NUEVO ----
+
   protected toggleSecret(field: string): void {
     this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
   }
@@ -93,6 +156,9 @@ export class RestaurantsComponent implements OnInit, OnDestroy {
       if (this.session.token !== token) return;
       this.restaurants.set(response.data.data);
       this.pagination.set(response.data.meta);
+      if (response.data.meta.current_page === 1 || response.data.meta.current_page < response.data.meta.last_page) {
+        this.pageSize = response.data.data.length;
+      }
     });
   }
 
