@@ -1,0 +1,5 @@
+<header class="menu-heading"><p>{{ english ? 'MENU, CATEGORIES AND TAXES' : 'MENÚ, CATEGORÍAS E IMPUESTOS' }}</p><h1>{{ english ? 'Menu and taxes' : 'Menú e impuestos' }}</h1></header>
+<nav class="workflow-tabs" [attr.aria-label]="english ? 'Menu and taxes' : 'Menú e impuestos'">
+  @for(tab of tabs;track tab.path){<a [routerLink]="['/admin/menu',tab.path]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ english ? tab.en : tab.es }}</a>}
+</nav>
+<router-outlet />

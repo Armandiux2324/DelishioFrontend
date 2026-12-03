@@ -1,3 +1,4 @@
+import {MenuWorkspaceComponent} from './menu-workspace/menu-workspace.component';
 import {ReturnsComponent} from './returns/returns.component';
 import {AdminReportsComponent} from './reports/admin-reports.component';
 import {ReportNavigationComponent} from './reports/report-navigation.component';
@@ -30,13 +31,13 @@ import { AdminLayoutComponent } from '../../layouts/admin-layout/admin-layout.co
 import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
-  declarations: [ReturnsComponent,AdminReportsComponent,ReportNavigationComponent,CourtesiesComponent,ProductsReportComponent,SalesSummaryComponent,TaxAssociationsComponent,OrdersReportComponent,PaymentTransactionsComponent,DashboardComponent, AdminLayoutComponent, SettingsComponent, CatalogComponent, InventoryComponent, MenuComponent, EmployeesComponent, CustomersComponent, PromotionsComponent],
+  declarations: [MenuWorkspaceComponent,ReturnsComponent,AdminReportsComponent,ReportNavigationComponent,CourtesiesComponent,ProductsReportComponent,SalesSummaryComponent,TaxAssociationsComponent,OrdersReportComponent,PaymentTransactionsComponent,DashboardComponent, AdminLayoutComponent, SettingsComponent, CatalogComponent, InventoryComponent, MenuComponent, EmployeesComponent, CustomersComponent, PromotionsComponent],
   imports: [
     CommonModule, SharedModule, OperationsModule, ReactiveFormsModule,
     RouterModule.forChild([{
       path: '',
       component: AdminLayoutComponent,
-      children: [...adminReportKinds.map(report=>({path:'reports/'+report,component:AdminReportsComponent,data:{report}})),{path:'reports/courtesies',component:CourtesiesComponent},{path:'reports/products',component:ProductsReportComponent},{path:'reports/sales-summary',component:SalesSummaryComponent},{path:'reports/tax-associations',component:TaxAssociationsComponent},{path:'reports/orders',component:OrdersReportComponent},{path:'reports',pathMatch:'full',redirectTo:'reports/payment-transactions'},{path:'reports/payment-transactions',component:PaymentTransactionsComponent},{path:'',component:DashboardComponent},{path:'external-sales',component:ExternalSalesComponent},
+      children: [{path:'reports/menu-audit',pathMatch:'full',redirectTo:'menu/audit'},...adminReportKinds.map(report=>({path:'reports/'+report,component:AdminReportsComponent,data:{report}})),{path:'reports/courtesies',component:CourtesiesComponent},{path:'reports/products',component:ProductsReportComponent},{path:'reports/sales-summary',component:SalesSummaryComponent},{path:'reports/tax-associations',component:TaxAssociationsComponent},{path:'reports/orders',component:OrdersReportComponent},{path:'reports',pathMatch:'full',redirectTo:'reports/payment-transactions'},{path:'reports/payment-transactions',component:PaymentTransactionsComponent},{path:'',component:DashboardComponent},{path:'external-sales',component:ExternalSalesComponent},
         { path: 'returns', component: ReturnsComponent },
         { path: 'settings', component: SettingsComponent },
         { path: 'shifts', component: ShiftsComponent },
@@ -48,13 +49,18 @@ import { SharedModule } from '../../shared/shared.module';
         { path: 'customers', component: CustomersComponent },
         { path: 'promotions', component: PromotionsComponent },
         { path: 'employees', component: EmployeesComponent },
-        { path: 'menu', component: MenuComponent },
+        {path:'menu',component:MenuWorkspaceComponent,children:[
+          {path:'',pathMatch:'full',redirectTo:'super-categories'},
+          ...(['super-categories','categories','tax-classes'] as const).map(kind=>({path:kind,component:CatalogComponent,data:{catalogKind:kind,menuWorkspace:true}})),
+          {path:'products',component:MenuComponent,data:{menuWorkspace:true}},
+          {path:'audit',component:AdminReportsComponent,data:{report:'menu-audit'}},
+        ]},
         { path: 'inventory', pathMatch: 'full', redirectTo: 'inventory/items' },
         { path: 'inventory/items', component: InventoryComponent },
         { path: 'inventory/losses', component: InventoryComponent, data: { losses: true } },
-        { path: 'catalog', pathMatch: 'full', redirectTo: 'catalog/tax-classes' },
+        { path: 'catalog', pathMatch: 'full', redirectTo: 'menu/tax-classes' },
         ...(['tax-classes', 'super-categories', 'categories'] as const).map(kind => ({
-          path: 'catalog/' + kind, component: CatalogComponent, data: { catalogKind: kind },
+          path: 'catalog/' + kind, pathMatch: 'full' as const, redirectTo: 'menu/' + kind,
         })),
       ],
     }]),

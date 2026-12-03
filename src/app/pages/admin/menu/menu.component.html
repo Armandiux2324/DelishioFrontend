@@ -1,19 +1,39 @@
 
-<app-page-heading [title]="text.title" [subtitle]="text.subtitle"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button><button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()">{{ text.add }}</button></app-page-heading>
+<app-page-heading [hidden]="embedded" [title]="text.title" [subtitle]="text.subtitle"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button><button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()">{{ text.add }}</button></app-page-heading>
 @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
 <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+<div [class.product-workspace]="embedded">
+@if (embedded) { <section class="product-editor"><h2>{{ selected() ? text.edit : text.add }}</h2><ng-container *ngTemplateOutlet="menuEditor" /></section> }
+<section>
 @if (!loadState.busy() && !loadState.error()) {
  <app-panel>
   @if (items().length) {
+   @if (embedded) {
+<div class="product-cards">@for (item of items(); track item.id) {
+<article class="product-card">@if (item.image_url) { <img [src]="item.image_url" alt="" loading="lazy"> }
+<div class="product-card-body"><span class="d-badge" [attr.data-status]="item.active ? 'active' : 'suspended'">{{ item.active ? text.active : text.inactive }}</span><h3>{{ item.name }}</h3><p>{{ item.description }}</p><small>{{ categoryName(item.category_id) }} · {{ text.stations[item.preparation_station] }}</small>
+<div class="product-card-footer"><strong>{{ item.sale_price }}</strong><div class="row-actions">
+<button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + item.name" (click)="openEditor(item)"><svg lucideIcon="pencil" [size]="16" aria-hidden="true"></svg></button>
+<button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + item.name" (click)="prepareDelete(item)"><svg lucideIcon="trash-2" [size]="16" aria-hidden="true"></svg></button>
+</div></div></div></article>
+}</div>
+} @else {
    <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table"><caption class="d-visually-hidden">{{ text.title }}</caption>
     <thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ text.category }}</th><th scope="col">{{ text.sale_price }}</th><th scope="col">{{ text.preparation_station }}</th><th scope="col">{{ text.status }}</th><th scope="col"><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th></tr></thead>
     <tbody>@for (item of items(); track item.id) { <tr><td>{{ item.name }}</td><td>{{ categoryName(item.category_id) }}</td><td>{{ item.sale_price }}</td><td>{{ text.stations[item.preparation_station] }}</td><td><span class="d-badge" [attr.data-status]="item.active ? 'active' : 'suspended'">{{ item.active ? text.active : text.inactive }}</span></td><td><div class="row-actions"><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + item.name" (click)="openEditor(item)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + item.name" (click)="prepareDelete(item)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button></div></td></tr> }</tbody>
    </table></div>
+}
    <footer class="pagination"><span>{{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ text.previous }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ text.next }}</button></footer>
   } @else { <app-feedback [title]="text.empty" [message]="text.emptyHint" /> }
  </app-panel>
 }
+</section></div>
 <app-dialog #editor [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()">
+ @if (!embedded) { <ng-container *ngTemplateOutlet="menuEditor" /> }
+</app-dialog>
+<app-dialog #confirmation [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()"><p class="record-name">{{ deleteTarget()?.name }}</p><p class="hint">{{ text.deleteHint }}</p><app-form-feedback [state]="actionState" [english]="locale === 'en'" /><div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="actionState.busy()" (click)="remove()">{{ text.confirmDelete }}</button></div></app-dialog>
+
+<ng-template #menuEditor>
  <app-form-feedback id="menu-feedback" [state]="actionState" [english]="locale === 'en'" />
  @if (ready()) {
   <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy()">
@@ -45,8 +65,8 @@
     </section>
    </fieldset>
    @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
-   <div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="editor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()">{{ selected() ? text.save : text.create }}</button></div>
+   <div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="embedded ? openEditor() : editor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()">{{ selected() ? text.save : text.create }}</button></div>
   </form>
  }
-</app-dialog>
-<app-dialog #confirmation [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()"><p class="record-name">{{ selected()?.name }}</p><p class="hint">{{ text.deleteHint }}</p><app-form-feedback [state]="actionState" [english]="locale === 'en'" /><div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="actionState.busy()" (click)="remove()">{{ text.confirmDelete }}</button></div></app-dialog>
+
+</ng-template>

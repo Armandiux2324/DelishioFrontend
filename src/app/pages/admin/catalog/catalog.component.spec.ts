@@ -42,6 +42,20 @@ for (const kind of ['tax-classes', 'super-categories', 'categories'] as CatalogK
       await component['openEditor']();
       component['form'].patchValue({ name: ' New ', percentage: '0', parent: kind === 'categories' ? '20' : '10', description: '' });
     }
+    if(kind==='super-categories') it('persists suspension through PUT and reloads the authenticated list',async()=>{
+      await component['toggleActive'](record);
+      expect(api.updateCatalog).toHaveBeenCalledOnceWith('super-categories',20,{name:'Food',tax_class_id:10,active:false});
+      expect(api.getCatalog.calls.count()).toBeGreaterThan(1);
+    });
+    it('creates from the grouped inline form while keeping edit and delete actions',async()=>{
+      fixture.destroy();TestBed.inject(ActivatedRoute).snapshot.data={catalogKind:kind,menuWorkspace:true};
+      fixture=TestBed.createComponent(CatalogComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.inline-create-row')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('[title="Editar"]')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('[title="Eliminar"]')).not.toBeNull();
+      component['form'].patchValue({name:'Inline',percentage:'8',parent:kind==='categories'?'20':'10'});
+      await component['createInline']();expect(api.createCatalog).toHaveBeenCalled();
+    });
     it('lists the authenticated resource and resolves its parent name', () => {
       expect(api.getCatalog).toHaveBeenCalledWith(kind, 1);
       expect(fixture.nativeElement.textContent).toContain(record.name);

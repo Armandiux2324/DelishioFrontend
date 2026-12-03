@@ -1,0 +1,12 @@
+:host{display:block;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;color:#1d1d1f;--d-brand:#f56632;--d-brand-hover:#e45b2b;--d-brand-soft:#fff0e9;--d-line:#eeedeb;--d-panel:#fff}
+.menu-heading{margin-bottom:20px}.menu-heading p{margin:0 0 7px;color:#99999e;font-size:9px;font-weight:700;letter-spacing:1.02px}.menu-heading h1{margin:0;font-size:28px;font-weight:650;letter-spacing:-.9px}
+.workflow-tabs{display:flex;gap:5px;padding:4px;margin:0 0 16px;background:#eeedeb;border-radius:12px;width:max-content;max-width:100%;overflow:auto}
+.workflow-tabs a{border:0;background:transparent;border-radius:9px;padding:8px 12px;color:#77767b;font-size:10px;white-space:nowrap;text-decoration:none}
+.workflow-tabs a.active{background:white;color:#e76b3c;font-weight:620;box-shadow:0 1px 3px #00000010}.workflow-tabs a:focus-visible{outline:2px solid #f56632;outline-offset:1px}
+:host ::ng-deep app-page-heading[hidden]{display:none}
+:host ::ng-deep app-panel{background:#fff;border:1px solid #eeedeb;border-radius:14px;box-shadow:none}
+:host ::ng-deep .d-table th{color:#95949a;font-size:9px;font-weight:600;background:#faf9f8}
+:host ::ng-deep .d-table td{font-size:11px;color:#626167;border-color:#f1f0ee}
+:host ::ng-deep .row-actions button{border:0;background:#f6f5f4;color:#77767a;border-radius:7px;padding:6px 8px;min-height:30px}
+
+:host ::ng-deep app-report-navigation {display:none;}

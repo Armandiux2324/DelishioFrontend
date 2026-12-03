@@ -1,6 +1,6 @@
 import { Component, computed, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { Category } from '../../../services/catalog.models';
 import { InventoryItem } from '../../../services/inventory.models';
@@ -22,6 +22,7 @@ const canonicalRecipe = (rows: RecipeIngredient[]) => JSON.stringify([...rows].s
 
 @Component({selector:'app-menu-items',standalone:false,templateUrl:'./menu.component.html',styleUrl:'./menu.component.scss'})
 export class MenuComponent implements OnInit {
+ protected readonly embedded = inject(ActivatedRoute).snapshot.data['menuWorkspace'] === true;
  private readonly api = inject(ApiService);
  private readonly session = inject(SessionService);
  private readonly router = inject(Router);
@@ -36,6 +37,7 @@ export class MenuComponent implements OnInit {
  protected readonly categories = signal<Category[]>([]);
  protected readonly inventory = signal<InventoryItem[]>([]);
  protected readonly selected = signal<MenuItem | null>(null);
+ protected readonly deleteTarget = signal<MenuItem | null>(null);
  protected readonly ready = signal(false);
  protected readonly notice = signal('');
  protected readonly pagination = signal({current_page:1,last_page:1,total:0});
@@ -52,7 +54,8 @@ export class MenuComponent implements OnInit {
  @ViewChild('editor',{static:true}) protected editor!:DialogComponent;
  @ViewChild('confirmation',{static:true}) protected confirmation!:DialogComponent;
  @ViewChild('addButton',{static:true}) private addButton!:ElementRef<HTMLButtonElement>;
- ngOnInit():void { void this.loadPage(1); }
+ ngOnInit():void { void this.initialize(); }
+ private async initialize():Promise<void> {await this.loadPage(1);if(this.embedded)await this.openEditor();}
  protected async loadPage(page:number):Promise<void> {
   if(this.busy() || !Number.isSafeInteger(page) || page<1)return;
   await this.request(this.loadState,async token=>{
@@ -66,7 +69,7 @@ export class MenuComponent implements OnInit {
  protected ingredientUnit(id:string):string {return this.inventory().find(row=>row.id===Number(id))?.unit??'';}
  protected async openEditor(item?:MenuItem):Promise<void> {
   if(this.busy())return;
-  this.notice.set('');this.ready.set(false);this.selected.set(item??null);this.editor.open();
+  this.notice.set('');this.ready.set(false);this.selected.set(item??null);if(!this.embedded)this.editor.open();
   await this.request(this.actionState,async token=>{
    const [response,categories,inventory]=await Promise.all([item?this.api.getMenuItem(item.id):Promise.resolve(null),this.loadCategories(),this.loadInventory()]);
    if(this.session.token!==token)return;
@@ -101,13 +104,13 @@ export class MenuComponent implements OnInit {
    if(this.session.token!==token)return;
    this.editor.close();this.notice.set(selected?this.text.updated:this.text.created);saved=true;
   });
-  if(saved)await this.reload();
+  if(saved){await this.reload();if(this.embedded){await this.openEditor();this.notice.set(selected?this.text.updated:this.text.created);}}
  }
- protected prepareDelete(item:MenuItem):void {if(this.busy())return;this.selected.set(item);this.notice.set('');this.actionState.error.set(null);this.confirmation.open();}
+ protected prepareDelete(item:MenuItem):void {if(this.busy())return;this.deleteTarget.set(item);this.notice.set('');this.actionState.error.set(null);this.confirmation.open();}
  protected async remove():Promise<void>{
-  const item=this.selected();if(this.busy()||!item)return;let removed=false;
+  const item=this.deleteTarget();if(this.busy()||!item)return;let removed=false;
   await this.request(this.actionState,async token=>{await this.api.deleteMenuItem(item.id);if(this.session.token!==token)return;this.confirmation.close();this.notice.set(this.text.deleted);removed=true;});
-  if(removed)await this.reload();
+  if(removed){await this.reload();this.notice.set(this.text.deleted);}
  }
  private async reload():Promise<void>{await this.loadPage(this.pagination().current_page);this.addButton.nativeElement.focus();}
  private async loadCategories():Promise<Category[]>{const rows:Category[]=[];let page=1,last=1;do{const {data}=await this.api.getCatalog('categories',page);rows.push(...data.data);last=data.meta.last_page;page++;}while(page<=last);return rows;}

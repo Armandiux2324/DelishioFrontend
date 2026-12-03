@@ -18,6 +18,7 @@ export class CatalogComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly builder = inject(NonNullableFormBuilder);
   protected readonly kind = inject(ActivatedRoute).snapshot.data['catalogKind'] as CatalogKind;
+  protected readonly embedded = inject(ActivatedRoute).snapshot.data['menuWorkspace'] === true;
   protected readonly kinds: CatalogKind[] = ['tax-classes', 'super-categories', 'categories'];
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
   protected readonly text = catalogCopy[this.locale];
@@ -92,6 +93,21 @@ export class CatalogComponent implements OnInit {
       });
       this.ready.set(true);
     });
+  }
+
+  protected async createInline(): Promise<void> {
+    this.selected.set(null);this.ready.set(true);await this.save();
+  }
+  protected active(record: CatalogRecord): boolean { return !('active' in record) || record.active !== false; }
+  protected count(record: CatalogRecord): number | string { return 'categories_count' in record ? record.categories_count ?? this.text.missing : 'menu_items_count' in record ? record.menu_items_count ?? this.text.missing : this.text.missing; }
+  protected async toggleActive(record: CatalogRecord): Promise<void> {
+    if(this.busy() || !('tax_class_id' in record))return;
+    let saved=false;
+    await this.request(this.editorState,async token=>{
+      await this.api.updateCatalog('super-categories',record.id,{name:record.name,tax_class_id:record.tax_class_id,active:!this.active(record)});
+      if(this.session.token===token){saved=true;this.notice.set(this.text.updated);}
+    });
+    if(saved)await this.loadPage(this.pagination().current_page);
   }
 
   protected async save(): Promise<void> {

@@ -1,10 +1,26 @@
-<app-page-heading [title]="text[kind]" [subtitle]="text.subtitle">
+<app-page-heading [hidden]="embedded" [title]="text[kind]" [subtitle]="text.subtitle">
   <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button>
   <button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()">{{ text.create }}</button>
 </app-page-heading>
-<nav class="tabs" [attr.aria-label]="text.title">
+<nav [hidden]="embedded" class="tabs" [attr.aria-label]="text.title">
   @for (section of kinds; track section) { <a dButton variant="secondary" [routerLink]="['/admin/catalog', section]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text[section] }}</a> }
 </nav>
+@if(embedded){
+  <section class="catalog-create">
+    <header><h2>{{ text[kind] }}</h2><p>{{ text.subtitle }}</p></header>
+    <form class="inline-create-row" [formGroup]="form" (ngSubmit)="createInline()">
+      <fieldset [disabled]="busy()">
+        <label>{{ text.name }}<input class="d-input" formControlName="name" required maxlength="255"></label>
+        @if(kind==='tax-classes'){<label>{{ text.percentage }}<input class="d-input" formControlName="percentage" required inputmode="decimal"></label>}
+        @else {<label>{{ kind==='super-categories'?text.taxClass:text.superCategory }}<select class="d-select" formControlName="parent" required><option value="">{{ text.select }}</option>@for(parent of parents();track parent.id){<option [value]="parent.id">{{ parent.name }}</option>}</select></label>}
+        @if(kind==='categories'){<label>{{ text.description }}<input class="d-input" formControlName="description"></label>}
+        <button dButton type="submit" [disabled]="busy()">{{ text.create }} {{ text[kind] }}</button>
+      </fieldset>
+    </form>
+    @if(form.invalid && form.touched){<p class="d-field-error" role="alert">{{ text.invalid }}</p>}
+    <app-form-feedback [state]="editorState" [english]="locale==='en'" />
+  </section>
+}
 @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
 <app-form-feedback [state]="listState" [english]="locale === 'en'" />
 @if (!listState.busy() && !listState.error()) {
@@ -12,10 +28,16 @@
     @if (records().length) {
       <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text[kind]">
         <table class="d-table"><caption class="d-visually-hidden">{{ text[kind] }}</caption>
-          <thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ kind === 'tax-classes' ? text.percentage : kind === 'super-categories' ? text.taxClass : text.superCategory }}</th><th scope="col"><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th></tr></thead>
-          <tbody>@for (record of records(); track record.id) {
-            <tr><td>{{ record.name }}</td><td>{{ kind === 'tax-classes' ? percentage(record) + ' %' : parentName(record) }}</td>
+          <thead><tr>
+            @if(kind==='categories'){<th>{{ text.superCategory }}</th><th>{{ text.name }}</th><th>{{ text.description }}</th><th>{{ locale==='en'?'Products':'Productos' }}</th>}
+            @else {<th>{{ text.name }}</th><th>{{ kind==='tax-classes'?text.percentage:text.taxClass }}</th>@if(kind==='super-categories'){<th>{{ text.categories }}</th><th>{{ locale==='en'?'Status':'Estado' }}</th>}}
+            <th><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th>
+          </tr></thead>
+          <tbody>@for(record of records();track record.id){<tr>
+            @if(kind==='categories'){<td>{{ parentName(record) }}</td><td><strong>{{ record.name }}</strong></td><td>{{ description(record) || text.missing }}</td><td>{{ count(record) }}</td>}
+            @else {<td><strong>{{ record.name }}</strong></td><td>{{ kind==='tax-classes'?percentage(record)+' %':parentName(record) }}</td>@if(kind==='super-categories'){<td>{{ count(record) }}</td><td><span class="catalog-status" [class.active]="active(record)">{{ active(record)?(locale==='en'?'Active':'Activa'):(locale==='en'?'Suspended':'Suspendida') }}</span></td>}}
               <td><div class="row-actions">
+                @if(kind==='super-categories'){<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="toggleActive(record)" [attr.aria-label]="(active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar'))+' — '+record.name">{{ active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar') }}</button>}
                 <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button>
                 <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button>
               </div></td></tr>
