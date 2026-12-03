@@ -1,14 +1,24 @@
 @use './styles/tokens';
 @use './styles/controls';
 
-html { color-scheme: light ; }
-body { margin: 0; background: #f2f2f7; font: 1rem/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-
-@media (prefers-color-scheme: light) {
-  body { background: #101012; }
+html { color-scheme: light dark; }
+body {
+  margin: 0;
+  background: var(--d-surface);
+  color: var(--d-ink);
+  font: .875rem/1.5 var(--d-font);
 }
+button, input, select, textarea { font-family: inherit; }
 
 @media print {
+  :root {
+    --d-surface: #fff;
+    --d-panel: #fff;
+    --d-ink: #111827;
+    --d-muted: #4b5563;
+    --d-line: #d1d5db;
+    --d-shadow: none;
+  }
   html { color-scheme: light; }
-  body { background: #fff; }
+  body { background: #fff; color: #111827; }
 }

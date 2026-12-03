@@ -1,24 +1,29 @@
 :root {
-  --d-font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
-  --d-surface: #f6f7f9;
+  --d-font: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --d-surface: #f8f9fa;
   --d-panel: #fff;
-  --d-ink: #0e1116;
-  --d-muted: #5b6470;
-  --d-line: #e4e7ec;
-  --d-brand: #2740f0;
-  --d-brand-hover: #1a2ccc;
-  --d-brand-soft: #ebeeff;
-  --d-success: #0f7845;
-  --d-success-soft: #e6f6ec;
-  --d-warning: #935400;
-  --d-warning-soft: #fff1d1;
-  --d-danger: #c8261f;
-  --d-danger-soft: #fde9e8;
-  --d-neutral-soft: #eceef2;
-  --d-radius-sm: .5rem;
-  --d-radius: .875rem;
-  --d-radius-lg: 1.25rem;
-  --d-shadow: 0 4px 24px #0e111608;
+  --d-ink: #111827;
+  --d-muted: #6b7280;
+  --d-line: #e5e7eb;
+  --d-brand: #f46a35;
+  --d-brand-hover: #e05a27;
+  --d-brand-soft: #fdf2ed;
+  --d-on-brand: #fff;
+  --d-success: #1d9a56;
+  --d-success-soft: #e8f8ee;
+  --d-warning: #b7791f;
+  --d-warning-soft: #fdf3e1;
+  --d-danger: #d95338;
+  --d-danger-hover: #c4472e;
+  --d-danger-soft: #fdece8;
+  --d-on-danger: #fff;
+  --d-info: #007aff;
+  --d-info-soft: #eaf3ff;
+  --d-neutral-soft: #f3f4f6;
+  --d-radius-sm: .75rem;
+  --d-radius: 1rem;
+  --d-radius-lg: 1.5rem;
+  --d-shadow: 0 1px 2px rgb(16 24 40 / .05), 0 1px 3px rgb(16 24 40 / .04);
   --d-space-1: .25rem;
   --d-space-2: .5rem;
   --d-space-3: .75rem;
@@ -28,23 +33,28 @@
   --d-nav-width: 15.5rem;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
     --d-surface: #111318;
     --d-panel: #1a1d24;
     --d-ink: #f5f6fa;
     --d-muted: #adb5c4;
     --d-line: #333946;
-    --d-brand: #a6b4ff;
-    --d-brand-hover: #c2ccff;
-    --d-brand-soft: #283258;
+    --d-brand: #ff946a;
+    --d-brand-hover: #ffad8c;
+    --d-brand-soft: #3e2a23;
+    --d-on-brand: #21140d;
     --d-success: #7be0a7;
     --d-success-soft: #173c2a;
     --d-warning: #f6ca78;
     --d-warning-soft: #49371a;
     --d-danger: #ffaaa5;
+    --d-danger-hover: #ffc0bc;
     --d-danger-soft: #492321;
+    --d-on-danger: #371410;
+    --d-info: #75b6ff;
+    --d-info-soft: #183553;
     --d-neutral-soft: #303540;
-    --d-shadow: 0 4px 24px #0000001a;
+    --d-shadow: 0 1px 3px #00000026;
   }
 }

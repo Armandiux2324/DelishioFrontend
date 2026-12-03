@@ -1,6 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { adminNavigation } from '../layouts/layout-navigation';
 import { DialogComponent } from './dialog/dialog.component';
 import { FeedbackComponent } from './feedback/feedback.component';
 import { SharedModule } from './shared.module';
@@ -13,6 +14,14 @@ import { SharedModule } from './shared.module';
       <label class="d-field" for="dialog-search">Search<input id="dialog-search" class="d-input"></label>
     </app-dialog>
     <app-dialog title="Second dialog" />
+    <button id="primary" dButton>Save</button>
+    <button id="danger" dButton variant="danger">Delete</button>
+    <div class="d-secret-field"><input class="d-input" type="password" aria-label="Password"><button id="eye" dButton variant="ghost" aria-label="Show password">Eye</button></div>
+    <span class="d-badge" data-status="pending">Pending</span>
+    <span class="d-badge" data-status="in_preparation">Preparing</span>
+    <span class="d-badge" data-status="ready">Ready</span>
+    <span class="d-badge" data-status="cancelled">Cancelled</span>
+    <span class="d-badge" data-status="suspended">Suspended</span>
     <app-feedback [kind]="kind" title="Test state" message="Test message" />
     <app-navigation [english]="true" label="Customer navigation" [items]="items" />
   `,
@@ -118,4 +127,30 @@ describe('Visual foundations', () => {
     component.close();
     expect(dialog.open).toBeFalse();
   });
+  it('uses the current orange palette with readable theme-specific button text',()=>{
+    const root=getComputedStyle(document.documentElement),dark=matchMedia('(prefers-color-scheme: dark)').matches;
+    expect(root.getPropertyValue('--d-brand').trim()).toBe(dark?'#ff946a':'#f46a35');
+    expect(root.getPropertyValue('--d-surface').trim()).toBe(dark?'#111318':'#f8f9fa');
+    const primary=getComputedStyle(view.querySelector('#primary')!);
+    expect(primary.borderRadius).toBe('9999px');expect(primary.color).toBe(dark?'rgb(33, 20, 13)':'rgb(255, 255, 255)');
+    expect(primary.fontSize).toBe('14px');
+  });
+  it('keeps preparation blue while the primary actions are orange',()=>{
+    const preparing=getComputedStyle(view.querySelector('[data-status=in_preparation]')!);
+    const primary=getComputedStyle(view.querySelector('#primary')!);
+    expect(preparing.color).toBe(matchMedia('(prefers-color-scheme: dark)').matches?'rgb(117, 182, 255)':'rgb(0, 122, 255)');
+    expect(preparing.color).not.toBe(primary.backgroundColor);
+    const colors=['pending','in_preparation','ready','cancelled','suspended'].map(state=>getComputedStyle(view.querySelector('[data-status='+state+']')!).color);
+    expect(new Set(colors).size).toBe(5);
+  });
+  it('fits the password visibility button inside the shared input',()=>{
+    const input=view.querySelector('.d-secret-field input')!,eye=view.querySelector('#eye')!;
+    expect(eye.getBoundingClientRect().height).toBeLessThanOrEqual(input.getBoundingClientRect().height);
+    expect(parseFloat(getComputedStyle(input).paddingInlineEnd)).toBeGreaterThanOrEqual(eye.getBoundingClientRect().width);
+  });
+  it('labels the administrator inventory resource as Inventario y merma',()=>{
+    const inventory=adminNavigation.find(item=>item.route==='/admin/inventory')!;
+    expect(inventory.label.es).toBe('Inventario y merma');expect(inventory.label.en).toBe('Inventory and waste');
+  });
+
 });
