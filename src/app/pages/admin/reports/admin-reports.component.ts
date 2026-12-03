@@ -10,9 +10,10 @@ import {Employee,EmployeeRole} from '../../../services/employee.models';
 import {ApiFormState} from '../../../shared/forms/api-form-state';
 import {adminReportDefinitions,ReportColumn,ReportSection} from './admin-report-definitions';
 function date(control:AbstractControl){const value=String(control.value);if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return {date:true};const parsed=new Date(value+'T00:00:00Z');return Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==value?{date:true}:null;}
-@Component({selector:'app-admin-reports',standalone:false,templateUrl:'./admin-reports.component.html',styleUrl:'./admin-reports.component.scss'})
+@Component({selector:'app-admin-reports',standalone:false,templateUrl:'./admin-reports.component.html',styleUrl:'./admin-reports.component.scss',host:{'[class.menu-audit]':"kind === 'menu-audit'"}})
 export class AdminReportsComponent implements OnInit,OnDestroy {
  private readonly api=inject(ApiService);private readonly session=inject(SessionService);private readonly router=inject(Router);private readonly route=inject(ActivatedRoute);private readonly builder=inject(NonNullableFormBuilder);private readonly document=inject(DOCUMENT);private readonly zone=inject(NgZone);private subscription?:Subscription;private version=0;private destroyed=false;
+ protected readonly auditColumns:ReportColumn[]=['created_at','employee_name','action','menu_item_name','old_value','new_value'].map(key=>adminReportDefinitions['menu-audit'].sections[0].columns.find(column=>column.key===key)!);
  protected readonly locale=this.session.user?.locale==='en'?'en':'es';protected readonly english=this.locale==='en';protected readonly index=this.english?1:0;
  protected kind:AdminReportKind='discounts';protected definition=adminReportDefinitions.discounts;
  protected state=new ApiFormState(()=>this.locale);protected exportState=new ApiFormState(()=>this.locale);protected employeeState=new ApiFormState(()=>this.locale);protected lookupState=new ApiFormState(()=>this.locale);protected readonly options=signal<{id:number;name:string}[]>([]);
