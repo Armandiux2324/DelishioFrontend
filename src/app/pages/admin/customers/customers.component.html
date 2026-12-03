@@ -1,4 +1,147 @@
-<app-page-heading [title]="english ? 'Customers' : 'Clientes'" [subtitle]="english ? 'Customers linked to this restaurant · Read only' : 'Clientes vinculados a este restaurante · Consulta'"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ english ? 'Refresh' : 'Actualizar' }}</button></app-page-heading>
-<app-form-feedback [state]="loadState" [english]="english" />
-@if (!loadState.busy() && !loadState.error()) { <app-panel>@if (customers().length) { <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="english ? 'Customers' : 'Clientes'"><table class="d-table"><caption class="d-visually-hidden">{{ english ? 'Customers' : 'Clientes' }}</caption><thead><tr><th scope="col">{{ english ? 'Name' : 'Nombre' }}</th><th scope="col">{{ english ? 'Email' : 'Correo' }}</th><th scope="col">{{ english ? 'Phone' : 'Teléfono' }}</th><th scope="col">{{ english ? 'Points balance' : 'Saldo de puntos' }}</th><th scope="col">{{ english ? 'Status' : 'Estado' }}</th><th scope="col"><span class="d-visually-hidden">{{ english ? 'View details' : 'Ver detalle' }}</span></th></tr></thead><tbody>@for (customer of customers();track customer.user_id) { <tr><td>{{ customer.name }}</td><td>{{ customer.email }}</td><td>{{ customer.phone ?? '—' }}</td><td>{{ customer.points_balance }}</td><td><span class="d-badge" [attr.data-status]="customer.active ? 'active' : 'suspended'">{{ customer.active ? (english ? 'Active' : 'Activo') : (english ? 'Inactive' : 'Inactivo') }}</span></td><td><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="(english ? 'View details — ' : 'Ver detalle — ') + customer.name" (click)="show(customer)">{{ english ? 'View details' : 'Ver detalle' }}</button></td></tr> }</tbody></table></div><footer class="pagination"><span>{{ pagination().total }} · {{ english ? 'Page' : 'Página' }} {{ pagination().current_page }} / {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ english ? 'Previous' : 'Anterior' }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ english ? 'Next' : 'Siguiente' }}</button></footer> } @else { <app-feedback [message]="english ? 'Customers linked to this restaurant will appear here.' : 'Aquí aparecerán los clientes vinculados a este restaurante.'" [title]="english ? 'No linked customers yet' : 'Todavía no hay clientes vinculados'" /> }</app-panel> }
-<app-dialog #details [title]="english ? 'Customer details' : 'Detalle del cliente'" [closeLabel]="english ? 'Close' : 'Cerrar'" [busy]="detailState.busy()"><app-form-feedback [state]="detailState" [english]="english" />@if (selected();as customer) { <dl><dt>{{ english ? 'Name' : 'Nombre' }}</dt><dd>{{ customer.name }}</dd><dt>{{ english ? 'Email' : 'Correo' }}</dt><dd>{{ customer.email }}</dd><dt>{{ english ? 'Phone' : 'Teléfono' }}</dt><dd>{{ customer.phone ?? '—' }}</dd><dt>{{ english ? 'Points balance in this restaurant' : 'Saldo de puntos en este restaurante' }}</dt><dd>{{ customer.points_balance }}</dd><dt>{{ english ? 'Status' : 'Estado' }}</dt><dd>{{ customer.active ? (english ? 'Active' : 'Activo') : (english ? 'Inactive' : 'Inactivo') }}</dd></dl> }</app-dialog>
+<div class="c-page">
+
+  <!-- HEADER -->
+  <header class="c-header">
+    <div>
+      <p class="c-kicker">{{ english ? 'Customer relations' : 'Relaciones con clientes' }}</p>
+      <h1 class="c-title">{{ english ? 'Customers' : 'Clientes' }}</h1>
+    </div>
+    <div class="c-header__actions">
+      <button type="button" class="c-btn c-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
+        {{ english ? 'Refresh' : 'Actualizar' }}
+      </button>
+    </div>
+  </header>
+
+  <app-form-feedback [state]="loadState" [english]="english" />
+
+  @if (!loadState.busy() && !loadState.error()) {
+    <section class="c-card">
+
+      <div class="c-card__head">
+        <h2 class="c-card__title">{{ english ? 'Customer directory' : 'Directorio de clientes' }}</h2>
+        <p class="c-card__sub">{{ english ? 'Customers linked to this restaurant · Read only' : 'Clientes vinculados a este restaurante · Consulta' }}</p>
+      </div>
+
+      @if (customers().length) {
+        <div class="c-table-wrap" tabindex="0" [attr.aria-label]="english ? 'Customers' : 'Clientes'">
+          <table class="c-table">
+            <caption class="c-sr">{{ english ? 'Customers' : 'Clientes' }}</caption>
+
+            <thead>
+              <tr>
+                <th scope="col">{{ english ? 'Customer' : 'Cliente' }}</th>
+                <th scope="col">{{ english ? 'Email' : 'Correo' }}</th>
+                <th scope="col">{{ english ? 'Phone' : 'Teléfono' }}</th>
+                <th scope="col" class="c-num">{{ english ? 'Points balance' : 'Saldo de puntos' }}</th>
+                <th scope="col">{{ english ? 'Status' : 'Estado' }}</th>
+                <th scope="col" class="c-th-actions">
+                  <span class="c-sr">{{ english ? 'View record' : 'Ver ficha' }}</span>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (customer of customers(); track customer.user_id) {
+                <tr>
+                  <td class="c-strong">{{ customer.name }}</td>
+                  <td>{{ customer.email }}</td>
+                  <td>{{ customer.phone ?? '—' }}</td>
+                  <td class="c-num">{{ customer.points_balance }} pts</td>
+
+                  <td>
+                    <span class="c-badge"
+                      [class.c-badge--on]="customer.active"
+                      [class.c-badge--off]="!customer.active">
+                      {{ customer.active ? (english ? 'Active' : 'Activo') : (english ? 'Inactive' : 'Inactivo') }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="c-actions">
+                      <button
+                        type="button"
+                        class="c-mini"
+                        [disabled]="busy()"
+                        [attr.aria-label]="(english ? 'View record — ' : 'Ver ficha — ') + customer.name"
+                        (click)="show(customer)">
+                        {{ english ? 'View record' : 'Ver ficha' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="c-footer">
+          <span>
+            {{ pagination().total }} ·
+            {{ english ? 'Page' : 'Página' }}
+            {{ pagination().current_page }} / {{ pagination().last_page }}
+          </span>
+
+          <div class="c-pager">
+            <button
+              type="button"
+              class="c-pager__btn"
+              [attr.aria-label]="english ? 'Previous' : 'Anterior'"
+              [disabled]="busy() || pagination().current_page <= 1"
+              (click)="loadPage(pagination().current_page - 1)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+
+            <button
+              type="button"
+              class="c-pager__btn"
+              [attr.aria-label]="english ? 'Next' : 'Siguiente'"
+              [disabled]="busy() || pagination().current_page >= pagination().last_page"
+              (click)="loadPage(pagination().current_page + 1)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </footer>
+      } @else {
+        <app-feedback
+          [message]="english ? 'Customers linked to this restaurant will appear here.' : 'Aquí aparecerán los clientes vinculados a este restaurante.'"
+          [title]="english ? 'No linked customers yet' : 'Todavía no hay clientes vinculados'" />
+      }
+    </section>
+  }
+</div>
+
+<!-- ============ DRAWER: FICHA DEL CLIENTE ============ -->
+<app-dialog
+  #details
+  class="c-drawer"
+  [title]="english ? 'Customer record' : 'Ficha del cliente'"
+  [closeLabel]="english ? 'Close' : 'Cerrar'"
+  [busy]="detailState.busy()">
+
+  <app-form-feedback [state]="detailState" [english]="english" />
+
+  @if (selected(); as customer) {
+    <section class="c-profile">
+      <div class="c-profile__avatar" aria-hidden="true">
+        {{ (customer.name.charAt(0) + (customer.name.trim().split(' ').pop() ?? '').charAt(0)).toUpperCase() }}
+      </div>
+
+      <h3 class="c-profile__name">{{ customer.name }}</h3>
+      <p class="c-profile__line">{{ customer.email }}</p>
+      <p class="c-profile__line">{{ customer.phone ?? '—' }}</p>
+
+      <div class="c-points">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15v4M17 17h4"/></svg>
+        <strong>{{ customer.points_balance }} {{ english ? 'points' : 'puntos' }}</strong>
+        <span>{{ english ? 'Points balance in this restaurant' : 'Saldo de puntos en este restaurante' }}</span>
+      </div>
+
+      <span class="c-badge c-badge--center"
+        [class.c-badge--on]="customer.active"
+        [class.c-badge--off]="!customer.active">
+        {{ customer.active ? (english ? 'Active' : 'Activo') : (english ? 'Inactive' : 'Inactivo') }}
+      </span>
+    </section>
+  }
+</app-dialog>
