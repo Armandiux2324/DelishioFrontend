@@ -34,7 +34,6 @@
                 <th scope="col">{{ english ? 'Email' : 'Correo' }}</th>
                 <th scope="col">{{ english ? 'Phone' : 'Teléfono' }}</th>
                 <th scope="col" class="c-num">{{ english ? 'Points balance' : 'Saldo de puntos' }}</th>
-                <th scope="col">{{ english ? 'Status' : 'Estado' }}</th>
                 <th scope="col" class="c-th-actions">
                   <span class="c-sr">{{ english ? 'View record' : 'Ver ficha' }}</span>
                 </th>
@@ -48,14 +47,6 @@
                   <td>{{ customer.email }}</td>
                   <td>{{ customer.phone ?? '—' }}</td>
                   <td class="c-num">{{ customer.points_balance }} pts</td>
-
-                  <td>
-                    <span class="c-badge"
-                      [class.c-badge--on]="customer.active"
-                      [class.c-badge--off]="!customer.active">
-                      {{ customer.active ? (english ? 'Active' : 'Activo') : (english ? 'Inactive' : 'Inactivo') }}
-                    </span>
-                  </td>
 
                   <td>
                     <div class="c-actions">
@@ -136,12 +127,6 @@
         <strong>{{ customer.points_balance }} {{ english ? 'points' : 'puntos' }}</strong>
         <span>{{ english ? 'Points balance in this restaurant' : 'Saldo de puntos en este restaurante' }}</span>
       </div>
-
-      <span class="c-badge c-badge--center"
-        [class.c-badge--on]="customer.active"
-        [class.c-badge--off]="!customer.active">
-        {{ customer.active ? (english ? 'Active' : 'Activo') : (english ? 'Inactive' : 'Inactivo') }}
-      </span>
     </section>
   }
 </app-dialog>
