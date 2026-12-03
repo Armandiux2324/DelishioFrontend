@@ -51,6 +51,9 @@ for (const kind of ['tax-classes', 'super-categories', 'categories'] as CatalogK
       fixture.destroy();TestBed.inject(ActivatedRoute).snapshot.data={catalogKind:kind,menuWorkspace:true};
       fixture=TestBed.createComponent(CatalogComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.inline-create-row')).not.toBeNull();
+      expect(getComputedStyle(fixture.nativeElement.querySelector('.catalog-create h2')).fontSize).toBe('12px');
+      expect(getComputedStyle(fixture.nativeElement.querySelector('.inline-create-row input')).fontSize).toBe('10px');
+      expect(getComputedStyle(fixture.nativeElement.querySelector('.d-table td')).fontSize).toBe('9px');
       expect(fixture.nativeElement.querySelector('[title="Editar"]')).not.toBeNull();
       expect(fixture.nativeElement.querySelector('[title="Eliminar"]')).not.toBeNull();
       component['form'].patchValue({name:'Inline',percentage:'8',parent:kind==='categories'?'20':'10'});

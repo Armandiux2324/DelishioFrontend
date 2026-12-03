@@ -16,15 +16,38 @@ textarea {resize:vertical;min-height:6rem;}
 @media(max-width:40rem){.actions .d-button{flex:1 1 auto;}}
 
 :host > app-page-heading[hidden] { display:none; }
-.product-workspace { display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);gap:16px;align-items:start; }
-.product-editor { background:#fff;border:1px solid #eeedeb;border-radius:14px;padding:17px; }
-.product-editor h2 { font-size:14px;margin:0 0 16px; }
-.product-cards { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px; }
-.product-card { border:1px solid #eeedeb;border-radius:12px;overflow:hidden;background:white; }
-.product-card img { width:100%;height:140px;object-fit:cover; }
-.product-card-body { padding:13px; }
-.product-card h3 { font-size:14px;margin:10px 0 6px; }
-.product-card p,.product-card small { color:#77767b;font-size:11px; }
-.product-card-footer { display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px; }
-@media(max-width:1000px) { .product-workspace {grid-template-columns:1fr;} }
-@media(max-width:560px) { .product-cards {grid-template-columns:1fr;} }
+
+.product-workspace{display:grid;grid-template-columns:minmax(320px,.92fr) minmax(360px,1.08fr);gap:13px;align-items:start;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",sans-serif;line-height:normal}
+.product-editor{padding:17px;background:#fff;border:1px solid #eeedeb;border-radius:14px}
+.workflow-form-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:13px;border-bottom:1px solid #efeeec;margin-bottom:13px}
+.workflow-form-header h2,.workflow-table-top h2{margin:0;font-size:12px;font-weight:700}
+.workflow-form-header p,.workflow-table-top p{margin:4px 0 0;color:#929196;font-size:9px}
+.workflow-form-header>svg{color:#e87948}
+.product-workspace form,.product-workspace fieldset{gap:0}
+.workflow-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.workflow-fields .d-field{display:flex;flex-direction:column;gap:6px;color:#68676c;font-size:9px;font-weight:400;line-height:normal}
+.workflow-fields input,.workflow-fields select,.workflow-fields textarea{box-sizing:border-box;min-width:0;width:100%;height:34px;min-height:34px;border:1px solid #e8e7e5;border-radius:9px;background:#fff;padding:0 9px;color:#3f3e42;font-size:10px;line-height:normal;box-shadow:none}
+.workflow-fields textarea{height:auto;min-height:48px;padding:8px}.span-two{grid-column:span 2}
+.product-workspace .field-guidance .hint:not(#category-hint){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.product-workspace #category-hint:empty{display:none}
+.inline-switches{display:flex;flex-direction:column;gap:7px;margin-top:13px}
+.product-workspace .toggle{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;min-height:0;padding:9px 10px;border:1px solid #efeeec;border-radius:10px;background:#fdfdfc}
+.inline-switches span{display:flex;flex-direction:column;gap:3px}.inline-switches strong{font-size:9px;color:#444348;font-weight:700}.inline-switches small{font-size:8px;color:#99989c}
+.product-workspace .toggle input{width:13px;height:13px;margin:0;flex:none;accent-color:#f06e3c}
+.product-workspace .recipe{border:0;padding:0}.recipe-heading{display:flex;justify-content:space-between;align-items:center;margin:15px 0 8px;gap:8px}
+.product-workspace .recipe-heading h3{margin:0;font-size:10px;font-weight:700}.product-workspace .recipe-heading p{margin:3px 0 0;color:#999;font-size:8px;line-height:normal}
+.text-link{display:inline-flex;gap:4px;align-items:center;border:0;background:none;padding:0;color:#e16d3e;font-size:9px;white-space:nowrap}
+.product-workspace .recipe-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 25px 28px;gap:7px;align-items:center;margin:0 0 6px;padding:0;border:0;border-radius:0}
+.product-workspace .recipe-row label{min-width:0;gap:0;font-size:0}.product-workspace .recipe-row select,.product-workspace .recipe-row input{width:100%;box-sizing:border-box;height:31px;min-height:31px;min-width:0;border:1px solid #eceae8;border-radius:8px;padding:0 7px;background:#fff;font-size:9px}
+.product-workspace .recipe-unit{font-size:8px;color:#858489}.recipe-remove{width:26px;height:26px;border:0;border-radius:7px;color:#999;background:#f7f6f5;display:grid;place-items:center;font-size:18px}
+.product-workspace #quantity-hint{font-size:8px;line-height:normal}
+.product-workspace .workflow-footer{gap:7px;padding-top:12px;margin-top:12px;border-top:1px solid #efeeec}.product-workspace .workflow-footer button{height:31px;min-height:31px;border-radius:10px;padding:0 13px;font-size:11px;font-weight:600}.product-workspace .workflow-footer button[hidden]{display:none}
+.product-workspace .workflow-footer button[type=submit]{background:#f36837;border:1px solid #f36531;color:#fff;box-shadow:0 3px 7px #ed6a3c2c}
+.workflow-table-top{padding:14px 15px;margin:0;border-bottom:1px solid #efeeec}.product-list{display:flex;flex-direction:column}.product-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #f1f0ef}
+.dish-art{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#f4e5c7,#d4ae6b);color:#fff;overflow:hidden}.dish-art img{width:100%;height:100%;object-fit:cover}
+.product-row-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.product-row-copy strong{font-size:9px;color:#3f3e42;overflow-wrap:anywhere}.product-row-copy span{font-size:8px;color:#969599}.product-row-copy .product-price{color:#55545a}
+.workflow-badge{display:inline-flex;align-items:center;justify-content:center;min-height:20px;box-sizing:border-box;padding:3px 8px;border-radius:20px;font-size:8px;font-weight:600;white-space:nowrap;color:#77767b;background:#f1f0ef}.workflow-badge.success{color:#328b4e;background:#eaf6ed}
+.table-action{border:0;background:#f6f5f4;color:#77767a;border-radius:7px;padding:6px 8px;font-size:8px;white-space:nowrap}.danger-action{color:#d85c4e}
+.product-workspace .pagination{padding:10px 14px;gap:4px;font-size:8px}.product-workspace .pagination button{font-size:8px;min-height:25px;padding:4px 8px;border-radius:7px}
+@media(max-width:850px){.product-workspace{grid-template-columns:1fr}}
+@media(max-width:600px){.workflow-fields{grid-template-columns:1fr}.span-two{grid-column:auto}.product-row{flex-wrap:wrap}.product-row-copy{min-width:calc(100% - 56px)}.product-workspace .workflow-footer button{flex:none}}

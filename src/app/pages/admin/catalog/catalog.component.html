@@ -5,16 +5,17 @@
 <nav [hidden]="embedded" class="tabs" [attr.aria-label]="text.title">
   @for (section of kinds; track section) { <a dButton variant="secondary" [routerLink]="['/admin/catalog', section]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text[section] }}</a> }
 </nav>
+<div [class.catalog-workspace]="embedded">
 @if(embedded){
   <section class="catalog-create">
-    <header><h2>{{ text[kind] }}</h2><p>{{ text.subtitle }}</p></header>
+    <header><h2>{{ kind==='categories'?(locale==='en'?'Product categories':'Categorías de productos'):text[kind] }}</h2><p>{{ kind==='categories'?(locale==='en'?'Organize categories within a super category.':'Organiza categorías dentro de una súper categoría.'):text.subtitle }}</p></header>
     <form class="inline-create-row" [formGroup]="form" (ngSubmit)="createInline()">
       <fieldset [disabled]="busy()">
-        <label>{{ text.name }}<input class="d-input" formControlName="name" required maxlength="255"></label>
+        @if(kind!=='categories'){<label>{{ text.name }}<input class="d-input" formControlName="name" required maxlength="255"></label>}
         @if(kind==='tax-classes'){<label>{{ text.percentage }}<input class="d-input" formControlName="percentage" required inputmode="decimal"></label>}
         @else {<label>{{ kind==='super-categories'?text.taxClass:text.superCategory }}<select class="d-select" formControlName="parent" required><option value="">{{ text.select }}</option>@for(parent of parents();track parent.id){<option [value]="parent.id">{{ parent.name }}</option>}</select></label>}
-        @if(kind==='categories'){<label>{{ text.description }}<input class="d-input" formControlName="description"></label>}
-        <button dButton type="submit" [disabled]="busy()">{{ text.create }} {{ text[kind] }}</button>
+        @if(kind==='categories'){<label>{{ text.name }}<input class="d-input" formControlName="name" required maxlength="255"></label><label>{{ text.description }}<input class="d-input" formControlName="description"></label>}
+        <button dButton type="submit" [disabled]="busy()"><span aria-hidden="true">+</span> {{ locale==='en'?'Create':'Crear' }} {{ kind==='categories'?(locale==='en'?'category':'categoría'):text[kind] }}</button>
       </fieldset>
     </form>
     @if(form.invalid && form.touched){<p class="d-field-error" role="alert">{{ text.invalid }}</p>}
@@ -29,7 +30,7 @@
       <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text[kind]">
         <table class="d-table"><caption class="d-visually-hidden">{{ text[kind] }}</caption>
           <thead><tr>
-            @if(kind==='categories'){<th>{{ text.superCategory }}</th><th>{{ text.name }}</th><th>{{ text.description }}</th><th>{{ locale==='en'?'Products':'Productos' }}</th>}
+            @if(kind==='categories'){<th>{{ text.superCategory }}</th><th>{{ locale==='en'?'Category':'Categoría' }}</th><th>{{ text.description }}</th><th>{{ locale==='en'?'Products':'Productos' }}</th>}
             @else {<th>{{ text.name }}</th><th>{{ kind==='tax-classes'?text.percentage:text.taxClass }}</th>@if(kind==='super-categories'){<th>{{ text.categories }}</th><th>{{ locale==='en'?'Status':'Estado' }}</th>}}
             <th><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th>
           </tr></thead>
@@ -51,6 +52,7 @@
     } @else { <app-feedback [title]="text.empty" [message]="text.emptyHint" /> }
   </app-panel>
 }
+</div>
 <app-dialog #editor [title]="(selected() ? text.editRecord : text.newRecord) + ' · ' + text[kind]" [closeLabel]="text.close" [busy]="editorState.busy()">
   <app-form-feedback id="catalog-editor-feedback" [state]="editorState" [english]="locale === 'en'" />
   @if (ready()) {

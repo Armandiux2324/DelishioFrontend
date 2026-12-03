@@ -20,10 +20,14 @@ describe('Administrator menu items',()=>{
   fixture=TestBed.createComponent(MenuComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
  });afterEach(()=>session.clear());
  async function create(){await component['openEditor']();component['form'].patchValue({name:' Bread ',category_id:'10',sale_price:'0'});}
- it('shows product cards and initializes the inline recipe editor in the menu workspace',async()=>{
+ it('shows compact product rows and initializes the inline recipe editor in the menu workspace',async()=>{
    fixture.destroy();TestBed.inject(ActivatedRoute).snapshot.data={menuWorkspace:true};
    fixture=TestBed.createComponent(MenuComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
-   expect(fixture.nativeElement.querySelector('.product-card').textContent).toContain('Bread');
+   expect(fixture.nativeElement.querySelector('.product-row').textContent).toContain('Bread');
+   expect(getComputedStyle(fixture.nativeElement.querySelector('.product-row-copy strong')).fontSize).toBe('9px');
+   expect(getComputedStyle(fixture.nativeElement.querySelector('.workflow-form-header h2')).fontSize).toBe('12px');
+   expect(getComputedStyle(fixture.nativeElement.querySelector('#menu-name')).fontSize).toBe('10px');
+   expect(getComputedStyle(fixture.nativeElement.querySelector('.workflow-fields label')).fontSize).toBe('9px');
    expect(fixture.nativeElement.querySelector('.product-editor form')).not.toBeNull();
    expect(fixture.nativeElement.querySelector('dialog').open).toBeFalse();
    component['form'].patchValue({name:'New',category_id:'10',sale_price:'10'});await component['save']();
