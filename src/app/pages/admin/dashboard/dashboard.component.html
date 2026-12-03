@@ -105,7 +105,7 @@
     <!-- RENDIMIENTO + MÉTODOS DE PAGO -->
     <div class="d-row d-row--main">
 
-      <section class="d-card">
+      <section class="d-card d-hours">
         <div class="d-card__head">
           <div>
             <h2 class="d-card__title">{{ text.hours }}</h2>
@@ -164,7 +164,9 @@
 
           <div class="d-axis" aria-hidden="true">
             @for (hour of current.sales_by_hour; track hour.hour; let i = $index) {
-              <span [style.left.%]="i * 100 / (current.sales_by_hour.length - 1)">
+              <span [class.d-axis-major]="i === 0 || i === current.sales_by_hour.length - 1 || i % 12 === 0"
+                [class.d-axis-six]="i % 6 === 0" [class.d-axis-three]="i % 3 === 0"
+                [style.left.%]="i * 100 / (current.sales_by_hour.length - 1)">
                 {{ hour.hour % 12 === 0 ? 12 : hour.hour % 12 }} {{ hour.hour < 12 ? (locale === 'en' ? 'AM' : 'a. m.') : (locale === 'en' ? 'PM' : 'p. m.') }}
               </span>
             }

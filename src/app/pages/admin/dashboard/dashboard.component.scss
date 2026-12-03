@@ -733,3 +733,10 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
     color: $ink;
   }
 }
+.d-hours { container: hourly-sales / inline-size; }
+.d-axis span { display: none; }
+.d-axis span:first-child { display: block; }
+@container hourly-sales (min-width: 120px) { .d-axis span:last-child { display: block; } }
+@container hourly-sales (min-width: 240px) { .d-axis span.d-axis-major { display: block; } }
+@container hourly-sales (min-width: 360px) { .d-axis span.d-axis-six { display: block; } }
+@container hourly-sales (min-width: 800px) { .d-axis span.d-axis-three { display: block; } }

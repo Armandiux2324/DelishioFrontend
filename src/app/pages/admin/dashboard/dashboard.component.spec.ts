@@ -4,6 +4,15 @@ const response=(data:unknown)=>({data:{data}} as never);const payment={transacti
 describe('Administrator dashboard',()=>{let component:DashboardComponent,fixture:ComponentFixture<DashboardComponent>,api:jasmine.SpyObj<ApiService>,session:SessionService;
 beforeEach(async()=>{api=jasmine.createSpyObj<ApiService>('ApiService',['getAdminDashboard','getRestaurantSettings']);api.getAdminDashboard.and.resolveTo(response(data));api.getRestaurantSettings.and.resolveTo(response({currency:'MXN'}));TestBed.configureTestingModule({imports:[AdminModule],providers:[provideRouter([]),{provide:ApiService,useValue:api}]});session=TestBed.inject(SessionService);session.start({access_token:'admin-a',user:{id:1,name:'Admin',user_type:'employee',locale:'es',employee:{role:'admin'}}});fixture=TestBed.createComponent(DashboardComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();});afterEach(()=>{fixture.destroy();session.clear();});
 it('greets the signed-in administrator by name without changing the heading style',()=>{expect(fixture.nativeElement.querySelector('h1.d-title').textContent).toBe('Hola de nuevo, '+session.user!.name);});
+for(const width of [100,120,240,360,420,800,900])it('keeps hour labels apart at chart width '+width,()=>{
+  const chart=fixture.nativeElement.querySelector('.d-hours') as HTMLElement;
+  chart.style.boxSizing='content-box';chart.style.width=width+'px';
+  const labels=Array.from(fixture.nativeElement.querySelectorAll('.d-axis span')) as HTMLElement[];
+  const visible=labels.filter(label=>getComputedStyle(label).display!=='none');
+  expect(visible.length).toBeLessThan(24);expect(visible[0]).toBe(labels[0]);if(width>=120)expect(visible[visible.length-1]).toBe(labels[23]);
+  for(let i=1;i<visible.length;i++)expect(visible[i].getBoundingClientRect().left).toBeGreaterThanOrEqual(visible[i-1].getBoundingClientRect().right);
+  expect(fixture.nativeElement.querySelectorAll('.d-zone').length).toBe(24);
+});
 it('loads today from the server and displays every real breakdown',()=>{expect(api.getAdminDashboard).toHaveBeenCalledOnceWith({period:'today'});expect(component['currency']()).toBe('MXN');expect(fixture.nativeElement.textContent).toContain('Meals');expect(fixture.nativeElement.textContent).toContain('Waiter A');expect(fixture.nativeElement.textContent).toContain('UTC');expect(fixture.nativeElement.querySelectorAll('.d-zone').length).toBe(24);});
 for(const period of ['yesterday','week'] as const)it('sends '+period+' without custom dates',async()=>{component['form'].patchValue({period,from:'2026-01-01',to:'2026-01-02'});component['updateFields']();await component['load']();expect(api.getAdminDashboard.calls.mostRecent().args[0]).toEqual({period});});
 it('sends an inclusive custom range without period or tenant fields',async()=>{component['form'].patchValue({period:'custom',from:'2026-11-01',to:'2026-11-19'});component['updateFields']();await component['load']();expect(api.getAdminDashboard.calls.mostRecent().args[0]).toEqual({from:'2026-11-01',to:'2026-11-19'});});
