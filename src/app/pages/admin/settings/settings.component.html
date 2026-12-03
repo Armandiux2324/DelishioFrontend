@@ -14,20 +14,23 @@
   }
 
   @if (loaded()) {
-    <form class="s-form" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="busy()" [attr.lang]="locale">
+    <div class="s-form" [attr.lang]="locale">
 
       <div class="s-root">
 
-        <!-- PESTAÑAS (radios nativos + CSS: sin estado extra en el TS) -->
+        <!-- PESTAÑAS -->
         <div class="s-tabs" role="radiogroup" [attr.aria-label]="text.title">
           @for (group of groups; track group.title) {
             <input class="s-tabs__input" type="radio" name="settings-tab"
-              [id]="'tab-' + group.title" [checked]="$first">
+              [id]="'tab-' + group.title" [checked]="activeSection() === group.title" (change)="activeSection.set(group.title)">
             <label class="s-tab" [for]="'tab-' + group.title">{{ text[group.title] }}</label>
           }
+          <input class="s-tabs__input" type="radio" name="settings-tab" id="tab-stripe"
+            [checked]="activeSection() === 'stripe'" (change)="activeSection.set('stripe')">
+          <label class="s-tab" for="tab-stripe">Stripe</label>
         </div>
 
-        <div class="s-card">
+        <form class="s-card" [hidden]="activeSection() === 'stripe'" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="busy()">
           <fieldset class="s-fieldset" [disabled]="busy()">
             @for (group of groups; track group.title) {
               <section class="s-panel" [attr.aria-labelledby]="'settings-' + group.title">
@@ -239,10 +242,9 @@
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
             </button>
           </div>
-        </div>
-      </div>
-    </form>
+        </form>
 
+    @if (activeSection() === 'stripe') {
     <!-- STRIPE -->
     <section class="s-card s-stripe" aria-labelledby="settings-stripe-title">
       <div class="s-panel__head">
@@ -253,6 +255,9 @@
         <app-stripe-connect />
       </div>
     </section>
+    }
+      </div>
+    </div>
   }
 </div>
 

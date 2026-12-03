@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { RestaurantSettings } from '../../../services/restaurant-settings.models';
 import { SessionService } from '../../../services/session.service';
@@ -41,13 +41,33 @@ describe('Administrator restaurant settings', () => {
   });
   afterEach(() => session.clear());
 
+  it('loads Stripe only in its own tab and preserves unsaved settings',async()=>{
+    const view=fixture.nativeElement as HTMLElement;
+    expect(view.querySelector('app-stripe-connect')).toBeNull();expect(api.getStripeConnection).not.toHaveBeenCalled();
+    component['form'].controls.name.setValue('Unsaved restaurant');
+    view.querySelector<HTMLInputElement>('#tab-stripe')!.click();fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+    expect(view.querySelector('app-stripe-connect')).not.toBeNull();expect(view.querySelector('app-stripe-connect')?.closest('form')).toBeNull();
+    expect(view.querySelector<HTMLFormElement>('form.s-card')!.hidden).toBeTrue();expect(api.getStripeConnection).toHaveBeenCalledTimes(1);
+    for(const group of component['groups']){
+      view.querySelector<HTMLInputElement>('#tab-'+group.title)!.click();fixture.detectChanges();
+      expect(view.querySelector('app-stripe-connect')).toBeNull();
+    }
+    expect(component['form'].controls.name.value).toBe('Unsaved restaurant');expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
+  });
+
+  for(const callback of ['return','refresh'])it('opens Stripe after onboarding '+callback,async()=>{
+    const route=TestBed.inject(ActivatedRoute);spyOn(route.snapshot.queryParamMap,'get').and.callFake((key:string)=>key==='stripe'?callback:null);
+    const returned=TestBed.createComponent(SettingsComponent);returned.detectChanges();await returned.whenStable();returned.detectChanges();
+    expect(returned.nativeElement.querySelector('#tab-stripe').checked).toBeTrue();expect(returned.nativeElement.querySelector('app-stripe-connect')).not.toBeNull();returned.destroy();
+  });
+
   it('loads all editable fields from the authenticated restaurant', () => {
     expect(api.getRestaurantSettings).toHaveBeenCalledOnceWith();
     expect(component['form'].controls.timezone.value).toBe('America/New_York');
     expect(component['form'].controls.loyalty_factor.disabled).toBeTrue();
     expect(fixture.nativeElement.querySelector('[name=restaurant_id]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[name=stripe_account_id]')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('input,textarea,select').length).toBe(19);
+    expect(fixture.nativeElement.querySelectorAll('form.s-card input,form.s-card textarea,form.s-card select').length).toBe(19);
   });
 
   it('sends only changed editable fields and preserves exact decimal strings', async () => {
@@ -230,7 +250,7 @@ describe('Administrator restaurant settings', () => {
     component['form'].patchValue({currency:'MXN',loyalty_enabled:true,loyalty_factor:.1,loyalty_redeem_value:10}); component['updateToggles']();
     expect(component['loyaltyExample']()).toContain('500 MXN'); expect(component['loyaltyExample']()).toContain('50 puntos');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.loyalty-example').textContent).toContain('50 puntos');
+    expect(fixture.nativeElement.querySelector('[aria-labelledby=settings-loyalty] .s-note').textContent).toContain('50 puntos');
     expect(fixture.nativeElement.textContent).toContain(component['text'].factorHelp);
     expect(fixture.nativeElement.textContent).toContain(component['text'].redemptionHelp);
   });

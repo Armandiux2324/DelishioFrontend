@@ -1,6 +1,6 @@
 import { Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ValidatorFn, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { RestaurantSettingsValues } from '../../../services/restaurant-settings.models';
 import { SessionService } from '../../../services/session.service';
@@ -30,6 +30,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   private readonly api = inject(ApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
+  protected readonly activeSection = signal(['return','refresh'].includes(inject(ActivatedRoute).snapshot.queryParamMap.get('stripe') ?? '') ? 'stripe' : 'general');
   private readonly builder = inject(NonNullableFormBuilder);
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
   protected readonly text = settingsCopy[this.locale];
