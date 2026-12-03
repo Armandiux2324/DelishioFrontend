@@ -1,23 +1,23 @@
 @let english = session.user?.locale === 'en';
 <a class="skip-link" href="#main-content">{{ english ? 'Skip to content' : 'Saltar al contenido' }}</a>
-<div class="shell">
+<div class="shell" [class.menu-open]="menuOpen()" (keydown.escape)="closeMenu()">
   @if (mode === 'admin') {
-    <aside class="sidebar">
+    <aside id="workspace-navigation" class="sidebar" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
       <a class="brand" [routerLink]="session.home" aria-label="Delishio">
         <span class="brand-symbol" aria-hidden="true">D</span><span class="brand-name">Delishio</span>
       </a>
       <p class="nav-caption">{{ english ? 'WORKSPACE' : 'ESPACIO DE TRABAJO' }}</p>
-      <app-navigation [items]="navigation" [english]="english" [label]="english ? 'Main navigation' : 'Navegación principal'" />
+      <app-navigation appearance="drawer" [items]="navigation" [english]="english" [label]="english ? 'Main navigation' : 'Navegación principal'" />
       <app-session-header [area]="area" [sidebar]="true" />
     </aside>
   }
   <div class="workspace">
     <div class="topbar">
       @if (mode === 'admin') {
-        <button dButton variant="ghost" class="menu-toggle" type="button"
-          [attr.aria-label]="english ? 'Open navigation' : 'Abrir navegación'"
-          [attr.aria-controls]="menu.id" [attr.aria-expanded]="menuOpen()"
-          (click)="menu.open(); menuOpen.set(true)">
+        <button dButton variant="ghost" class="menu-toggle" #menuToggle type="button"
+          [attr.aria-label]="menuOpen() ? (english ? 'Close navigation' : 'Cerrar navegación') : (english ? 'Open navigation' : 'Abrir navegación')"
+          aria-controls="workspace-navigation" [attr.aria-expanded]="menuOpen()"
+          (click)="menuOpen.set(!menuOpen())">
           <svg lucideIcon="menu" [size]="22" aria-hidden="true" ></svg>
         </button>
       } @else {
@@ -37,12 +37,3 @@
       [label]="english ? 'Customer navigation' : 'Navegación del cliente'" />
   }
 </div>
-<app-dialog #menu kind="drawer" [title]="english ? 'Navigation' : 'Navegación'"
-  [closeLabel]="english ? 'Close navigation' : 'Cerrar navegación'" (closed)="menuOpen.set(false)">
-  <a class="brand drawer-brand" [routerLink]="session.home" (click)="menu.close()">
-    <span class="brand-symbol" aria-hidden="true">D</span><span class="brand-name">Delishio</span>
-  </a>
-  <app-navigation appearance="drawer" [items]="navigation" [english]="english"
-    [label]="english ? 'Mobile navigation' : 'Navegación móvil'" (followed)="menu.close()" />
-<app-session-header [area]="area" [sidebar]="true" />
-</app-dialog>

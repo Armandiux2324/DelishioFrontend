@@ -44,6 +44,12 @@ describe('Super Admin restaurants', () => {
   });
   afterEach(() => session.clear());
 
+  it('separates the KPI cards from the restaurant directory',()=>{
+    const cards=fixture.nativeElement.querySelector('.rs-kpis') as HTMLElement;
+    const directory=fixture.nativeElement.querySelector('.rs-directory') as HTMLElement;
+    expect(directory.getBoundingClientRect().top-cards.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(20);
+  });
+
   function createForm(): void {
     component['openEditor']();
     component['form'].patchValue({ name: ' New ', address: ' Street ', phone: ' 123 ',

@@ -1,4 +1,4 @@
-import { Component, inject, Input, signal } from '@angular/core';
+import { Component, ElementRef, inject, Input, signal, ViewChild } from '@angular/core';
 import { SessionService } from '../../services/session.service';
 import { NavigationItem } from '../navigation/navigation.component';
 
@@ -18,4 +18,10 @@ export class AppShellComponent {
   @Input({ required: true }) navigation: NavigationItem[] = [];
   protected readonly session = inject(SessionService);
   protected readonly menuOpen = signal(false);
+  @ViewChild('menuToggle') private menuToggle?: ElementRef<HTMLButtonElement>;
+  protected closeMenu(): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    this.menuToggle?.nativeElement.focus();
+  }
 }
