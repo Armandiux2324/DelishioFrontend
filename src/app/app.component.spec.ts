@@ -42,7 +42,7 @@ describe('Delishio routing', () => {
   it('opens the login module from home and protects direct waiter access', async () => {
     const harness = await RouterTestingHarness.create('/');
     expect(TestBed.inject(Router).url).toBe('/login');
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Iniciar sesión');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Bienvenido de nuevo');
     await harness.navigateByUrl('/mesero');
     expect(TestBed.inject(Router).url).toBe('/login');
     await harness.navigateByUrl('/profile');
@@ -122,12 +122,12 @@ describe('Delishio routing', () => {
     const user = { ...waiter.user, employee: { role: 'admin' as const } };
     session.start({ ...waiter, user }); api.getUser.and.resolveTo({ data: user } as AxiosResponse);
     await harness.navigateByUrl('/admin/catalog');
-    expect(TestBed.inject(Router).url).toBe('/admin/catalog/tax-classes');
-    for (const [kind, title] of [['tax-classes', 'Clases de impuesto'], ['super-categories', 'Súper categorías'], ['categories', 'Categorías']]) {
+    expect(TestBed.inject(Router).url).toBe('/admin/menu/tax-classes');
+    for (const [kind, title] of [['tax-classes', 'Impuestos'], ['super-categories', 'Súper categorías'], ['categories', 'Categorías']]) {
       await harness.navigateByUrl('/admin/catalog/' + kind);
-      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(title);
-      expect(harness.routeNativeElement?.querySelector('a[href="/admin/catalog"]')?.getAttribute('aria-current')).toBe('page');
-      expect(harness.routeNativeElement?.querySelector('.tabs a[aria-current="page"]')?.getAttribute('href')).toBe('/admin/catalog/' + kind);
+      expect(harness.routeNativeElement?.querySelector('.workflow-tabs a[aria-current="page"]')?.textContent).toContain(title);
+      expect(harness.routeNativeElement?.querySelector('a[href="/admin/menu"]')?.getAttribute('aria-current')).toBe('page');
+      expect(harness.routeNativeElement?.querySelector('.workflow-tabs a[aria-current="page"]')?.getAttribute('href')).toBe('/admin/menu/' + kind);
     }
   });
 
@@ -136,11 +136,11 @@ describe('Delishio routing', () => {
     session.start(waiter);await harness.navigateByUrl('/admin/inventory');expect(TestBed.inject(Router).url).toBe('/mesero');
     const user={...waiter.user,employee:{role:'admin' as const}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user} as AxiosResponse);
     await harness.navigateByUrl('/admin/inventory');expect(TestBed.inject(Router).url).toBe('/admin/inventory/items');
-    for(const section of ['items','losses']){await harness.navigateByUrl('/admin/inventory/'+section);expect(harness.routeNativeElement?.querySelector('app-inventory')).not.toBeNull();expect(harness.routeNativeElement?.querySelector('a[href="/admin/inventory"]')?.getAttribute('aria-current')).toBe('page');expect(harness.routeNativeElement?.querySelector('.tabs a[aria-current="page"]')?.getAttribute('href')).toBe('/admin/inventory/'+section);}
+    for(const section of ['items','losses']){await harness.navigateByUrl('/admin/inventory/'+section);expect(harness.routeNativeElement?.querySelector('app-inventory')).not.toBeNull();expect(harness.routeNativeElement?.querySelector('a[href="/admin/inventory"]')?.getAttribute('aria-current')).toBe('page');expect(harness.routeNativeElement?.querySelector('.i-tabs a[aria-current="page"]')?.getAttribute('href')).toBe('/admin/inventory/'+section);}
   });
 
  it('protects menu access and opens the page for an Administrator',async()=>{
-  const harness=await RouterTestingHarness.create('/admin/menu');expect(TestBed.inject(Router).url).toBe('/login');session.start(waiter);await harness.navigateByUrl('/admin/menu');expect(TestBed.inject(Router).url).toBe('/mesero');const user={...waiter.user,employee:{role:'admin' as const}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user} as AxiosResponse);await harness.navigateByUrl('/admin/menu');expect(harness.routeNativeElement?.querySelector('app-menu-items')).not.toBeNull();expect(harness.routeNativeElement?.querySelector('a[href="/admin/menu"]')?.getAttribute('aria-current')).toBe('page');
+  const harness=await RouterTestingHarness.create('/admin/menu');expect(TestBed.inject(Router).url).toBe('/login');session.start(waiter);await harness.navigateByUrl('/admin/menu');expect(TestBed.inject(Router).url).toBe('/mesero');const user={...waiter.user,employee:{role:'admin' as const}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user} as AxiosResponse);await harness.navigateByUrl('/admin/menu');expect(harness.routeNativeElement?.querySelector('app-menu-workspace')).not.toBeNull();expect(harness.routeNativeElement?.querySelector('a[href="/admin/menu"]')?.getAttribute('aria-current')).toBe('page');
  });
 
  it('protects the employee page and activates it for an Administrator',async()=>{const harness=await RouterTestingHarness.create('/admin/employees');expect(TestBed.inject(Router).url).toBe('/login');session.start(waiter);await harness.navigateByUrl('/admin/employees');expect(TestBed.inject(Router).url).toBe('/mesero');const user={...waiter.user,employee:{role:'admin' as const}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user} as AxiosResponse);await harness.navigateByUrl('/admin/employees');expect(harness.routeNativeElement?.querySelector('app-employees')).not.toBeNull();expect(harness.routeNativeElement?.querySelector('a[href="/admin/employees"]')?.getAttribute('aria-current')).toBe('page');});

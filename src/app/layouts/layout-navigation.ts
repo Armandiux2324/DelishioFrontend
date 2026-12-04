@@ -10,7 +10,7 @@ export const adminNavigation: NavigationItem[] = [
   { label: { es: 'Inventario y merma', en: 'Inventory and waste' }, icon: 'package', route: '/admin/inventory', exact: false },
   { label: { es: 'Promociones', en: 'Promotions' }, icon: 'tag', route: '/admin/promotions' },
   { label: { es: 'Ventas externas', en: 'External sales' }, icon: 'receipt-text', route: '/admin/external-sales' },
-  { label: { es: 'Caja', en: 'Cash register' }, icon: 'receipt-text', route: '/admin/cash', exact: false },
+  { label: { es: 'Caja y movimientos', en: 'Cash and movements' }, icon: 'receipt-text', route: '/admin/cash', exact: false },
   { label: { es: 'Devoluciones', en: 'Returns' }, icon: 'receipt-text', route: '/admin/returns' },
   { label: { es: 'Turnos', en: 'Shifts' }, icon: 'clock-3', route: '/admin/shifts' },
   { label: { es: 'Empleados', en: 'Employees' }, icon: 'chef-hat', route: '/admin/employees' },
