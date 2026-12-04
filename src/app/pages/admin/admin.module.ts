@@ -1,14 +1,6 @@
 import { MenuWorkspaceComponent } from './menu-workspace/menu-workspace.component';
 import { ReturnsComponent } from './returns/returns.component';
-import { AdminReportsComponent } from './reports/admin-reports.component';
-import { AdminReportDetailComponent } from './reports/admin-report-detail.component';
-import { adminReportKinds } from '../../services/admin-reports.models';
-import { CourtesiesComponent } from './reports/courtesies.component';
-import { ProductsReportComponent } from './reports/products-report.component';
-import { SalesSummaryComponent } from './reports/sales-summary.component';
-import { TaxAssociationsComponent } from './reports/tax-associations.component';
-import { OrdersReportComponent } from './reports/orders-report.component';
-import { PaymentTransactionsComponent } from './reports/payment-transactions.component';
+import { AdminReportsComponent, reportKinds } from './reports/admin-reports.component';
 import '@angular/common/locales/global/es';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ExternalSalesComponent } from '../operations/external-sales.component';
@@ -35,13 +27,6 @@ import { SharedModule } from '../../shared/shared.module';
     MenuWorkspaceComponent,
     ReturnsComponent,
     AdminReportsComponent,
-    AdminReportDetailComponent,
-    CourtesiesComponent,
-    ProductsReportComponent,
-    SalesSummaryComponent,
-    TaxAssociationsComponent,
-    OrdersReportComponent,
-    PaymentTransactionsComponent,
     DashboardComponent,
     AdminLayoutComponent,
     SettingsComponent,
@@ -62,25 +47,12 @@ import { SharedModule } from '../../shared/shared.module';
         path: '',
         component: AdminLayoutComponent,
         children: [
-          {
-            path: 'reports',
+          { path: 'reports', pathMatch: 'full', redirectTo: 'reports/payment-transactions' },
+          ...reportKinds.map((report) => ({
+            path: 'reports/' + report,
             component: AdminReportsComponent,
-            children: [
-              { path: '', pathMatch: 'full', redirectTo: 'payment-transactions' },
-              { path: 'menu-audit', pathMatch: 'full', redirectTo: '/admin/menu/audit' },
-              { path: 'payment-transactions', component: PaymentTransactionsComponent },
-              { path: 'orders', component: OrdersReportComponent },
-              { path: 'tax-associations', component: TaxAssociationsComponent },
-              { path: 'sales-summary', component: SalesSummaryComponent },
-              { path: 'products', component: ProductsReportComponent },
-              { path: 'courtesies', component: CourtesiesComponent },
-              ...adminReportKinds.map((report) => ({
-                path: report,
-                component: AdminReportDetailComponent,
-                data: { report },
-              })),
-            ],
-          },
+            data: { report },
+          })),
           { path: '', component: DashboardComponent },
           { path: 'external-sales', component: ExternalSalesComponent },
           { path: 'returns', component: ReturnsComponent },
@@ -110,8 +82,8 @@ import { SharedModule } from '../../shared/shared.module';
               { path: 'products', component: MenuComponent, data: { menuWorkspace: true } },
               {
                 path: 'audit',
-                component: AdminReportDetailComponent,
-                data: { report: 'menu-audit' },
+                component: AdminReportsComponent,
+                data: { report: 'menu-audit', menuWorkspace: true },
               },
             ],
           },

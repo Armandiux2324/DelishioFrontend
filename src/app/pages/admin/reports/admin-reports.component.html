@@ -1,22 +1,642 @@
-<details class="report-selector" #reportMenu>
-  <summary class="report-selector__heading">
-    {{ english ? 'Reports' : 'Reportes' }} · {{ currentTitle() }}
-  </summary>
+<header class="section-heading" *ngIf="!menuWorkspace">
+  <div>
+    <p class="eyebrow">
+      {{ reports.length }}
+      {{ english ? 'REPORTS · RESTAURANT DATA' : 'INFORMES · DATOS DEL RESTAURANTE' }}
+    </p>
+    <h1>{{ english ? 'Reports center' : 'Centro de reportes' }}</h1>
+  </div>
+  <button class="outline-button" type="button" [disabled]="busy() || !result" (click)="download()">
+    <svg
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </svg>
+    {{
+      exportState.busy()
+        ? english
+          ? 'Exporting…'
+          : 'Exportando…'
+        : english
+          ? 'Export XLSX'
+          : 'Exportar a XLSX'
+    }}
+  </button>
+</header>
 
-  <nav class="report-selector__options" [attr.aria-label]="english ? 'Reports' : 'Reportes'">
-    @for (report of reports; track report.path) {
-      <a
-        class="d-button report-selector__link"
-        data-variant="secondary"
-        [routerLink]="'/admin/reports/' + report.path"
-        routerLinkActive="current"
-        ariaCurrentWhenActive="page"
-        (click)="reportMenu.open = false"
+<section class="surface report-workspace" [attr.aria-label]="label(definition.title)">
+  <div class="report-picker" *ngIf="!menuWorkspace">
+    <label for="report-kind">
+      {{ english ? 'Report' : 'Reporte' }}
+      <select
+        id="report-kind"
+        [formControl]="reportControl"
+        (change)="changeReport(reportControl.value)"
       >
-        {{ report.title[english ? 1 : 0] }}
-      </a>
-    }
-  </nav>
-</details>
+        <option *ngFor="let report of reports" [value]="report">
+          {{ label(definitions[report].title) }}
+        </option>
+      </select>
+    </label>
+    <span class="report-picker-count">
+      {{ reports.length }} {{ english ? 'reports available' : 'reportes disponibles' }}
+    </span>
+  </div>
 
-<router-outlet />
+  <header class="audit-heading" *ngIf="menuWorkspace">
+    <div>
+      <h2 id="audit-heading">{{ english ? 'Menu change log' : 'Registro de cambios del menú' }}</h2>
+      <p>
+        {{
+          english
+            ? 'History of actions performed by the team.'
+            : 'Historial de acciones realizadas por el equipo.'
+        }}
+      </p>
+    </div>
+    <button
+      class="outline-button"
+      type="button"
+      [disabled]="busy() || !result"
+      (click)="download()"
+    >
+      {{ english ? 'Export XLSX' : 'Exportar XLSX' }}
+    </button>
+  </header>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="load()"
+    [attr.aria-busy]="state.busy()"
+    aria-describedby="report-feedback"
+  >
+    <fieldset class="report-filters" [disabled]="busy()">
+      <legend class="visually-hidden">
+        {{ english ? 'Report filters' : 'Filtros del reporte' }}
+      </legend>
+      <label for="report-order-type" *ngIf="kind === 'orders'">
+        {{ english ? 'Order type' : 'Tipo de órdenes' }}
+        <select id="report-order-type" formControlName="type">
+          <option *ngFor="let type of orderTypes" [value]="type">{{ orderTypeName(type) }}</option>
+        </select>
+      </label>
+      <ng-container *ngIf="hasDates()">
+        <label for="report-from">
+          {{ english ? 'Start date' : 'Fecha inicial' }}
+          <input
+            id="report-from"
+            type="date"
+            formControlName="from"
+            required
+            [attr.aria-invalid]="
+              (form.controls.from.touched && form.controls.from.invalid) ||
+              !!state.error()?.fields?.['from']
+            "
+          />
+        </label>
+        <label for="report-to">
+          {{ english ? 'End date' : 'Fecha final' }}
+          <input
+            id="report-to"
+            type="date"
+            formControlName="to"
+            required
+            [attr.aria-invalid]="
+              (form.controls.to.touched && (form.controls.to.invalid || form.hasError('range'))) ||
+              !!state.error()?.fields?.['to']
+            "
+          />
+        </label>
+      </ng-container>
+      <ng-container *ngIf="kind === 'sales-summary'">
+        <label for="report-from-time">
+          {{ english ? 'Start time' : 'Hora inicial' }}
+          <input
+            id="report-from-time"
+            type="time"
+            formControlName="from_time"
+            aria-describedby="report-time-hint"
+            [attr.aria-invalid]="
+              form.controls.from_time.touched &&
+              (form.controls.from_time.invalid ||
+                form.hasError('timePair') ||
+                form.hasError('timeRange'))
+            "
+          />
+        </label>
+        <label for="report-to-time">
+          {{ english ? 'End time' : 'Hora final' }}
+          <input
+            id="report-to-time"
+            type="time"
+            formControlName="to_time"
+            aria-describedby="report-time-hint"
+            [attr.aria-invalid]="
+              form.controls.to_time.touched &&
+              (form.controls.to_time.invalid ||
+                form.hasError('timePair') ||
+                form.hasError('timeRange'))
+            "
+          />
+        </label>
+      </ng-container>
+      <label for="report-employee" *ngIf="hasEmployeeFilter()">
+        {{ english ? 'Employee' : 'Empleado' }}
+        <ng-container *ngIf="kind === 'menu-audit'; else employeeSelect">
+          <input
+            id="report-employee"
+            type="number"
+            min="1"
+            step="1"
+            formControlName="employee_id"
+            list="report-employee-options"
+            aria-describedby="report-historical-hint"
+            [attr.aria-invalid]="
+              (form.controls.employee_id.touched && form.controls.employee_id.invalid) ||
+              !!state.error()?.fields?.['employee_id']
+            "
+          />
+          <datalist id="report-employee-options">
+            <option
+              *ngFor="let employee of employees"
+              [value]="employee.user_id"
+              [label]="employee.name"
+            ></option>
+          </datalist>
+        </ng-container>
+        <ng-template #employeeSelect>
+          <select
+            id="report-employee"
+            formControlName="employee_id"
+            [attr.aria-invalid]="!!state.error()?.fields?.['employee_id']"
+          >
+            <option [ngValue]="null">{{ english ? 'All' : 'Todos' }}</option>
+            <option *ngFor="let employee of employees" [ngValue]="employee.user_id">
+              {{ employee.name }} · {{ roleName(employee.role) }}
+            </option>
+          </select>
+        </ng-template>
+      </label>
+      <label for="report-role" *ngIf="hasRoleFilter()">
+        {{ english ? 'Role' : 'Rol' }}
+        <select
+          id="report-role"
+          formControlName="role"
+          [attr.aria-invalid]="!!state.error()?.fields?.['role']"
+        >
+          <option value="">{{ english ? 'All' : 'Todos' }}</option>
+          <option *ngFor="let role of roles" [value]="role">{{ roleName(role) }}</option>
+        </select>
+      </label>
+      <label for="report-lookup" *ngIf="lookupKey() as key">
+        {{ lookupLabel() }}
+        <ng-container *ngIf="kind === 'sales-summary'; else historicalLookup">
+          <select
+            id="report-lookup"
+            [formControlName]="key"
+            [attr.aria-invalid]="!!state.error()?.fields?.[key]"
+          >
+            <option [ngValue]="null">{{ english ? 'All' : 'Todas' }}</option>
+            <option *ngFor="let option of options" [ngValue]="option.id">{{ option.name }}</option>
+          </select>
+        </ng-container>
+        <ng-template #historicalLookup>
+          <input
+            id="report-lookup"
+            type="number"
+            min="1"
+            step="1"
+            [formControlName]="key"
+            list="report-lookup-options"
+            aria-describedby="report-historical-hint"
+            [attr.aria-invalid]="
+              (form.controls[key].touched && form.controls[key].invalid) ||
+              !!state.error()?.fields?.[key]
+            "
+          />
+          <datalist id="report-lookup-options">
+            <option
+              *ngFor="let option of options"
+              [value]="option.id"
+              [label]="option.name"
+            ></option>
+          </datalist>
+        </ng-template>
+      </label>
+      <ng-container *ngIf="kind === 'products'">
+        <label for="report-super-category">
+          {{ english ? 'Super category' : 'Súper categoría' }}
+          <select
+            id="report-super-category"
+            formControlName="super_category_id"
+            (change)="changeSuperCategory()"
+            [attr.aria-invalid]="!!state.error()?.fields?.['super_category_id']"
+          >
+            <option [ngValue]="null">{{ english ? 'All' : 'Todas' }}</option>
+            <option *ngFor="let category of superCategories" [ngValue]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </label>
+        <label for="report-category">
+          {{ english ? 'Category' : 'Categoría' }}
+          <select
+            id="report-category"
+            formControlName="category_id"
+            [attr.aria-invalid]="!!state.error()?.fields?.['category_id']"
+          >
+            <option [ngValue]="null">{{ english ? 'All' : 'Todas' }}</option>
+            <option *ngFor="let category of visibleCategories()" [ngValue]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </label>
+        <label for="report-modifier">
+          {{ english ? 'Modifier' : 'Modificador' }}
+          <input
+            id="report-modifier"
+            type="text"
+            maxlength="255"
+            formControlName="modifier"
+            [attr.aria-invalid]="
+              (form.controls.modifier.touched && form.controls.modifier.invalid) ||
+              !!state.error()?.fields?.['modifier']
+            "
+          />
+        </label>
+      </ng-container>
+      <button class="primary-button" type="submit" [disabled]="busy()">
+        {{
+          state.busy()
+            ? english
+              ? 'Generating…'
+              : 'Generando…'
+            : english
+              ? 'Generate report'
+              : 'Generar reporte'
+        }}
+        <span aria-hidden="true">↗</span>
+      </button>
+    </fieldset>
+    <p class="filter-hint" id="report-time-hint" *ngIf="kind === 'sales-summary'">
+      {{
+        english
+          ? 'Optional: enter both times. The time window applies to every day in the period; the end time must be on or after the start time.'
+          : 'Horario opcional: indica ambas horas. Se aplica a cada día del periodo; la hora final debe ser igual o posterior a la inicial.'
+      }}
+    </p>
+    <p
+      class="filter-hint"
+      id="report-historical-hint"
+      *ngIf="kind === 'menu-audit' || (lookupKey() && kind !== 'sales-summary')"
+    >
+      {{
+        english
+          ? 'Optional. Choose a suggestion or enter a historical ID; leave blank for all.'
+          : 'Opcional. Elige una sugerencia o introduce un ID histórico; deja vacío para todos.'
+      }}
+    </p>
+    <p class="filter-hint" *ngIf="kind === 'products'">
+      {{
+        english
+          ? 'Modifier: partial text, case insensitive; up to 255 characters.'
+          : 'Modificador: texto parcial, sin distinguir mayúsculas; hasta 255 caracteres.'
+      }}
+    </p>
+    <p class="validation" role="alert" *ngIf="form.invalid && form.touched">
+      {{
+        english
+          ? 'Check the filters: valid dates and times in order, positive integer IDs and a modifier of up to 255 characters.'
+          : 'Revisa los filtros: fechas y horas válidas en orden, identificadores enteros positivos y modificador de hasta 255 caracteres.'
+      }}
+    </p>
+  </form>
+
+  <div class="report-feedback" id="report-feedback" aria-live="polite">
+    <p class="workflow-warning" role="alert" *ngIf="state.error() as error">{{ error.message }}</p>
+    <ul class="validation" *ngIf="state.error()">
+      <li *ngFor="let message of fieldErrors()">{{ message }}</li>
+    </ul>
+    <p class="workflow-warning" role="alert" *ngIf="exportState.error() as error">
+      {{ error.message }}
+    </p>
+    <p class="success-message" role="status" *ngIf="exportState.success()">
+      {{ exportState.success() }}
+    </p>
+    <p class="filter-hint" role="status" *ngIf="lookupState.busy()">
+      {{ english ? 'Loading filter options…' : 'Cargando opciones de filtros…' }}
+    </p>
+    <div class="workflow-warning" role="alert" *ngIf="lookupState.error() as error">
+      <p>{{ error.message }}</p>
+      <button class="outline-button" type="button" [disabled]="busy()" (click)="loadLookups()">
+        {{ english ? 'Retry loading options' : 'Reintentar carga de opciones' }}
+      </button>
+    </div>
+    <p class="filter-hint" role="status" *ngIf="result && state.error()">
+      {{
+        english
+          ? 'Showing the last successful report.'
+          : 'Se conserva el último reporte consultado correctamente.'
+      }}
+    </p>
+  </div>
+
+  <div class="report-summary" *ngIf="!menuWorkspace">
+    <article class="stat-card">
+      <span class="stat-label">{{ label(primaryMetric().label) }}</span>
+      <strong class="stat-value">{{ result ? cell(result.totals, primaryMetric()) : '—' }}</strong>
+      <span class="inventory-hint">
+        {{ english ? 'Server report total' : 'Total del reporte' }}
+      </span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">{{ english ? 'Report rows' : 'Filas del reporte' }}</span>
+      <strong class="stat-value">{{ result ? rowCount() : '—' }}</strong>
+      <span class="inventory-hint">
+        {{
+          result
+            ? english
+              ? 'Generated result'
+              : 'Resultado generado'
+            : english
+              ? 'Run the report to view data'
+              : 'Genera el reporte para ver los datos'
+        }}
+      </span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">{{ english ? 'Applied filters' : 'Filtros aplicados' }}</span>
+      <strong class="stat-value">{{ result ? filterCount() : '—' }}</strong>
+      <span class="inventory-hint">
+        {{ english ? 'From the displayed query' : 'De la consulta mostrada' }}
+      </span>
+    </article>
+  </div>
+
+  <ng-container *ngIf="result as current; else reportPrompt">
+    <p class="applied-filters">{{ appliedFilters() }}</p>
+    <p class="filter-hint" *ngIf="current.note">{{ current.note }}</p>
+    <dl class="report-totals" *ngIf="!menuWorkspace">
+      <div *ngFor="let metric of definition.totals">
+        <dt>{{ label(metric.label) }}</dt>
+        <dd>{{ cell(current.totals, metric) }}</dd>
+      </div>
+    </dl>
+    <div class="workflow-loading" role="status" *ngIf="state.busy()">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      {{ english ? 'Preparing report…' : 'Preparando reporte…' }}
+    </div>
+    <section
+      class="workflow-table report-results"
+      *ngFor="let table of current.tables; let first = first"
+      [attr.aria-label]="label(table.title)"
+    >
+      <div class="workflow-table-top">
+        <div>
+          <h2 [id]="first ? 'report-heading' : null">{{ label(table.title) }}</h2>
+          <p>
+            {{
+              english
+                ? 'Generated report · export all results to XLSX'
+                : 'Reporte generado · exporta todos los resultados a XLSX'
+            }}
+          </p>
+        </div>
+        <label class="order-employee-filter" *ngIf="kind === 'orders'">
+          {{ english ? 'Waiter on this page' : 'Mesero en esta página' }}
+          <select
+            #pageEmployee
+            id="report-page-employee"
+            [value]="orderEmployee"
+            (change)="filterOrderEmployee(pageEmployee.value)"
+          >
+            <option value="all">{{ english ? 'All' : 'Todos' }}</option>
+            <option *ngFor="let employee of orderEmployees()" [value]="employee">
+              {{ employeeName(employee) }}
+            </option>
+          </select>
+        </label>
+        <label class="workflow-search" *ngIf="first">
+          <svg
+            viewBox="0 0 24 24"
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4.5 4.5" />
+          </svg>
+          <span class="visually-hidden">
+            {{ english ? 'Search report results' : 'Buscar en resultados' }}
+          </span>
+          <input
+            #reportSearch
+            type="search"
+            [value]="query"
+            (input)="search(reportSearch.value)"
+            [placeholder]="
+              table.serverPaged
+                ? english
+                  ? 'Search this page'
+                  : 'Buscar en esta página'
+                : english
+                  ? 'Search results'
+                  : 'Buscar en resultados'
+            "
+          />
+        </label>
+      </div>
+      <div class="table-scroll" tabindex="0" [attr.aria-label]="label(table.title)">
+        <table>
+          <caption class="visually-hidden">{{ label(table.title) }}</caption>
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                *ngFor="let column of table.columns"
+                [class.numeric-cell]="column.format === 'money' || column.format === 'money4'"
+              >
+                {{ label(column.label) }}
+              </th>
+              <th scope="col" *ngIf="kind === 'orders'">
+                <span class="visually-hidden">{{ english ? 'Actions' : 'Acciones' }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of visibleRows(table)">
+              <td
+                *ngFor="let column of table.columns"
+                [class.numeric-cell]="column.format === 'money' || column.format === 'money4'"
+              >
+                <pre *ngIf="column.format === 'json'; else plainCell">{{ cell(row, column) }}</pre>
+                <ng-template #plainCell>{{ cell(row, column) }}</ng-template>
+              </td>
+              <td *ngIf="kind === 'orders'">
+                <button
+                  class="text-button"
+                  type="button"
+                  [disabled]="busy()"
+                  (click)="showOrder(row)"
+                  [attr.aria-label]="(english ? 'View order #' : 'Ver orden #') + row['id']"
+                >
+                  {{ english ? 'View details' : 'Ver detalle' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="workflow-empty" role="status" *ngIf="!filteredRows(table).length">
+        <strong>
+          {{
+            query.trim()
+              ? english
+                ? 'No search results'
+                : 'No hay resultados para esta búsqueda'
+              : english
+                ? 'No records match these filters'
+                : 'No hay registros para estos filtros'
+          }}
+        </strong>
+        <span>
+          {{
+            query.trim()
+              ? english
+                ? 'Try another term.'
+                : 'Prueba con otro término.'
+              : english
+                ? 'Choose another period or adjust the filters.'
+                : 'Elige otro periodo o ajusta los filtros.'
+          }}
+        </span>
+      </div>
+      <footer class="workflow-pagination">
+        <span>
+          {{ tableCount(table) }} {{ english ? 'records · Page' : 'registros · Página' }}
+          {{ table.page }} {{ english ? 'of' : 'de' }} {{ lastPage(table) }}
+        </span>
+        <div>
+          <button
+            type="button"
+            [disabled]="busy() || table.page <= 1"
+            (click)="page(table, table.page - 1)"
+            [attr.aria-label]="english ? 'Previous page' : 'Página anterior'"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            [disabled]="busy() || table.page >= lastPage(table)"
+            (click)="page(table, table.page + 1)"
+            [attr.aria-label]="english ? 'Next page' : 'Página siguiente'"
+          >
+            ›
+          </button>
+        </div>
+      </footer>
+    </section>
+    <p class="filter-hint" *ngIf="!current.tables.length">
+      {{
+        english
+          ? 'This report presents summary indicators without individual rows.'
+          : 'Este reporte presenta indicadores de resumen sin filas individuales.'
+      }}
+    </p>
+  </ng-container>
+
+  <ng-template #reportPrompt>
+    <div class="workflow-empty" role="status">
+      <span class="loading-spinner" aria-hidden="true" *ngIf="state.busy()"></span>
+      <h2 id="report-heading">{{ label(definition.title) }}</h2>
+      <span>
+        {{
+          state.busy()
+            ? english
+              ? 'Preparing report…'
+              : 'Preparando reporte…'
+            : hasDates()
+              ? english
+                ? 'Choose a date range and generate the report.'
+                : 'Selecciona un rango de fechas y genera el reporte.'
+              : english
+                ? 'Generate the report to view current data.'
+                : 'Genera el reporte para consultar los datos actuales.'
+        }}
+      </span>
+    </div>
+  </ng-template>
+  <p class="report-footer-note">
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M8 3v4M16 3v4M3 10h18" />
+    </svg>
+    <span>
+      {{ label(definition.hint) }}
+      {{
+        english
+          ? 'XLSX uses the displayed report filters, regardless of pending form edits or search text.'
+          : 'El XLSX conserva los filtros del reporte mostrado, aunque edites el formulario o busques en la tabla.'
+      }}
+    </span>
+  </p>
+</section>
+
+<dialog
+  #orderDialog
+  class="order-dialog"
+  aria-labelledby="order-detail-title"
+  (close)="selectedOrder = null"
+>
+  <header>
+    <div>
+      <p class="eyebrow">{{ english ? 'ORDER DETAILS' : 'DETALLE DE ORDEN' }}</p>
+      <h2 id="order-detail-title">{{ english ? 'Order' : 'Orden' }} #{{ selectedOrder?.id }}</h2>
+    </div>
+    <button
+      class="dialog-close"
+      type="button"
+      (click)="closeOrder()"
+      [attr.aria-label]="english ? 'Close' : 'Cerrar'"
+    >
+      ×
+    </button>
+  </header>
+  <dl>
+    <div *ngFor="let detail of orderDetails">
+      <dt>{{ detail.label }}</dt>
+      <dd>{{ detail.value }}</dd>
+    </div>
+  </dl>
+  <a
+    class="outline-button"
+    *ngIf="canReturnOrder()"
+    routerLink="/admin/returns"
+    [queryParams]="{ order: selectedOrder?.id }"
+  >
+    {{ english ? 'Record line item return' : 'Registrar devolución por partida' }}
+  </a>
+  <button class="primary-button" type="button" (click)="closeOrder()">
+    {{ english ? 'Close' : 'Cerrar' }}
+  </button>
+</dialog>
