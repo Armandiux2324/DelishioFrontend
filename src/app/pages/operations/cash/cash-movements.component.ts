@@ -1,19 +1,19 @@
 import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { ApiService } from '../../../services/api.service';
 import {
   CashMovement,
   CashMovementPayload,
   CashMovementType,
   CashReason,
   CashRegister,
-} from '../../services/operations.models';
-import { Employee } from '../../services/employee.models';
-import { SessionService } from '../../services/session.service';
-import { DialogComponent } from '../../shared/dialog/dialog.component';
-import { ApiFormState } from '../../shared/forms/api-form-state';
-import { operationDate, operationsCopy } from './operations-copy';
+} from '../../../services/operations.models';
+import { Employee } from '../../../services/employee.models';
+import { SessionService } from '../../../services/session.service';
+import { DialogComponent } from '../../../shared/dialog/dialog.component';
+import { ApiFormState } from '../../../shared/forms/api-form-state';
+import { operationDate, operationsCopy } from '../operations-copy';
 const validDate = (control: AbstractControl) => {
   if (!control.value) return null;
   const d = new Date(control.value + 'T00:00:00Z');

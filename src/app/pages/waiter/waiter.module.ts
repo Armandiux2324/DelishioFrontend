@@ -1,12 +1,12 @@
-import {ExternalSalesComponent} from '../operations/external-sales.component';
+import {ExternalSalesComponent} from '../operations/external-sales/external-sales.component';
 import '@angular/common/locales/global/es';
 import { CheckoutComponent } from './orders/checkout.component';
 import { AdjustmentsComponent } from './orders/adjustments.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { OrdersComponent } from './orders/orders.component';
 import { OperationsModule } from '../operations/operations.module';
-import { ShiftsComponent } from '../operations/shifts.component';
-import { CashRegistersComponent } from '../operations/cash-registers.component';
+import { ShiftsComponent } from '../operations/shifts/shifts.component';
+import { CashRegistersComponent } from '../operations/cash/cash-registers.component';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';

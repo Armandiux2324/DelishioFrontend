@@ -1,6 +1,6 @@
 import { QueueComponent } from './queue.component';
 import { OperationsModule } from '../operations/operations.module';
-import { ShiftsComponent } from '../operations/shifts.component';
+import { ShiftsComponent } from '../operations/shifts/shifts.component';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';

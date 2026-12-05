@@ -1,12 +1,12 @@
 import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ApiService } from '../../services/api.service';
-import { CashRegister } from '../../services/operations.models';
-import { SessionService } from '../../services/session.service';
-import { DialogComponent } from '../../shared/dialog/dialog.component';
-import { ApiFormState } from '../../shared/forms/api-form-state';
-import { operationDate, operationsCopy } from './operations-copy';
+import { ApiService } from '../../../services/api.service';
+import { CashRegister } from '../../../services/operations.models';
+import { SessionService } from '../../../services/session.service';
+import { DialogComponent } from '../../../shared/dialog/dialog.component';
+import { ApiFormState } from '../../../shared/forms/api-form-state';
+import { operationDate, operationsCopy } from '../operations-copy';
 @Component({
   selector: 'app-cash-registers',
   standalone: false,

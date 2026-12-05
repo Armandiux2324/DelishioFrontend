@@ -2,11 +2,11 @@
 import {Component,inject,OnDestroy,OnInit,signal,ViewChild} from '@angular/core';
 import {AbstractControl,NonNullableFormBuilder,Validators} from '@angular/forms';
 import {Router} from '@angular/router';
-import {ApiService} from '../../services/api.service';
-import {SessionService} from '../../services/session.service';
-import {ExternalPlatform,ExternalSale,ExternalSaleInput} from '../../services/external-platform-sale.models';
-import {ApiFormState} from '../../shared/forms/api-form-state';
-import {DialogComponent} from '../../shared/dialog/dialog.component';
+import {ApiService} from '../../../services/api.service';
+import {SessionService} from '../../../services/session.service';
+import {ExternalPlatform,ExternalSale,ExternalSaleInput} from '../../../services/external-platform-sale.models';
+import {ApiFormState} from '../../../shared/forms/api-form-state';
+import {DialogComponent} from '../../../shared/dialog/dialog.component';
 import {externalSalesCopy} from './external-sales-copy';
 const decimal=/^\d+(?:\.\d{1,2})?$/;
 const money=(min:number)=>[Validators.required,Validators.pattern(decimal),Validators.min(min),Validators.max(99999999.99)];
