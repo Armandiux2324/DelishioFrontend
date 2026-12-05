@@ -14,7 +14,7 @@ import {ChefQueuePage,ChefQueueItem,PreparationStatus} from './chef-queue.models
 import {CheckoutInput,CheckoutQuote} from './waiter-order.models';
 import {DiscountInput,ExemptionInput,CancellationInput} from './waiter-order.models';
 import { CreateWaiterOrder, OrderItemInput, WaiterOrder, WaiterOrdersPage } from './waiter-order.models';
-import { CashMovement, CashMovementPayload, CashRegister, OperationsPage, WorkShift, WorkShiftSummary } from './operations.models';
+import { CashMovement, CashMovementPayload, CashRegister, OperationsPage, WorkShift, WorkShiftSummary, CashWorkspace, CashPrebillsPage } from './operations.models';
 import { AdminCustomer, AdminPage, Promotion, PromotionPayload } from './customer-promotion.models';
 import { Employee, EmployeeCreate, EmployeeCreated, EmployeePage, EmployeeUpdate } from './employee.models';
 import { MenuItem, MenuItemPayload, MenuItemsPage } from './menu-item.models';
@@ -153,6 +153,8 @@ export class ApiService {
   clockIn() { return this.client.post<{data:WorkShift}>('/work-shifts', {}, this.auth()); }
   clockOut(id: number) { return this.client.post<{data:WorkShift}>('/work-shifts/' + id + '/clock-out', {}, this.auth()); }
   getCashRegisters(page = 1) { return this.client.get<OperationsPage<CashRegister>>('/cash-registers', { ...this.auth(), params: { page } }); }
+  getCashWorkspace() { return this.client.get<{data:CashWorkspace}>('/admin/cash-workspace', this.auth()); }
+  getCashPrebills(page = 1) { return this.client.get<CashPrebillsPage>('/admin/cash-prebills', { ...this.auth(), params: { page } }); }
   getCashRegister(id: number) { return this.client.get<{data:CashRegister}>('/cash-registers/' + id, this.auth()); }
   openCashRegister(opening_amount: string) { return this.client.post<{data:CashRegister}>('/cash-registers', {opening_amount}, this.auth()); }
   closeCashRegister(id: number, counted_cash: string) { return this.client.post<{data:CashRegister}>('/cash-registers/' + id + '/close', {counted_cash}, this.auth()); }

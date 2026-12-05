@@ -22,3 +22,10 @@ button, input, select, textarea { font-family: inherit; }
   html { color-scheme: light; }
   body { background: #fff; color: #111827; }
 }
+
+@media print {
+  body:has(app-cash-prebills .receipt) * { visibility: hidden; }
+  body:has(app-cash-prebills .receipt) app-cash-prebills .receipt,
+  body:has(app-cash-prebills .receipt) app-cash-prebills .receipt * { visibility: visible; }
+  body:has(app-cash-prebills .receipt) app-cash-prebills .receipt { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; }
+}

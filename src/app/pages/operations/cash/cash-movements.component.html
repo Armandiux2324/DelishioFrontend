@@ -15,10 +15,6 @@
       </svg>
       {{ text.refresh }}
     </button>
-    <button class="primary-button" type="button" [disabled]="busy()" (click)="open()">
-      <span aria-hidden="true">+</span>
-      {{ text.register }}
-    </button>
   </div>
 </header>
 <nav
@@ -26,10 +22,13 @@
   [attr.aria-label]="locale === 'en' ? 'Cash and movements views' : 'Vistas de caja y movimientos'"
 >
   <a routerLink="/admin/cash/registers" routerLinkActive="active" ariaCurrentWhenActive="page">
-    {{ text.cash }}
+    {{ text.cashTab }}
   </a>
   <a routerLink="/admin/cash/movements" routerLinkActive="active" ariaCurrentWhenActive="page">
-    {{ text.movements }}
+    {{ text.movementTab }}
+  </a>
+  <a routerLink="/admin/cash/prebills" routerLinkActive="active" ariaCurrentWhenActive="page">
+    {{ text.prebills }}
   </a>
 </nav>
 <p class="notice" role="status" *ngIf="notice()">{{ notice() }}</p>
@@ -40,9 +39,15 @@
   *ngIf="!loadState.busy() && !loadState.error()"
   aria-labelledby="movement-table-title"
 >
-  <header class="table-heading">
-    <h2 id="movement-table-title">{{ text.movements }}</h2>
-    <p>{{ text.movementHint }}</p>
+  <header class="table-heading movement-heading">
+    <div>
+      <h2 id="movement-table-title">{{ text.movementTab }}</h2>
+      <p>{{ text.movementHint }}</p>
+    </div>
+    <button class="primary-button" type="button" [disabled]="busy()" (click)="open()">
+      <span aria-hidden="true">+</span>
+      {{ text.register }}
+    </button>
   </header>
   <div
     class="table-scroll"
@@ -58,6 +63,7 @@
           <th scope="col">{{ text.type }}</th>
           <th scope="col" class="numeric-cell">{{ text.amount }}</th>
           <th scope="col">{{ text.reason }}</th>
+          <th scope="col">{{ text.registeredBy }}</th>
           <th scope="col">{{ text.date }}</th>
           <th scope="col">
             <span class="visually-hidden">{{ text.detail }}</span>
@@ -74,6 +80,7 @@
           </td>
           <td class="numeric-cell">{{ movement.amount }}</td>
           <td>{{ movement.reason ? text.reasons[movement.reason] : '—' }}</td>
+          <td>{{ movement.registered_by_employee_name || text.unknownEmployee }}</td>
           <td>{{ date(movement.created_at, locale) }}</td>
           <td class="row-actions">
             <button
@@ -127,6 +134,7 @@
 <app-dialog
   #editor
   class="cash-dialog"
+  kind="drawer"
   [title]="text.register"
   [closeLabel]="text.close"
   [busy]="actionState.busy()"
@@ -138,6 +146,7 @@
   ></app-form-feedback>
   <ng-container *ngIf="ready()">
     <p class="form-description">{{ text.movementHint }}</p>
+    <p class="form-help">{{ text.registeredBy }}: {{ session.user?.name }}</p>
     <p class="form-warning" role="status" *ngIf="!registers().length">{{ text.noCash }}</p>
     <form
       class="cash-form"
@@ -351,7 +360,7 @@
     </div>
     <div>
       <dt>{{ text.registeredBy }}</dt>
-      <dd>#{{ movement.registered_by_employee_id }}</dd>
+      <dd>{{ movement.registered_by_employee_name || text.unknownEmployee }}</dd>
     </div>
     <div>
       <dt>{{ text.date }}</dt>

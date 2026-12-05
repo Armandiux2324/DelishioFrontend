@@ -1,3 +1,4 @@
+import { CashPrebillsComponent } from '../operations/cash/cash-prebills.component';
 import { MenuWorkspaceComponent } from './menu-workspace/menu-workspace.component';
 import { ReturnsComponent } from './returns/returns.component';
 import { AdminReportsComponent, reportKinds } from './reports/admin-reports.component';
@@ -64,6 +65,7 @@ import { SharedModule } from '../../shared/shared.module';
               { path: '', pathMatch: 'full', redirectTo: 'registers' },
               { path: 'registers', component: CashRegistersComponent },
               { path: 'movements', component: CashMovementsComponent },
+              { path: 'prebills', component: CashPrebillsComponent },
             ],
           },
           { path: 'customers', component: CustomersComponent },

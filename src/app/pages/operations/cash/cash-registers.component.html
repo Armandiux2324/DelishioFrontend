@@ -23,7 +23,13 @@
       </svg>
       {{ text.refresh }}
     </button>
-    <button class="primary-button" type="button" [disabled]="busy()" (click)="open()">
+    <button
+      class="primary-button"
+      type="button"
+      *ngIf="session.role !== 'admin'"
+      [disabled]="busy()"
+      (click)="open()"
+    >
       <span aria-hidden="true">+</span>
       {{ text.openCash }}
     </button>
@@ -36,15 +42,126 @@
   [attr.aria-label]="locale === 'en' ? 'Cash and movements views' : 'Vistas de caja y movimientos'"
 >
   <a routerLink="/admin/cash/registers" routerLinkActive="active" ariaCurrentWhenActive="page">
-    {{ text.cash }}
+    {{ text.cashTab }}
   </a>
   <a routerLink="/admin/cash/movements" routerLinkActive="active" ariaCurrentWhenActive="page">
-    {{ text.movements }}
+    {{ text.movementTab }}
+  </a>
+  <a routerLink="/admin/cash/prebills" routerLinkActive="active" ariaCurrentWhenActive="page">
+    {{ text.prebills }}
   </a>
 </nav>
 
 <p class="notice" role="status" *ngIf="notice()">{{ notice() }}</p>
 <app-form-feedback [state]="loadState" [english]="locale === 'en'"></app-form-feedback>
+
+<ng-container *ngIf="!loadState.error()">
+  <div class="operations-grid" *ngIf="workspace() as overview">
+    <section class="register-card">
+      <p class="eyebrow">{{ text.mainCash }}</p>
+      <h2>{{ overview.register ? text.cashOpen : text.cashClosed }}</h2>
+      <ng-container *ngIf="overview.register as register">
+        <span class="status-badge">{{ text.open }}</span>
+        <p class="operations-muted">
+          {{ text.openedAt }}: {{ date(register.opened_at, locale) }} ·
+          {{ register.opened_by_employee_name || text.unknownEmployee }}
+        </p>
+        <dl class="register-summary">
+          <div>
+            <dt>{{ text.opening_amount }}</dt>
+            <dd>{{ money(register.opening_amount) }}</dd>
+          </div>
+          <div>
+            <dt>{{ text.cashSales }}</dt>
+            <dd>{{ money(overview.cash_sales) }}</dd>
+          </div>
+          <div>
+            <dt>{{ text.cashIn }}</dt>
+            <dd>{{ money(overview.cash_in) }}</dd>
+          </div>
+          <div>
+            <dt>{{ text.cashOut }}</dt>
+            <dd>{{ money(overview.cash_out) }}</dd>
+          </div>
+          <div class="register-expected">
+            <dt>{{ text.expected_cash }}</dt>
+            <dd>{{ money(overview.expected_cash) }}</dd>
+          </div>
+        </dl>
+      </ng-container>
+      <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+      <form class="inline-cash-form" [formGroup]="form" (ngSubmit)="saveCurrent()">
+        <label class="form-field" for="current-cash-amount">
+          {{ overview.register ? text.counted_cash : text.opening_amount }}
+          <input
+            #currentAmount
+            class="form-input"
+            id="current-cash-amount"
+            type="number"
+            min="0"
+            max="99999999.99"
+            step="0.01"
+            required
+            inputmode="decimal"
+            placeholder="0.00"
+            [disabled]="busy()"
+            [value]="form.controls.amount.value"
+            (input)="form.controls.amount.setValue(currentAmount.value)"
+            (blur)="form.controls.amount.markAsTouched()"
+          />
+        </label>
+        <button
+          class="outline-button"
+          type="submit"
+          [disabled]="busy() || overview.pending_order_count > 0"
+        >
+          {{ overview.register ? text.closeCash : text.openCash }}
+        </button>
+      </form>
+      <p class="validation" role="alert" *ngIf="form.invalid && form.touched">{{ text.invalid }}</p>
+      <p class="form-warning" *ngIf="overview.pending_order_count > 0">
+        {{ text.pendingOrders }}: {{ overview.pending_order_count }}
+      </p>
+      <p class="operations-muted">{{ text.cashSnapshot }}</p>
+    </section>
+    <section class="register-card">
+      <p class="eyebrow">{{ text.recentMovements }}</p>
+      <h2>{{ text.cashActivity }}</h2>
+      <div class="movement-row" *ngFor="let movement of overview.recent_movements">
+        <span class="movement-symbol" [class.out]="movement.type === 'cash_out'" aria-hidden="true">
+          {{ movement.type === 'cash_in' ? '↓' : '↗' }}
+        </span>
+        <div>
+          <strong>
+            {{ movement.reason ? text.reasons[movement.reason] : text.types[movement.type] }}
+          </strong>
+          <span>
+            {{ movement.registered_by_employee_name || text.unknownEmployee }} ·
+            {{ date(movement.created_at, locale) }}
+          </span>
+        </div>
+        <b [class.money-out]="movement.type === 'cash_out'">
+          {{ movement.type === 'cash_in' ? '+' : '−' }}{{ money(movement.amount) }}
+        </b>
+      </div>
+      <div class="movement-row" *ngIf="overview.register as register">
+        <span class="movement-symbol" aria-hidden="true">↓</span>
+        <div>
+          <strong>{{ text.openingFund }}</strong>
+          <span>
+            {{ register.opened_by_employee_name || text.unknownEmployee }} ·
+            {{ date(register.opened_at, locale) }}
+          </span>
+        </div>
+        <b>+{{ money(register.opening_amount) }}</b>
+      </div>
+      <p class="empty-state" *ngIf="!overview.register">{{ text.noCash }}</p>
+      <a class="outline-button view-movements" routerLink="/admin/cash/movements">
+        {{ text.viewMovements }}
+      </a>
+    </section>
+  </div>
+</ng-container>
 
 <section
   class="cash-table"
@@ -52,7 +169,7 @@
   aria-labelledby="cash-table-title"
 >
   <header class="table-heading">
-    <h2 id="cash-table-title">{{ text.cash }}</h2>
+    <h2 id="cash-table-title">{{ text.cashHistory }}</h2>
     <p>{{ text.cashHint }}</p>
   </header>
   <div
@@ -149,7 +266,7 @@
       </div>
       <div>
         <dt>{{ text.openedBy }}</dt>
-        <dd>#{{ register.opened_by_employee_id }}</dd>
+        <dd>{{ register.opened_by_employee_name || text.unknownEmployee }}</dd>
       </div>
       <div>
         <dt>{{ text.opening_amount }}</dt>
@@ -165,7 +282,7 @@
       </div>
       <div>
         <dt>{{ text.closedBy }}</dt>
-        <dd>{{ register.closed_by_employee_id ?? '—' }}</dd>
+        <dd>{{ register.closed_by_employee_name || '—' }}</dd>
       </div>
       <div>
         <dt>{{ text.counted_cash }}</dt>

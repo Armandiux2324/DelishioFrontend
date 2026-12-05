@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
 import { WorkShift, WorkShiftSummary } from '../../../services/operations.models';
@@ -79,14 +79,52 @@ describe('Work shift workspace', () => {
 
   afterEach(() => session.clear());
 
+  it('searches as the administrator types without a submit button', fakeAsync(() => {
+    api.getWorkShifts.calls.reset();
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#work-shift-search');
+    input.value = 'Sof';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    tick(200);
+    input.value = 'Sofía ';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    tick(299);
+    expect(api.getWorkShifts).not.toHaveBeenCalled();
+    tick(1);
+    flushMicrotasks();
+    expect(api.getWorkShifts).toHaveBeenCalledOnceWith(1, 'Sofía');
+    expect(input.value).toBe('Sofía ');
+    expect(fixture.nativeElement.querySelector('.shift-search button[type=submit]')).toBeNull();
+  }));
+
+  it('queues the latest search while a request is pending and rejects stale results', fakeAsync(() => {
+    let resolve!: (value: never) => void;
+    api.getWorkShifts.and.returnValue(new Promise((done) => (resolve = done)));
+    void component['loadPage'](2);
+    component['search'].setValue('New name');
+    tick(300);
+    api.getWorkShifts.and.resolveTo(
+      response({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }),
+    );
+    resolve(response({ data: [active], meta: { current_page: 2, last_page: 2, total: 21 } }));
+    flushMicrotasks();
+    expect(api.getWorkShifts.calls.mostRecent().args).toEqual([1, 'New name']);
+    expect(component['shifts']()).toEqual([]);
+    expect(component['pagination']().current_page).toBe(1);
+  }));
+
+  it('cancels pending searches when the screen is destroyed', fakeAsync(() => {
+    api.getWorkShifts.calls.reset();
+    component['search'].setValue('Pending');
+    fixture.destroy();
+    tick(300);
+    expect(api.getWorkShifts).not.toHaveBeenCalled();
+  }));
+
   it('searches the full history by name, resets pagination and retains the applied query', async () => {
     component['search'].setValue('  Sofía  ');
-    fixture.nativeElement
-      .querySelector('.shift-search')
-      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await fixture.whenStable();
+    await component['searchShifts']();
     expect(api.getWorkShifts).toHaveBeenCalledWith(1, 'Sofía');
-    expect(component['search'].value).toBe('Sofía');
+    expect(component['search'].value).toBe('  Sofía  ');
     expect(component['summary']()?.personal.active?.id).toBe(active.id);
     component['search'].setValue('Unsubmitted draft');
     await component['loadPage'](2);

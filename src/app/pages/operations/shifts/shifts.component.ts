@@ -1,7 +1,18 @@
-import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs';
 import '@angular/common/locales/global/es';
 import { Router } from '@angular/router';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 import { ApiService } from '../../../services/api.service';
 import { WorkShift, WorkShiftSummary } from '../../../services/operations.models';
 import { SessionService } from '../../../services/session.service';
@@ -15,7 +26,10 @@ import { operationsCopy } from '../operations-copy';
   templateUrl: './shifts.component.html',
   styleUrl: './shifts.component.scss',
 })
-export class ShiftsComponent implements OnInit {
+export class ShiftsComponent implements OnInit, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
+  private destroyed = false;
+  private pendingSearch = false;
   private readonly api = inject(ApiService);
   protected readonly session = inject(SessionService);
   private readonly router = inject(Router);
@@ -33,16 +47,22 @@ export class ShiftsComponent implements OnInit {
     nonNullable: true,
     validators: [Validators.maxLength(255)],
   });
-  protected readonly searchForm = new FormGroup({ search: this.search });
   protected readonly appliedSearch = signal('');
   @ViewChild('confirmation', { static: true }) protected confirmation!: DialogComponent;
 
   ngOnInit(): void {
+    this.search.valueChanges
+      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => void this.searchShifts());
     void this.loadPage(1);
   }
 
+  ngOnDestroy(): void {
+    this.destroyed = true;
+  }
+
   protected async loadPage(page: number): Promise<void> {
-    if (this.busy() || !Number.isSafeInteger(page) || page < 1) return;
+    if (this.destroyed || this.busy() || !Number.isSafeInteger(page) || page < 1) return;
     const search = this.session.role === 'admin' ? this.appliedSearch() : '';
     await this.request(this.loadState, async (token) => {
       let [response, summary] = await Promise.all([
@@ -53,24 +73,37 @@ export class ShiftsComponent implements OnInit {
         response = search
           ? await this.api.getWorkShifts(response.data.meta.last_page, search)
           : await this.api.getWorkShifts(response.data.meta.last_page);
-      if (this.session.token !== token) return;
+      if (this.destroyed || this.session.token !== token || search !== this.appliedSearch()) return;
       this.shifts.set(response.data.data);
       this.pagination.set(response.data.meta);
       this.summary.set(summary.data.data);
     });
+    if (this.pendingSearch && !this.destroyed && this.session.role === 'admin') {
+      this.pendingSearch = false;
+      await this.loadPage(1);
+    }
   }
 
   protected async searchShifts(): Promise<void> {
-    if (this.session.role !== 'admin' || this.busy() || this.search.invalid) return;
+    if (
+      this.destroyed ||
+      this.session.role !== 'admin' ||
+      this.actionState.busy() ||
+      this.search.invalid
+    )
+      return;
     const search = this.search.value.trim();
-    this.search.setValue(search);
     this.appliedSearch.set(search);
+    if (this.loadState.busy()) {
+      this.pendingSearch = true;
+      return;
+    }
     await this.loadPage(1);
   }
 
   protected async clearSearch(): Promise<void> {
-    if (this.session.role !== 'admin' || this.busy()) return;
-    this.search.setValue('');
+    if (this.session.role !== 'admin' || this.actionState.busy()) return;
+    this.search.setValue('', { emitEvent: false });
     await this.searchShifts();
   }
 

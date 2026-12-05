@@ -2,7 +2,7 @@ import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
-import { CashRegister } from '../../../services/operations.models';
+import { CashRegister, CashWorkspace } from '../../../services/operations.models';
 import { SessionService } from '../../../services/session.service';
 import { DialogComponent } from '../../../shared/dialog/dialog.component';
 import { ApiFormState } from '../../../shared/forms/api-form-state';
@@ -24,6 +24,7 @@ export class CashRegistersComponent implements OnInit {
   protected readonly actionState = new ApiFormState(() => this.locale);
   protected readonly busy = computed(() => this.loadState.busy() || this.actionState.busy());
   protected readonly registers = signal<CashRegister[]>([]);
+  protected readonly workspace = signal<CashWorkspace | null>(null);
   protected readonly selected = signal<CashRegister | null>(null);
   protected readonly closing = signal(false);
   protected readonly notice = signal('');
@@ -48,13 +49,30 @@ export class CashRegistersComponent implements OnInit {
   protected async loadPage(page: number): Promise<void> {
     if (this.busy() || !Number.isSafeInteger(page) || page < 1) return;
     await this.request(this.loadState, async (token) => {
-      let response = await this.api.getCashRegisters(page);
+      let [response, workspace] = await Promise.all([
+        this.api.getCashRegisters(page),
+        this.session.role === 'admin' ? this.api.getCashWorkspace() : Promise.resolve(null),
+      ]);
       if (response.data.meta.current_page > response.data.meta.last_page)
         response = await this.api.getCashRegisters(response.data.meta.last_page);
       if (this.session.token !== token) return;
       this.registers.set(response.data.data);
       this.pagination.set(response.data.meta);
+      this.workspace.set(workspace?.data.data ?? null);
     });
+  }
+  protected async saveCurrent(): Promise<void> {
+    if (this.busy() || !this.workspace()) return;
+    const register = this.workspace()!.register;
+    this.selected.set(register);
+    this.closing.set(register !== null);
+    await this.save();
+  }
+  protected money(amount: string): string {
+    return new Intl.NumberFormat(this.locale === 'en' ? 'en-US' : 'es-MX', {
+      style: 'currency',
+      currency: this.workspace()?.currency ?? 'MXN',
+    }).format(Number(amount));
   }
   protected async show(register: CashRegister): Promise<void> {
     if (this.busy()) return;
@@ -103,6 +121,7 @@ export class CashRegistersComponent implements OnInit {
       this.selected.set(data.data);
       this.editor.close();
       this.notice.set(this.text.saved);
+      this.form.reset();
       saved = true;
     });
     if (saved) await this.loadPage(this.pagination().current_page);

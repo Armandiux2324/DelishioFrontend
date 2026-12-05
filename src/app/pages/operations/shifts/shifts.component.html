@@ -139,15 +139,13 @@
 <section class="surface shift-history" aria-labelledby="shift-history-title">
   <header class="table-heading">
     <h2 id="shift-history-title">{{ text.shiftHistory }}</h2>
-    <form
+    <div
       class="shift-search"
-        [formGroup]="searchForm"
       role="search"
       *ngIf="session.role === 'admin'"
-      (ngSubmit)="searchShifts()"
       [attr.aria-label]="text.searchEmployee"
     >
-      <fieldset [disabled]="busy()">
+      <fieldset [disabled]="actionState.busy()">
         <label class="search-input" for="work-shift-search">
           <span class="d-visually-hidden">{{ text.searchEmployee }}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -158,13 +156,10 @@
             id="work-shift-search"
             type="search"
             maxlength="255"
-              formControlName="search"
+            [formControl]="search"
             [placeholder]="text.searchEmployee"
           />
         </label>
-        <button class="outline-button" type="submit" [disabled]="search.invalid">
-          {{ text.searchShifts }}
-        </button>
         <button
           class="outline-button"
           type="button"
@@ -174,7 +169,7 @@
           {{ text.clearSearch }}
         </button>
       </fieldset>
-    </form>
+    </div>
   </header>
   <ng-container *ngIf="!loadState.busy() && !loadState.error()">
     <ng-container *ngIf="shifts().length; else noShifts">

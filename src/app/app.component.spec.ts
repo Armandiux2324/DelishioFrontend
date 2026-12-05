@@ -17,7 +17,7 @@ describe('Delishio routing', () => {
 
   beforeEach(() => {
     sessionStorage.removeItem('delishio.access_token');
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['getUser', 'getWaiterOrders', 'getRestaurants', 'getRestaurantSettings', 'getCatalog', 'getInventoryItems', 'getInventoryLosses', 'getMenuItems', 'getEmployees', 'getAdminCustomers', 'getPromotions', 'getWorkShifts', 'getWorkShiftSummary', 'getCashRegisters', 'getCashMovements']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['getUser', 'getWaiterOrders', 'getRestaurants', 'getRestaurantSettings', 'getCatalog', 'getInventoryItems', 'getInventoryLosses', 'getMenuItems', 'getEmployees', 'getAdminCustomers', 'getPromotions', 'getWorkShifts', 'getWorkShiftSummary', 'getCashRegisters', 'getCashWorkspace', 'getCashPrebills', 'getCashMovements']);
     api.getInventoryItems.and.resolveTo({ data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } } as never);
     api.getInventoryLosses.and.resolveTo({ data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } } as never);
     api.getMenuItems.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
@@ -25,6 +25,7 @@ describe('Delishio routing', () => {
     api.getAdminCustomers.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getPromotions.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getWorkShiftSummary.and.resolveTo({data:{data:{timezone:'UTC',as_of:'2026-12-05T12:00:00Z',personal:{active:null,previous:null,today_seconds:0},attendance:{from:'2026-11-30T00:00:00Z',until:'2026-12-05T12:00:00Z',overtime_weekly_hours:'40.00',employees:[]}}}} as never);
+    api.getCashWorkspace.and.resolveTo({data:{data:{currency:'MXN',timezone:'UTC',register:null,cash_sales:'0.00',cash_in:'0.00',cash_out:'0.00',expected_cash:'0.00',pending_order_count:0,recent_movements:[]}}} as never);api.getCashPrebills.and.resolveTo({data:{data:[],currency:'MXN',restaurant_name:'A',meta:{current_page:1,last_page:1,total:0}}} as never);
     for(const method of [api.getWorkShifts,api.getCashRegisters,api.getCashMovements])method.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getCatalog.and.resolveTo({ data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } } as never);
     api.getUser.and.resolveTo({ data: waiter.user } as AxiosResponse);
@@ -148,6 +149,6 @@ describe('Delishio routing', () => {
 
  for(const path of ['customers','promotions'])it('protects and opens the Administrator '+path+' page',async()=>{const harness=await RouterTestingHarness.create('/admin/'+path);expect(TestBed.inject(Router).url).toBe('/login');session.start(waiter);await harness.navigateByUrl('/admin/'+path);expect(TestBed.inject(Router).url).toBe('/mesero');const user={...waiter.user,employee:{role:'admin' as const}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user} as AxiosResponse);await harness.navigateByUrl('/admin/'+path);expect(harness.routeNativeElement?.querySelector('a[href="/admin/'+path+'"]')?.getAttribute('aria-current')).toBe('page');});
 
- for(const [role,path]of [['admin','/admin/shifts'],['admin','/admin/cash/registers'],['admin','/admin/cash/movements'],['waiter','/mesero/shifts'],['waiter','/mesero/cash'],['chef','/chef/shifts']]as const)it('opens the authorized operation route '+path,async()=>{const user={...waiter.user,employee:{role}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user}as AxiosResponse);const harness=await RouterTestingHarness.create(path);expect(TestBed.inject(Router).url).toBe(path);expect(harness.routeNativeElement?.querySelector('app-work-shifts,app-cash-registers,app-cash-movements')).not.toBeNull();});
+ for(const [role,path]of [['admin','/admin/shifts'],['admin','/admin/cash/registers'],['admin','/admin/cash/movements'],['admin','/admin/cash/prebills'],['waiter','/mesero/shifts'],['waiter','/mesero/cash'],['chef','/chef/shifts']]as const)it('opens the authorized operation route '+path,async()=>{const user={...waiter.user,employee:{role}};session.start({...waiter,user});api.getUser.and.resolveTo({data:user}as AxiosResponse);const harness=await RouterTestingHarness.create(path);expect(TestBed.inject(Router).url).toBe(path);expect(harness.routeNativeElement?.querySelector('app-work-shifts,app-cash-registers,app-cash-movements,app-cash-prebills')).not.toBeNull();});
  it('blocks waiter access to administrator movements',async()=>{session.start(waiter);await RouterTestingHarness.create('/admin/cash/movements');expect(TestBed.inject(Router).url).toBe('/mesero');expect(api.getCashMovements).not.toHaveBeenCalled();});
 });

@@ -31,7 +31,7 @@ const validDate = (control: AbstractControl) => {
 })
 export class CashMovementsComponent implements OnInit {
   private readonly api = inject(ApiService);
-  private readonly session = inject(SessionService);
+  protected readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly builder = inject(NonNullableFormBuilder);
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';

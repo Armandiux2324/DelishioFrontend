@@ -489,3 +489,187 @@ fieldset {
     transition: none;
   }
 }
+
+.operations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 18px;
+}
+.register-card {
+  padding: 20px;
+  min-width: 0;
+  border: 1px solid #efeeec;
+  border-radius: 16px;
+  background: #fff;
+}
+.register-card h2 {
+  margin: 8px 0 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.operations-muted {
+  color: #929196;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.register-summary {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  font-size: 11px;
+}
+.register-summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+.register-summary dt {
+  color: #929196;
+}
+.register-summary dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.register-expected {
+  padding-top: 12px;
+  border-top: 1px dashed #e8e7e5;
+}
+.inline-cash-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.inline-cash-form .form-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.inline-cash-form button {
+  min-height: 40px;
+}
+.movement-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-top: 1px solid #f1f0ef;
+  font-size: 10px;
+}
+.movement-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.movement-row strong,
+.movement-row span:not(.movement-symbol) {
+  display: block;
+}
+.movement-row span:not(.movement-symbol) {
+  margin-top: 5px;
+  color: #929196;
+}
+.movement-row b {
+  color: #50a269;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.movement-row b.money-out {
+  color: #d96135;
+}
+.movement-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #edf5ef;
+  color: #50a269;
+  font-size: 20px;
+}
+.movement-symbol.out {
+  background: #fff0e7;
+  color: #d96135;
+}
+.view-movements {
+  margin-top: 10px;
+  text-decoration: none;
+}
+.movement-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.prebill-products {
+  min-width: 180px;
+  max-width: 350px;
+  white-space: normal;
+}
+.receipt-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.receipt {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.receipt .register-summary {
+  padding: 0 20px;
+}
+.prebill-note {
+  padding: 0 20px 20px;
+  color: #929196;
+  font-size: 11px;
+  line-height: 1.6;
+}
+:host ::ng-deep app-dialog.cash-dialog dialog[data-kind='drawer'] {
+  inset: 0 0 0 auto;
+  width: min(480px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-radius: 18px 0 0 18px;
+  box-sizing: border-box;
+}
+:host ::ng-deep app-dialog.cash-dialog dialog[data-kind='drawer'] .form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+:host ::ng-deep app-dialog.cash-dialog dialog[data-kind='drawer']::backdrop {
+  background: #0003;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 850px) {
+  .operations-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .register-card {
+    padding: 16px;
+  }
+  .inline-cash-form button {
+    width: 100%;
+  }
+  .movement-row {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .screen-only {
+    display: none !important;
+  }
+  .receipt {
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    color: #000;
+    background: #fff;
+  }
+}
