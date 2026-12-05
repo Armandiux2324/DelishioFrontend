@@ -148,7 +148,7 @@ export class ApiService {
   private promotionFormData(payload:Partial<PromotionPayload>,image:File,method?:'PUT'):FormData {const body=new FormData();if(method)body.append('_method',method);body.append('payload',JSON.stringify(payload));body.append('image',image);return body;}
   deletePromotion(id: number) { return this.client.delete<void>('/admin/promotions/' + id, this.auth()); }
 
-  getWorkShifts(page = 1) { return this.client.get<OperationsPage<WorkShift>>('/work-shifts', { ...this.auth(), params: { page } }); }
+  getWorkShifts(page = 1, search = '') { return this.client.get<OperationsPage<WorkShift>>('/work-shifts', { ...this.auth(), params: { page, ...(search ? { search } : {}) } }); }
   getWorkShiftSummary() { return this.client.get<{ data: WorkShiftSummary }>('/work-shifts/summary', this.auth()); }
   clockIn() { return this.client.post<{data:WorkShift}>('/work-shifts', {}, this.auth()); }
   clockOut(id: number) { return this.client.post<{data:WorkShift}>('/work-shifts/' + id + '/clock-out', {}, this.auth()); }

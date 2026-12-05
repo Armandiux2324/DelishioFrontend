@@ -79,6 +79,81 @@ describe('Work shift workspace', () => {
 
   afterEach(() => session.clear());
 
+  it('searches the full history by name, resets pagination and retains the applied query', async () => {
+    component['search'].setValue('  Sofía  ');
+    fixture.nativeElement
+      .querySelector('.shift-search')
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    expect(api.getWorkShifts).toHaveBeenCalledWith(1, 'Sofía');
+    expect(component['search'].value).toBe('Sofía');
+    expect(component['summary']()?.personal.active?.id).toBe(active.id);
+    component['search'].setValue('Unsubmitted draft');
+    await component['loadPage'](2);
+    expect(api.getWorkShifts).toHaveBeenCalledWith(2, 'Sofía');
+    await component['clearSearch']();
+    expect(api.getWorkShifts.calls.mostRecent().args).toEqual([1]);
+    expect(component['appliedSearch']()).toBe('');
+    expect(component['search'].value).toBe('');
+  });
+
+  it('shows an explicit empty state when the search has no matching shifts', async () => {
+    api.getWorkShifts.and.resolveTo(
+      response({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }),
+    );
+    component['search'].setValue('Unknown');
+    await component['searchShifts']();
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('.shift-history .empty-state').textContent,
+    ).toContain('No hay turnos que coincidan');
+    expect(fixture.nativeElement.querySelector('.personal-action')).not.toBeNull();
+  });
+
+  for (const role of ['waiter', 'chef'] as const) {
+    it('keeps the admin search unavailable to ' + role, async () => {
+      session.start({
+        access_token: session.token!,
+        user: { ...session.user!, employee: { role } },
+      });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.shift-search')).toBeNull();
+      api.getWorkShifts.calls.reset();
+      component['search'].setValue('Another employee');
+      await component['searchShifts']();
+      expect(api.getWorkShifts).not.toHaveBeenCalled();
+      component['appliedSearch'].set('Previous admin query');
+      await component['loadPage'](2);
+      expect(api.getWorkShifts).toHaveBeenCalledOnceWith(2);
+    });
+  }
+
+  it('rejects search text longer than the backend limit', async () => {
+    api.getWorkShifts.calls.reset();
+    component['search'].setValue('a'.repeat(256));
+    await component['searchShifts']();
+    expect(component['search'].invalid).toBeTrue();
+    expect(api.getWorkShifts).not.toHaveBeenCalled();
+  });
+
+  it('keeps the search visible after an API error so it can be cleared and retried', async () => {
+    api.getWorkShifts.and.rejectWith({
+      isAxiosError: true,
+      response: { status: 503, data: { message: 'Unavailable' } },
+    });
+    component['search'].setValue('Sofía');
+    await component['searchShifts']();
+    fixture.detectChanges();
+    expect(component['loadState'].error()?.status).toBe(503);
+    expect(fixture.nativeElement.querySelector('.shift-search')).not.toBeNull();
+    api.getWorkShifts.and.resolveTo(
+      response({ data: [], meta: { current_page: 1, last_page: 1, total: 0 } }),
+    );
+    await component['clearSearch']();
+    expect(component['loadState'].error()).toBeNull();
+    expect(component['appliedSearch']()).toBe('');
+  });
+
   it('shows real names and centered timestamps with the configured weekly attendance', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('h1')?.textContent).toContain('Turnos de trabajo');

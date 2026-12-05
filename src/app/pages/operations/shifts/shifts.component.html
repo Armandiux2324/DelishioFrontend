@@ -114,8 +114,12 @@
             <tbody>
               <tr *ngFor="let employee of overview.attendance.employees">
                 <td>{{ employeeName(employee) }}</td>
-                <td class="clock-cell">{{ employee.regular_hours | number: '1.0-2' : locale }} h</td>
-                <td class="clock-cell">{{ employee.overtime_hours | number: '1.0-2' : locale }} h</td>
+                <td class="clock-cell">
+                  {{ employee.regular_hours | number: '1.0-2' : locale }} h
+                </td>
+                <td class="clock-cell">
+                  {{ employee.overtime_hours | number: '1.0-2' : locale }} h
+                </td>
               </tr>
             </tbody>
           </table>
@@ -130,15 +134,49 @@
       {{ text.updatedAt }}: {{ date(overview.as_of) }} · {{ overview.timezone }}
     </p>
   </ng-container>
+</ng-container>
 
-  <section
-    class="surface shift-history"
-    aria-labelledby="shift-history-title"
-    *ngIf="!loadState.busy()"
-  >
-    <header class="table-heading">
-      <h2 id="shift-history-title">{{ text.shiftHistory }}</h2>
-    </header>
+<section class="surface shift-history" aria-labelledby="shift-history-title">
+  <header class="table-heading">
+    <h2 id="shift-history-title">{{ text.shiftHistory }}</h2>
+    <form
+      class="shift-search"
+        [formGroup]="searchForm"
+      role="search"
+      *ngIf="session.role === 'admin'"
+      (ngSubmit)="searchShifts()"
+      [attr.aria-label]="text.searchEmployee"
+    >
+      <fieldset [disabled]="busy()">
+        <label class="search-input" for="work-shift-search">
+          <span class="d-visually-hidden">{{ text.searchEmployee }}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input
+            id="work-shift-search"
+            type="search"
+            maxlength="255"
+              formControlName="search"
+            [placeholder]="text.searchEmployee"
+          />
+        </label>
+        <button class="outline-button" type="submit" [disabled]="search.invalid">
+          {{ text.searchShifts }}
+        </button>
+        <button
+          class="outline-button"
+          type="button"
+          *ngIf="search.value || appliedSearch()"
+          (click)="clearSearch()"
+        >
+          {{ text.clearSearch }}
+        </button>
+      </fieldset>
+    </form>
+  </header>
+  <ng-container *ngIf="!loadState.busy() && !loadState.error()">
     <ng-container *ngIf="shifts().length; else noShifts">
       <div class="table-scroll" tabindex="0" [attr.aria-label]="text.shiftHistory">
         <table>
@@ -196,10 +234,10 @@
       </footer>
     </ng-container>
     <ng-template #noShifts>
-      <p class="empty-state">{{ text.empty }}</p>
+      <p class="empty-state">{{ appliedSearch() ? text.noMatchingShifts : text.empty }}</p>
     </ng-template>
-  </section>
-</ng-container>
+  </ng-container>
+</section>
 
 <app-dialog
   #confirmation

@@ -1,6 +1,7 @@
 import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
 import '@angular/common/locales/global/es';
 import { Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ApiService } from '../../../services/api.service';
 import { WorkShift, WorkShiftSummary } from '../../../services/operations.models';
 import { SessionService } from '../../../services/session.service';
@@ -28,6 +29,12 @@ export class ShiftsComponent implements OnInit {
   protected readonly selected = signal<WorkShift | null>(null);
   protected readonly notice = signal('');
   protected readonly pagination = signal({ current_page: 1, last_page: 1, total: 0 });
+  protected readonly search = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.maxLength(255)],
+  });
+  protected readonly searchForm = new FormGroup({ search: this.search });
+  protected readonly appliedSearch = signal('');
   @ViewChild('confirmation', { static: true }) protected confirmation!: DialogComponent;
 
   ngOnInit(): void {
@@ -36,18 +43,35 @@ export class ShiftsComponent implements OnInit {
 
   protected async loadPage(page: number): Promise<void> {
     if (this.busy() || !Number.isSafeInteger(page) || page < 1) return;
+    const search = this.session.role === 'admin' ? this.appliedSearch() : '';
     await this.request(this.loadState, async (token) => {
       let [response, summary] = await Promise.all([
-        this.api.getWorkShifts(page),
+        search ? this.api.getWorkShifts(page, search) : this.api.getWorkShifts(page),
         this.api.getWorkShiftSummary(),
       ]);
       if (response.data.meta.current_page > response.data.meta.last_page)
-        response = await this.api.getWorkShifts(response.data.meta.last_page);
+        response = search
+          ? await this.api.getWorkShifts(response.data.meta.last_page, search)
+          : await this.api.getWorkShifts(response.data.meta.last_page);
       if (this.session.token !== token) return;
       this.shifts.set(response.data.data);
       this.pagination.set(response.data.meta);
       this.summary.set(summary.data.data);
     });
+  }
+
+  protected async searchShifts(): Promise<void> {
+    if (this.session.role !== 'admin' || this.busy() || this.search.invalid) return;
+    const search = this.search.value.trim();
+    this.search.setValue(search);
+    this.appliedSearch.set(search);
+    await this.loadPage(1);
+  }
+
+  protected async clearSearch(): Promise<void> {
+    if (this.session.role !== 'admin' || this.busy()) return;
+    this.search.setValue('');
+    await this.searchShifts();
   }
 
   protected prepare(shift?: WorkShift): void {
