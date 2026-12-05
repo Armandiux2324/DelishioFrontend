@@ -17,13 +17,14 @@ describe('Delishio routing', () => {
 
   beforeEach(() => {
     sessionStorage.removeItem('delishio.access_token');
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['getUser', 'getWaiterOrders', 'getRestaurants', 'getRestaurantSettings', 'getCatalog', 'getInventoryItems', 'getInventoryLosses', 'getMenuItems', 'getEmployees', 'getAdminCustomers', 'getPromotions', 'getWorkShifts', 'getCashRegisters', 'getCashMovements']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['getUser', 'getWaiterOrders', 'getRestaurants', 'getRestaurantSettings', 'getCatalog', 'getInventoryItems', 'getInventoryLosses', 'getMenuItems', 'getEmployees', 'getAdminCustomers', 'getPromotions', 'getWorkShifts', 'getWorkShiftSummary', 'getCashRegisters', 'getCashMovements']);
     api.getInventoryItems.and.resolveTo({ data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } } as never);
     api.getInventoryLosses.and.resolveTo({ data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } } as never);
     api.getMenuItems.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getEmployees.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getAdminCustomers.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getPromotions.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
+    api.getWorkShiftSummary.and.resolveTo({data:{data:{timezone:'UTC',as_of:'2026-12-05T12:00:00Z',personal:{active:null,previous:null,today_seconds:0},attendance:{from:'2026-11-30T00:00:00Z',until:'2026-12-05T12:00:00Z',overtime_weekly_hours:'40.00',employees:[]}}}} as never);
     for(const method of [api.getWorkShifts,api.getCashRegisters,api.getCashMovements])method.and.resolveTo({data:{data:[],meta:{current_page:1,last_page:1,total:0}}} as never);
     api.getCatalog.and.resolveTo({ data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } } } as never);
     api.getUser.and.resolveTo({ data: waiter.user } as AxiosResponse);

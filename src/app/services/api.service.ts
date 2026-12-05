@@ -14,7 +14,7 @@ import {ChefQueuePage,ChefQueueItem,PreparationStatus} from './chef-queue.models
 import {CheckoutInput,CheckoutQuote} from './waiter-order.models';
 import {DiscountInput,ExemptionInput,CancellationInput} from './waiter-order.models';
 import { CreateWaiterOrder, OrderItemInput, WaiterOrder, WaiterOrdersPage } from './waiter-order.models';
-import { CashMovement, CashMovementPayload, CashRegister, OperationsPage, WorkShift } from './operations.models';
+import { CashMovement, CashMovementPayload, CashRegister, OperationsPage, WorkShift, WorkShiftSummary } from './operations.models';
 import { AdminCustomer, AdminPage, Promotion, PromotionPayload } from './customer-promotion.models';
 import { Employee, EmployeeCreate, EmployeeCreated, EmployeePage, EmployeeUpdate } from './employee.models';
 import { MenuItem, MenuItemPayload, MenuItemsPage } from './menu-item.models';
@@ -149,6 +149,7 @@ export class ApiService {
   deletePromotion(id: number) { return this.client.delete<void>('/admin/promotions/' + id, this.auth()); }
 
   getWorkShifts(page = 1) { return this.client.get<OperationsPage<WorkShift>>('/work-shifts', { ...this.auth(), params: { page } }); }
+  getWorkShiftSummary() { return this.client.get<{ data: WorkShiftSummary }>('/work-shifts/summary', this.auth()); }
   clockIn() { return this.client.post<{data:WorkShift}>('/work-shifts', {}, this.auth()); }
   clockOut(id: number) { return this.client.post<{data:WorkShift}>('/work-shifts/' + id + '/clock-out', {}, this.auth()); }
   getCashRegisters(page = 1) { return this.client.get<OperationsPage<CashRegister>>('/cash-registers', { ...this.auth(), params: { page } }); }

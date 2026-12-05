@@ -1,11 +1,12 @@
 import { Component, computed, inject, OnInit, signal, ViewChild } from '@angular/core';
+import '@angular/common/locales/global/es';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
-import { WorkShift } from '../../../services/operations.models';
+import { WorkShift, WorkShiftSummary } from '../../../services/operations.models';
 import { SessionService } from '../../../services/session.service';
 import { DialogComponent } from '../../../shared/dialog/dialog.component';
 import { ApiFormState } from '../../../shared/forms/api-form-state';
-import { operationDate, operationsCopy } from '../operations-copy';
+import { operationsCopy } from '../operations-copy';
 
 @Component({
   selector: 'app-work-shifts',
@@ -23,10 +24,10 @@ export class ShiftsComponent implements OnInit {
   protected readonly actionState = new ApiFormState(() => this.locale);
   protected readonly busy = computed(() => this.loadState.busy() || this.actionState.busy());
   protected readonly shifts = signal<WorkShift[]>([]);
+  protected readonly summary = signal<WorkShiftSummary | null>(null);
   protected readonly selected = signal<WorkShift | null>(null);
   protected readonly notice = signal('');
   protected readonly pagination = signal({ current_page: 1, last_page: 1, total: 0 });
-  protected readonly date = operationDate;
   @ViewChild('confirmation', { static: true }) protected confirmation!: DialogComponent;
 
   ngOnInit(): void {
@@ -36,18 +37,24 @@ export class ShiftsComponent implements OnInit {
   protected async loadPage(page: number): Promise<void> {
     if (this.busy() || !Number.isSafeInteger(page) || page < 1) return;
     await this.request(this.loadState, async (token) => {
-      let response = await this.api.getWorkShifts(page);
+      let [response, summary] = await Promise.all([
+        this.api.getWorkShifts(page),
+        this.api.getWorkShiftSummary(),
+      ]);
       if (response.data.meta.current_page > response.data.meta.last_page)
         response = await this.api.getWorkShifts(response.data.meta.last_page);
       if (this.session.token !== token) return;
       this.shifts.set(response.data.data);
       this.pagination.set(response.data.meta);
+      this.summary.set(summary.data.data);
     });
   }
 
   protected prepare(shift?: WorkShift): void {
     if (
       this.busy() ||
+      !this.summary() ||
+      (!shift && this.summary()?.personal.active !== null) ||
       (shift && (shift.employee_id !== this.session.user?.id || shift.clock_out !== null))
     )
       return;
@@ -55,6 +62,30 @@ export class ShiftsComponent implements OnInit {
     this.notice.set('');
     this.actionState.error.set(null);
     this.confirmation.open();
+  }
+
+  protected employeeName(shift: { employee_id: number; employee_name: string | null }): string {
+    return (
+      shift.employee_name ||
+      (shift.employee_id === this.session.user?.id
+        ? this.session.user.name
+        : this.text.unknownEmployee)
+    );
+  }
+
+  protected date(value: string | null): string {
+    return value
+      ? new Intl.DateTimeFormat(this.locale, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          timeZone: this.summary()?.timezone,
+        }).format(new Date(value))
+      : '—';
+  }
+
+  protected duration(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
   }
 
   protected async confirm(): Promise<void> {
