@@ -1,4 +1,3 @@
-import { CashPrebillsComponent } from '../operations/cash/cash-prebills.component';
 import { MenuWorkspaceComponent } from './menu-workspace/menu-workspace.component';
 import { ReturnsComponent } from './returns/returns.component';
 import { AdminReportsComponent, reportKinds } from './reports/admin-reports.component';
@@ -7,8 +6,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { ExternalSalesComponent } from '../operations/external-sales/external-sales.component';
 import { OperationsModule } from '../operations/operations.module';
 import { ShiftsComponent } from '../operations/shifts/shifts.component';
-import { CashRegistersComponent } from '../operations/cash/cash-registers.component';
-import { CashMovementsComponent } from '../operations/cash/cash-movements.component';
+import { CashMovementsComponent } from '../operations/cash-movements/cash-movements.component';
 import { CustomersComponent } from './customers/customers.component';
 import { PromotionsComponent } from './promotions/promotions.component';
 import { EmployeesComponent } from './employees/employees.component';
@@ -63,9 +61,9 @@ import { SharedModule } from '../../shared/shared.module';
             path: 'cash',
             children: [
               { path: '', pathMatch: 'full', redirectTo: 'registers' },
-              { path: 'registers', component: CashRegistersComponent },
-              { path: 'movements', component: CashMovementsComponent },
-              { path: 'prebills', component: CashPrebillsComponent },
+              { path: 'registers', component: CashMovementsComponent, data: { cashView: 'registers' } },
+              { path: 'movements', component: CashMovementsComponent, data: { cashView: 'movements' } },
+              { path: 'prebills', component: CashMovementsComponent, data: { cashView: 'prebills' } },
             ],
           },
           { path: 'customers', component: CustomersComponent },

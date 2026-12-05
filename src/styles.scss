@@ -24,8 +24,8 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 @media print {
-  body:has(app-cash-prebills .receipt) * { visibility: hidden; }
-  body:has(app-cash-prebills .receipt) app-cash-prebills .receipt,
-  body:has(app-cash-prebills .receipt) app-cash-prebills .receipt * { visibility: visible; }
-  body:has(app-cash-prebills .receipt) app-cash-prebills .receipt { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; }
+  body:has(app-cash-movements .receipt) * { visibility: hidden; }
+  body:has(app-cash-movements .receipt) app-cash-movements .receipt,
+  body:has(app-cash-movements .receipt) app-cash-movements .receipt * { visibility: visible; }
+  body:has(app-cash-movements .receipt) app-cash-movements .receipt { position: absolute; top: 0; left: 0; width: 100%; box-sizing: border-box; }
 }

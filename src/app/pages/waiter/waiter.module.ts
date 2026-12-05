@@ -6,7 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { OrdersComponent } from './orders/orders.component';
 import { OperationsModule } from '../operations/operations.module';
 import { ShiftsComponent } from '../operations/shifts/shifts.component';
-import { CashRegistersComponent } from '../operations/cash/cash-registers.component';
+import { CashMovementsComponent } from '../operations/cash-movements/cash-movements.component';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +22,7 @@ import { PrebillComponent } from './prebill.component';
     RouterModule.forChild([{
       path: '',
       component: WaiterLayoutComponent,
-      children: [{path:'external-sales',component:ExternalSalesComponent}, { path: '', component: PrebillComponent }, { path: 'orders', component: OrdersComponent }, { path: 'shifts', component: ShiftsComponent }, { path: 'cash', component: CashRegistersComponent }],
+      children: [{path:'external-sales',component:ExternalSalesComponent}, { path: '', component: PrebillComponent }, { path: 'orders', component: OrdersComponent }, { path: 'shifts', component: ShiftsComponent }, { path: 'cash', component: CashMovementsComponent }],
     }]),
   ],
 })

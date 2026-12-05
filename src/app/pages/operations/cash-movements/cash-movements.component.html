@@ -1,0 +1,886 @@
+<header class="cash-heading screen-only">
+  <div>
+    <p class="eyebrow">{{ locale === 'en' ? 'CASH MANAGEMENT' : 'CONTROL DE EFECTIVO' }}</p>
+    <h1>
+      {{
+        session.role === 'admin'
+          ? locale === 'en'
+            ? 'Cash and movements'
+            : 'Caja y movimientos'
+          : text.cash
+      }}
+    </h1>
+  </div>
+  <div class="header-actions">
+    <button
+      class="outline-button"
+      type="button"
+      [disabled]="busy()"
+      (click)="loadPage(pagination().current_page)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 7v5h-5M4 17v-5h5M6.1 8a7 7 0 0 1 11.6-2L20 9M4 15l2.3 3A7 7 0 0 0 17.9 16" />
+      </svg>
+      {{ text.refresh }}
+    </button>
+    <button
+      class="primary-button"
+      type="button"
+      *ngIf="session.role !== 'admin'"
+      [disabled]="busy()"
+      (click)="openRegisterEditor()"
+    >
+      <span aria-hidden="true">+</span>
+      {{ text.openCash }}
+    </button>
+  </div>
+</header>
+
+<nav
+  class="workflow-tabs screen-only"
+  *ngIf="session.role === 'admin'"
+  [attr.aria-label]="locale === 'en' ? 'Cash and movements views' : 'Vistas de caja y movimientos'"
+>
+  <a routerLink="/admin/cash/registers" routerLinkActive="active" ariaCurrentWhenActive="page">
+    {{ text.cashTab }}
+  </a>
+  <a routerLink="/admin/cash/movements" routerLinkActive="active" ariaCurrentWhenActive="page">
+    {{ text.movementTab }}
+  </a>
+  <a routerLink="/admin/cash/prebills" routerLinkActive="active" ariaCurrentWhenActive="page">
+    {{ text.prebills }}
+  </a>
+</nav>
+
+<p class="notice" role="status" *ngIf="notice()">{{ notice() }}</p>
+<app-form-feedback [state]="loadState" [english]="locale === 'en'"></app-form-feedback>
+
+<!-- Caja registradora -->
+<ng-container *ngIf="view() === 'registers'">
+  <ng-container *ngIf="!loadState.error()">
+    <div class="operations-grid" *ngIf="workspace() as overview">
+      <section class="register-card">
+        <p class="eyebrow">{{ text.mainCash }}</p>
+        <h2>{{ overview.register ? text.cashOpen : text.cashClosed }}</h2>
+        <ng-container *ngIf="overview.register as register">
+          <span class="status-badge">{{ text.open }}</span>
+          <p class="operations-muted">
+            {{ text.openedAt }}: {{ date(register.opened_at, locale) }} ·
+            {{ register.opened_by_employee_name || text.unknownEmployee }}
+          </p>
+          <dl class="register-summary">
+            <div>
+              <dt>{{ text.opening_amount }}</dt>
+              <dd>{{ money(register.opening_amount) }}</dd>
+            </div>
+            <div>
+              <dt>{{ text.cashSales }}</dt>
+              <dd>{{ money(overview.cash_sales) }}</dd>
+            </div>
+            <div>
+              <dt>{{ text.cashIn }}</dt>
+              <dd>{{ money(overview.cash_in) }}</dd>
+            </div>
+            <div>
+              <dt>{{ text.cashOut }}</dt>
+              <dd>{{ money(overview.cash_out) }}</dd>
+            </div>
+            <div class="register-expected">
+              <dt>{{ text.expected_cash }}</dt>
+              <dd>{{ money(overview.expected_cash) }}</dd>
+            </div>
+          </dl>
+        </ng-container>
+        <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+        <form
+          class="inline-cash-form"
+          [formGroup]="registerForm"
+          (ngSubmit)="saveCurrentRegister()"
+        >
+          <label class="form-field" for="current-cash-amount">
+            {{ overview.register ? text.counted_cash : text.opening_amount }}
+            <input
+              #currentAmount
+              class="form-input"
+              id="current-cash-amount"
+              type="number"
+              min="0"
+              max="99999999.99"
+              step="0.01"
+              required
+              inputmode="decimal"
+              placeholder="0.00"
+              [disabled]="busy()"
+              [value]="registerForm.controls.amount.value"
+              (input)="registerForm.controls.amount.setValue(currentAmount.value)"
+              (blur)="registerForm.controls.amount.markAsTouched()"
+            />
+          </label>
+          <button
+            class="outline-button"
+            type="submit"
+            [disabled]="busy() || overview.pending_order_count > 0"
+          >
+            {{ overview.register ? text.closeCash : text.openCash }}
+          </button>
+        </form>
+        <p class="validation" role="alert" *ngIf="registerForm.invalid && registerForm.touched">
+          {{ text.invalid }}
+        </p>
+        <p class="form-warning" *ngIf="overview.pending_order_count > 0">
+          {{ text.pendingOrders }}: {{ overview.pending_order_count }}
+        </p>
+        <p class="operations-muted">{{ text.cashSnapshot }}</p>
+      </section>
+      <section class="register-card">
+        <p class="eyebrow">{{ text.recentMovements }}</p>
+        <h2>{{ text.cashActivity }}</h2>
+        <div class="movement-row" *ngFor="let movement of overview.recent_movements">
+          <span
+            class="movement-symbol"
+            [class.out]="movement.type === 'cash_out'"
+            aria-hidden="true"
+          >
+            {{ movement.type === 'cash_in' ? '↓' : '↗' }}
+          </span>
+          <div>
+            <strong>
+              {{ movement.reason ? text.reasons[movement.reason] : text.types[movement.type] }}
+            </strong>
+            <span>
+              {{ movement.registered_by_employee_name || text.unknownEmployee }} ·
+              {{ date(movement.created_at, locale) }}
+            </span>
+          </div>
+          <b [class.money-out]="movement.type === 'cash_out'">
+            {{ movement.type === 'cash_in' ? '+' : '−' }}{{ money(movement.amount) }}
+          </b>
+        </div>
+        <div class="movement-row" *ngIf="overview.register as register">
+          <span class="movement-symbol" aria-hidden="true">↓</span>
+          <div>
+            <strong>{{ text.openingFund }}</strong>
+            <span>
+              {{ register.opened_by_employee_name || text.unknownEmployee }} ·
+              {{ date(register.opened_at, locale) }}
+            </span>
+          </div>
+          <b>+{{ money(register.opening_amount) }}</b>
+        </div>
+        <p class="empty-state" *ngIf="!overview.register">{{ text.noCash }}</p>
+        <a class="outline-button view-movements" routerLink="/admin/cash/movements">
+          {{ text.viewMovements }}
+        </a>
+      </section>
+    </div>
+  </ng-container>
+
+  <section
+    class="cash-table"
+    *ngIf="!loadState.busy() && !loadState.error()"
+    aria-labelledby="cash-table-title"
+  >
+    <header class="table-heading">
+      <h2 id="cash-table-title">{{ text.cashHistory }}</h2>
+      <p>{{ text.cashHint }}</p>
+    </header>
+    <div
+      class="table-scroll"
+      tabindex="0"
+      [attr.aria-label]="text.cash"
+      *ngIf="registers().length; else emptyRegisters"
+    >
+      <table>
+        <caption class="visually-hidden">{{ text.cash }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ text.cash }}</th>
+            <th scope="col" class="numeric-cell">{{ text.opening_amount }}</th>
+            <th scope="col">{{ text.openedAt }}</th>
+            <th scope="col">{{ text.closedAt }}</th>
+            <th scope="col">
+              <span class="visually-hidden">{{ text.detail }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let register of registers()">
+            <td class="record-id">#{{ register.id }}</td>
+            <td class="numeric-cell">{{ register.opening_amount }}</td>
+            <td>{{ date(register.opened_at, locale) }}</td>
+            <td>
+              <span class="status-badge" [class.status-closed]="register.closed_at">
+                {{ register.closed_at ? date(register.closed_at, locale) : text.open }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <button
+                class="text-button"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="text.detail + ' #' + register.id"
+                (click)="showRegister(register)"
+              >
+                {{ text.detail }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #emptyRegisters>
+      <div class="empty-state" role="status">
+        <strong>{{ text.empty }}</strong>
+        <span>{{ text.emptyHint }}</span>
+      </div>
+    </ng-template>
+    <footer class="pagination" *ngIf="registers().length">
+      <span>
+        {{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }}
+        {{ text.of }} {{ pagination().last_page }}
+      </span>
+      <div>
+        <button
+          class="pagination-button"
+          type="button"
+          [disabled]="busy() || pagination().current_page <= 1"
+          [attr.aria-label]="text.previous"
+          (click)="loadPage(pagination().current_page - 1)"
+        >
+          ‹
+        </button>
+        <button
+          class="pagination-button"
+          type="button"
+          [disabled]="busy() || pagination().current_page >= pagination().last_page"
+          [attr.aria-label]="text.next"
+          (click)="loadPage(pagination().current_page + 1)"
+        >
+          ›
+        </button>
+      </div>
+    </footer>
+  </section>
+</ng-container>
+
+<!-- Movimientos de caja -->
+<ng-container *ngIf="view() === 'movements' && session.role === 'admin'">
+  <section
+    class="cash-table"
+    *ngIf="!loadState.busy() && !loadState.error()"
+    aria-labelledby="movement-table-title"
+  >
+    <header class="table-heading movement-heading">
+      <div>
+        <h2 id="movement-table-title">{{ text.movementTab }}</h2>
+        <p>{{ text.movementHint }}</p>
+      </div>
+      <button
+        class="primary-button"
+        type="button"
+        [disabled]="busy()"
+        (click)="openMovementEditor()"
+      >
+        <span aria-hidden="true">+</span>
+        {{ text.register }}
+      </button>
+    </header>
+    <div
+      class="table-scroll"
+      tabindex="0"
+      [attr.aria-label]="text.movements"
+      *ngIf="movements().length; else emptyMovements"
+    >
+      <table>
+        <caption class="visually-hidden">{{ text.movements }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ text.cashRegister }}</th>
+            <th scope="col">{{ text.type }}</th>
+            <th scope="col" class="numeric-cell">{{ text.amount }}</th>
+            <th scope="col">{{ text.reason }}</th>
+            <th scope="col">{{ text.registeredBy }}</th>
+            <th scope="col">{{ text.date }}</th>
+            <th scope="col">
+              <span class="visually-hidden">{{ text.detail }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let movement of movements()">
+            <td class="record-id">#{{ movement.cash_register_id }}</td>
+            <td>
+              <span class="status-badge" [class.status-out]="movement.type === 'cash_out'">
+                {{ text.types[movement.type] }}
+              </span>
+            </td>
+            <td class="numeric-cell">{{ movement.amount }}</td>
+            <td>{{ movement.reason ? text.reasons[movement.reason] : '—' }}</td>
+            <td>{{ movement.registered_by_employee_name || text.unknownEmployee }}</td>
+            <td>{{ date(movement.created_at, locale) }}</td>
+            <td class="row-actions">
+              <button
+                class="text-button"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="text.detail + ' #' + movement.id"
+                (click)="showMovement(movement)"
+              >
+                {{ text.detail }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #emptyMovements>
+      <div class="empty-state" role="status">
+        <strong>{{ text.empty }}</strong>
+        <span>{{ text.emptyHint }}</span>
+      </div>
+    </ng-template>
+    <footer class="pagination" *ngIf="movements().length">
+      <span>
+        {{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }}
+        {{ text.of }} {{ pagination().last_page }}
+      </span>
+      <div>
+        <button
+          class="pagination-button"
+          type="button"
+          [disabled]="busy() || pagination().current_page <= 1"
+          [attr.aria-label]="text.previous"
+          (click)="loadPage(pagination().current_page - 1)"
+        >
+          ‹
+        </button>
+        <button
+          class="pagination-button"
+          type="button"
+          [disabled]="busy() || pagination().current_page >= pagination().last_page"
+          [attr.aria-label]="text.next"
+          (click)="loadPage(pagination().current_page + 1)"
+        >
+          ›
+        </button>
+      </div>
+    </footer>
+  </section>
+</ng-container>
+
+<!-- Precuentas -->
+<ng-container *ngIf="view() === 'prebills' && session.role === 'admin'">
+  <section
+    class="cash-table screen-only"
+    *ngIf="!selectedPrebill() && !loadState.busy() && !loadState.error()"
+  >
+    <header class="table-heading">
+      <h2>{{ text.openPrebills }}</h2>
+      <p>{{ text.prebillHint }}</p>
+    </header>
+    <div
+      class="table-scroll"
+      tabindex="0"
+      [attr.aria-label]="text.openPrebills"
+      *ngIf="prebills().length; else emptyPrebills"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ text.orderNumber }}</th>
+            <th scope="col">{{ text.service }}</th>
+            <th scope="col">{{ text.products }}</th>
+            <th scope="col" class="numeric-cell">{{ text.subtotal }}</th>
+            <th scope="col" class="numeric-cell">{{ text.taxes }}</th>
+            <th scope="col" class="numeric-cell">{{ text.discounts }}</th>
+            <th scope="col" class="numeric-cell">{{ text.totalDue }}</th>
+            <th scope="col">
+              <span class="visually-hidden">{{ text.detail }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of prebills()">
+            <td class="record-id">#{{ order.id }}</td>
+            <td>{{ text.services[order.service_type] }} {{ order.table_number }}</td>
+            <td class="prebill-products">
+              <span *ngFor="let item of order.items; let last = last">
+                {{ item.quantity }} × {{ item.description || text.menuItem }}{{ last ? '' : ', ' }}
+              </span>
+            </td>
+            <td class="numeric-cell">{{ money(order.subtotal) }}</td>
+            <td class="numeric-cell">{{ money(order.tax_total) }}</td>
+            <td class="numeric-cell">{{ money(order.discount_total) }}</td>
+            <td class="numeric-cell">{{ money(order.total) }}</td>
+            <td>
+              <button
+                class="text-button"
+                type="button"
+                (click)="selectedPrebill.set(order)"
+                [attr.aria-label]="text.detail + ' #' + order.id"
+              >
+                {{ text.detail }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #emptyPrebills>
+      <p class="empty-state">{{ text.empty }}</p>
+    </ng-template>
+    <footer class="pagination" *ngIf="prebills().length">
+      <span>
+        {{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }}
+        {{ text.of }} {{ pagination().last_page }}
+      </span>
+      <div>
+        <button
+          class="pagination-button"
+          type="button"
+          [disabled]="pagination().current_page <= 1"
+          (click)="loadPage(pagination().current_page - 1)"
+          [attr.aria-label]="text.previous"
+        >
+          ‹
+        </button>
+        <button
+          class="pagination-button"
+          type="button"
+          [disabled]="pagination().current_page >= pagination().last_page"
+          (click)="loadPage(pagination().current_page + 1)"
+          [attr.aria-label]="text.next"
+        >
+          ›
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <ng-container *ngIf="selectedPrebill() as bill">
+    <div class="receipt-actions screen-only">
+      <button class="outline-button" type="button" (click)="selectedPrebill.set(null)">
+        {{ text.back }}
+      </button>
+      <button class="primary-button" type="button" (click)="printPrebill()">
+        {{ text.printPrebill }}
+      </button>
+    </div>
+    <article class="cash-table receipt">
+      <header class="table-heading">
+        <p class="eyebrow">{{ restaurantName() }}</p>
+        <h2>{{ text.prebill }} #{{ bill.id }}</h2>
+        <p>{{ text.services[bill.service_type] }} {{ bill.table_number }}</p>
+      </header>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ text.products }}</th>
+            <th scope="col" class="numeric-cell">{{ text.unitPrice }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of bill.items">
+            <td>{{ item.quantity }} × {{ item.description || text.menuItem }}</td>
+            <td class="numeric-cell">{{ money(item.unit_price) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <dl class="register-summary">
+        <div>
+          <dt>{{ text.subtotal }}</dt>
+          <dd>{{ money(bill.subtotal) }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.discounts }}</dt>
+          <dd>{{ money(bill.discount_total) }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.taxes }}</dt>
+          <dd>{{ money(bill.tax_total) }}</dd>
+        </div>
+        <div *ngIf="bill.delivery_fee !== null">
+          <dt>{{ text.deliveryFee }}</dt>
+          <dd>{{ money(bill.delivery_fee) }}</dd>
+        </div>
+        <div class="register-expected">
+          <dt>{{ text.totalDue }}</dt>
+          <dd>{{ money(bill.total) }}</dd>
+        </div>
+      </dl>
+      <p class="prebill-note">{{ text.prebillNote }}</p>
+    </article>
+  </ng-container>
+</ng-container>
+
+<!-- Formularios y detalles -->
+<app-dialog
+  #registerDetails
+  class="cash-dialog"
+  [title]="text.cash"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()"
+>
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'"></app-form-feedback>
+  <ng-container *ngIf="selectedRegister() as register">
+    <dl class="detail-grid">
+      <div>
+        <dt>{{ text.cash }}</dt>
+        <dd>#{{ register.id }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.openedBy }}</dt>
+        <dd>{{ register.opened_by_employee_name || text.unknownEmployee }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.opening_amount }}</dt>
+        <dd>{{ register.opening_amount }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.openedAt }}</dt>
+        <dd>{{ date(register.opened_at, locale) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.closedAt }}</dt>
+        <dd>{{ date(register.closed_at, locale) }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.closedBy }}</dt>
+        <dd>{{ register.closed_by_employee_name || '—' }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.counted_cash }}</dt>
+        <dd>{{ register.counted_cash ?? text.pending }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.expected_cash }}</dt>
+        <dd>{{ register.expected_cash ?? text.pending }}</dd>
+      </div>
+      <div>
+        <dt>{{ text.difference }}</dt>
+        <dd>{{ register.difference ?? text.pending }}</dd>
+      </div>
+    </dl>
+    <div
+      class="form-actions"
+      *ngIf="(session.role === 'admin' || session.role === 'waiter') && register.closed_at === null"
+    >
+      <button
+        class="primary-button"
+        type="button"
+        [disabled]="busy()"
+        (click)="openRegisterEditor(true)"
+      >
+        {{ text.closeCash }}
+      </button>
+    </div>
+  </ng-container>
+</app-dialog>
+
+<app-dialog
+  #registerEditor
+  class="cash-dialog"
+  [title]="closing() ? text.closeCash : text.openCash"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()"
+>
+  <app-form-feedback
+    id="cash-feedback"
+    [state]="actionState"
+    [english]="locale === 'en'"
+  ></app-form-feedback>
+  <p class="form-description">{{ closing() ? text.closeHint : text.cashHint }}</p>
+  <form
+    class="cash-form"
+    [formGroup]="registerForm"
+    (ngSubmit)="saveRegister()"
+    [attr.aria-busy]="actionState.busy()"
+  >
+    <fieldset [disabled]="actionState.busy()">
+      <label class="form-field" for="cash-amount">
+        {{ closing() ? text.counted_cash : text.opening_amount }}
+        <input
+          #cashAmount
+          class="form-input"
+          id="cash-amount"
+          type="number"
+          min="0"
+          max="99999999.99"
+          step="0.01"
+          placeholder="0.00"
+          [name]="closing() ? 'counted_cash' : 'opening_amount'"
+          [value]="registerForm.controls.amount.value"
+          (input)="registerForm.controls.amount.setValue(cashAmount.value)"
+          (blur)="registerForm.controls.amount.markAsTouched()"
+          required
+          inputmode="decimal"
+          aria-describedby="cash-amount-hint cash-feedback"
+          [attr.aria-invalid]="
+            (registerForm.controls.amount.invalid && registerForm.controls.amount.touched) ||
+            !!actionState.error()?.fields?.[closing() ? 'counted_cash' : 'opening_amount']
+          "
+        />
+      </label>
+      <small class="form-help" id="cash-amount-hint">{{ text.amountHint }}</small>
+    </fieldset>
+    <p class="validation" role="alert" *ngIf="registerForm.invalid && registerForm.touched">
+      {{ text.invalid }}
+    </p>
+    <div class="form-actions">
+      <button
+        class="outline-button"
+        type="button"
+        [disabled]="actionState.busy()"
+        (click)="registerEditor.close()"
+      >
+        {{ text.cancel }}
+      </button>
+      <button class="primary-button" type="submit" [disabled]="actionState.busy()">
+        {{ closing() ? text.closeCash : text.openCash }}
+      </button>
+    </div>
+  </form>
+</app-dialog>
+
+<app-dialog
+  #movementEditor
+  class="cash-dialog"
+  kind="drawer"
+  [title]="text.register"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()"
+>
+  <app-form-feedback
+    id="movement-feedback"
+    [state]="actionState"
+    [english]="locale === 'en'"
+  ></app-form-feedback>
+  <ng-container *ngIf="movementReady()">
+    <p class="form-description">{{ text.movementHint }}</p>
+    <p class="form-help">{{ text.registeredBy }}: {{ session.user?.name }}</p>
+    <p class="form-warning" role="status" *ngIf="!registers().length">{{ text.noCash }}</p>
+    <form
+      class="cash-form"
+      [formGroup]="movementForm"
+      (ngSubmit)="saveMovement()"
+      [attr.aria-busy]="actionState.busy()"
+    >
+      <fieldset class="form-grid" [disabled]="actionState.busy()">
+        <label class="form-field" for="movement-register">
+          {{ text.cashRegister }}
+          <select
+            class="form-input"
+            id="movement-register"
+            name="cash_register_id"
+            formControlName="cash_register_id"
+            required
+            aria-describedby="movement-feedback"
+            [attr.aria-invalid]="
+              (movementForm.controls.cash_register_id.invalid &&
+                movementForm.controls.cash_register_id.touched) ||
+              !!actionState.error()?.fields?.['cash_register_id']
+            "
+          >
+            <option value="">{{ text.select }}</option>
+            <option *ngFor="let register of registers()" [value]="register.id">
+              #{{ register.id }} · {{ date(register.opened_at, locale) }}
+            </option>
+          </select>
+        </label>
+        <label class="form-field" for="movement-type">
+          {{ text.type }}
+          <select
+            class="form-input"
+            id="movement-type"
+            name="type"
+            formControlName="type"
+            required
+            (change)="updateMovementType()"
+            aria-describedby="movement-feedback"
+          >
+            <option *ngFor="let type of types" [value]="type">{{ text.types[type] }}</option>
+          </select>
+        </label>
+        <label class="form-field" for="movement-amount">
+          {{ text.amount }}
+          <input
+            #movementAmount
+            class="form-input"
+            id="movement-amount"
+            type="number"
+            min="0.01"
+            max="99999999.99"
+            step="0.01"
+            placeholder="0.00"
+            name="amount"
+            [value]="movementForm.controls.amount.value"
+            (input)="movementForm.controls.amount.setValue(movementAmount.value)"
+            (blur)="movementForm.controls.amount.markAsTouched()"
+            required
+            inputmode="decimal"
+            aria-describedby="movement-amount-hint movement-feedback"
+            [attr.aria-invalid]="
+              (movementForm.controls.amount.invalid && movementForm.controls.amount.touched) ||
+              !!actionState.error()?.fields?.['amount']
+            "
+          />
+        </label>
+        <label
+          class="form-field"
+          for="movement-reason"
+          *ngIf="movementForm.controls.type.value === 'cash_out'"
+        >
+          {{ text.reason }}
+          <select
+            class="form-input"
+            id="movement-reason"
+            name="reason"
+            formControlName="reason"
+            required
+            (change)="updateMovementType()"
+            aria-describedby="movement-feedback"
+          >
+            <option *ngFor="let reason of reasons" [value]="reason">
+              {{ text.reasons[reason] }}
+            </option>
+          </select>
+        </label>
+        <small class="form-help full-width" id="movement-amount-hint">
+          {{ text.positiveHint }}
+        </small>
+        <ng-container
+          *ngIf="
+            movementForm.controls.type.value === 'cash_out' &&
+            movementForm.controls.reason.value === 'payroll'
+          "
+        >
+          <label class="form-field full-width" for="movement-employee">
+            {{ text.relatedEmployee }}
+            <select
+              class="form-input"
+              id="movement-employee"
+              name="related_employee_id"
+              formControlName="related_employee_id"
+              required
+              aria-describedby="payroll-hint movement-feedback"
+              [attr.aria-invalid]="
+                (movementForm.controls.related_employee_id.invalid &&
+                  movementForm.controls.related_employee_id.touched) ||
+                !!actionState.error()?.fields?.['related_employee_id']
+              "
+            >
+              <option value="">{{ text.select }}</option>
+              <option *ngFor="let employee of employees()" [value]="employee.user_id">
+                {{ employee.name }} · #{{ employee.user_id }}
+              </option>
+            </select>
+          </label>
+          <label class="form-field" for="movement-start">
+            {{ text.periodStart }}
+            <input
+              class="form-input"
+              id="movement-start"
+              name="payroll_period_start"
+              formControlName="payroll_period_start"
+              type="date"
+              required
+              aria-describedby="payroll-hint movement-feedback"
+              [attr.aria-invalid]="
+                (movementForm.controls.payroll_period_start.invalid &&
+                  movementForm.controls.payroll_period_start.touched) ||
+                !!actionState.error()?.fields?.['payroll_period_start']
+              "
+            />
+          </label>
+          <label class="form-field" for="movement-end">
+            {{ text.periodEnd }}
+            <input
+              class="form-input"
+              id="movement-end"
+              name="payroll_period_end"
+              formControlName="payroll_period_end"
+              type="date"
+              required
+              aria-describedby="payroll-hint movement-feedback"
+              [attr.aria-invalid]="
+                ((movementForm.controls.payroll_period_end.invalid ||
+                  movementForm.hasError('period')) &&
+                  movementForm.controls.payroll_period_end.touched) ||
+                !!actionState.error()?.fields?.['payroll_period_end']
+              "
+            />
+          </label>
+          <small class="form-help full-width" id="payroll-hint">{{ text.payrollHint }}</small>
+        </ng-container>
+      </fieldset>
+      <p class="validation" role="alert" *ngIf="movementForm.invalid && movementForm.touched">
+        {{ text.invalid }}
+      </p>
+      <div class="form-actions">
+        <button
+          class="outline-button"
+          type="button"
+          [disabled]="actionState.busy()"
+          (click)="movementEditor.close()"
+        >
+          {{ text.cancel }}
+        </button>
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="actionState.busy() || !registers().length"
+        >
+          {{ text.save }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
+</app-dialog>
+
+<app-dialog
+  #movementDetails
+  class="cash-dialog"
+  [title]="text.movements"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()"
+>
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'"></app-form-feedback>
+  <dl class="detail-grid" *ngIf="selectedMovement() as movement">
+    <div>
+      <dt>{{ text.cashRegister }}</dt>
+      <dd>#{{ movement.cash_register_id }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.type }}</dt>
+      <dd>{{ text.types[movement.type] }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.amount }}</dt>
+      <dd>{{ movement.amount }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.reason }}</dt>
+      <dd>{{ movement.reason ? text.reasons[movement.reason] : '—' }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.relatedEmployee }}</dt>
+      <dd>{{ movement.related_employee_id ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.periodStart }}</dt>
+      <dd>{{ movement.payroll_period_start ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.periodEnd }}</dt>
+      <dd>{{ movement.payroll_period_end ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.registeredBy }}</dt>
+      <dd>{{ movement.registered_by_employee_name || text.unknownEmployee }}</dd>
+    </div>
+    <div>
+      <dt>{{ text.date }}</dt>
+      <dd>{{ date(movement.created_at, locale) }}</dd>
+    </div>
+  </dl>
+</app-dialog>
