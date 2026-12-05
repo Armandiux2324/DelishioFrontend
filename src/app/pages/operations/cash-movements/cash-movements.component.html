@@ -124,6 +124,7 @@
             {{ overview.register ? text.closeCash : text.openCash }}
           </button>
         </form>
+        <br>
         <p class="validation" role="alert" *ngIf="registerForm.invalid && registerForm.touched">
           {{ text.invalid }}
         </p>
