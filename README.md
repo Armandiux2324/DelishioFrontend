@@ -23,8 +23,7 @@ El login maneja usuario/contraseña y OTP cuando el backend solicita 2FA. Rediri
 
 Los layouts de Super Admin y Administrador comparten navegación lateral y un menú móvil basado en el diálogo nativo. Cliente utiliza navegación inferior. El modo claro u oscuro sigue la preferencia del sistema.
 
-- `src/styles/_tokens.scss` centraliza colores, tipografía, radios y espaciado.
-- `src/styles/_controls.scss` contiene los estilos de formularios, tablas, botones y etiquetas de estado.
+- `src/styles.scss` centraliza colores, escala tipográfica del dashboard, radios, espaciado y estilos compartidos de formularios, tablas, botones y etiquetas de estado.
 - `SharedModule` exporta `AppShellComponent`, `NavigationComponent`, `PageHeadingComponent`, `PanelComponent`, `FeedbackComponent`, `DialogComponent` y la directiva `dButton`.
 - `DialogComponent.open()` abre el diálogo y `close()` lo cierra. El diálogo tiene título accesible y restaura el foco al cerrarse.
 - `layout-navigation.ts` define las etiquetas en español e inglés. Las secciones que todavía no tienen página aparecen deshabilitadas con la indicación Próximamente.
