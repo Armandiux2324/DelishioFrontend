@@ -37,7 +37,7 @@ import { TestBed } from '@angular/core/testing';
 class ButtonsTestComponent {}
 
 describe('Global action buttons', () => {
-  it('uses rounded rectangles, labeled reloads and an inseparable edit/delete pair', () => {
+  it('matches the visual guide and keeps labeled reloads and edit/delete pairs', () => {
     TestBed.configureTestingModule({ declarations: [ButtonsTestComponent] });
     const fixture = TestBed.createComponent(ButtonsTestComponent);
     fixture.detectChanges();
@@ -47,23 +47,32 @@ describe('Global action buttons', () => {
     for (const button of buttons) {
       const style = getComputedStyle(button);
       expect(style.fontWeight).toBe('600');
-      expect(style.fontSize).toBe('13px');
-      expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+      expect(style.fontSize).toBe('11px');
+      expect(button.getBoundingClientRect().height).toBe(
+        button.classList.contains('d-action--icon') ? 26 : 35,
+      );
     }
     for (const button of buttons.slice(0, 3)) {
-      expect(getComputedStyle(button).borderRadius).toBe('16px');
+      expect(getComputedStyle(button).borderRadius).toBe('10px');
     }
     expect(buttons[2].textContent?.trim()).toBe('Actualizar');
     expect(buttons[2].querySelector('svg')).not.toBeNull();
-    expect(buttons[2].getBoundingClientRect().width).toBeGreaterThan(48);
+    expect(buttons[2].getBoundingClientRect().width).toBeGreaterThan(35);
     const pair: HTMLElement = fixture.nativeElement.querySelector('.d-record-actions');
     expect(getComputedStyle(pair).flexWrap).toBe('nowrap');
     for (const button of buttons.slice(3)) {
-      expect(button.getBoundingClientRect().width).toBe(48);
-      expect(button.getBoundingClientRect().height).toBe(48);
+      expect(button.getBoundingClientRect().width).toBe(28);
+      expect(button.getBoundingClientRect().height).toBe(26);
       expect(getComputedStyle(button).flexShrink).toBe('0');
       expect(button.parentElement).toBe(pair);
+      expect(getComputedStyle(button).borderRadius).toBe('7px');
     }
+    expect(getComputedStyle(buttons[0]).backgroundColor).toBe('rgb(243, 104, 55)');
+    expect(getComputedStyle(buttons[0]).borderColor).toBe('rgb(243, 101, 49)');
+    expect(getComputedStyle(buttons[0]).padding).toBe('0px 13px');
+    expect(getComputedStyle(buttons[1]).color).toBe('rgb(87, 86, 91)');
+    expect(getComputedStyle(buttons[2].querySelector('svg')!).width).toBe('14px');
+    expect(getComputedStyle(buttons[3].querySelector('svg')!).width).toBe('12px');
     buttons[0].disabled = true;
     expect(parseFloat(getComputedStyle(buttons[0]).opacity)).toBeLessThan(0.6);
     expect(getComputedStyle(buttons[0]).cursor).toBe('not-allowed');

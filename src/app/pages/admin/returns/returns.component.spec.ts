@@ -346,7 +346,7 @@ describe('Administrator line item returns', () => {
     const action: HTMLButtonElement = table.querySelector('tbody button')!;
     expect(getComputedStyle(header).overflowWrap).toBe('normal');
     expect(getComputedStyle(action).whiteSpace).toBe('nowrap');
-    expect(action.getBoundingClientRect().height).toBe(48);
+    expect(action.getBoundingClientRect().height).toBe(21);
     expect(fixture.nativeElement.querySelector('a[href*="reports"]')).toBeNull();
     expect(api.getOrderItemReturns.calls.first().args).toEqual([1, '']);
   });

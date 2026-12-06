@@ -314,10 +314,22 @@ app-root :where(app-navigation a, app-navigation button) {
   font-weight: 500;
   line-height: 1.4;
 }
-app-root .d-action {
-  font-size: var(--d-type-control);
+.d-button,
+.d-action,
+app-root .d-action,
+input[type='file']::file-selector-button {
+  font-size: var(--d-type-caption);
   font-weight: 600;
-  line-height: 1.35;
+  line-height: normal;
+}
+:where(td, .row-actions, .rs-actions, .i-actions, .e-row__actions, .p-item__actions)
+  .d-action:not(.d-control-icon) {
+  font-size: 8px;
+}
+app-root app-admin-dashboard .d-tab,
+app-root app-chef-queue .filters button {
+  font-size: 9px;
+  line-height: normal;
 }
 app-root :where(.brand-name, .logo strong, .wordmark, .e-code) {
   letter-spacing: -0.02em;
@@ -414,33 +426,37 @@ input[type='file']::file-selector-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--d-space-2);
+  flex-shrink: 0;
+  gap: 7px;
   min-width: 0;
   max-width: 100%;
-  min-height: 3rem;
-  padding: var(--d-space-3) var(--d-space-6);
-  border: 1px solid var(--d-line);
-  border-radius: var(--d-radius);
-  background: var(--d-panel);
-  color: var(--d-ink);
+  height: 35px;
+  min-height: 35px;
+  padding: 0 13px;
+  border: 1px solid #e8e7e5;
+  border-radius: 10px;
+  background: #fff;
+  color: #57565b;
 
   text-align: center;
   text-decoration: none;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow-wrap: normal;
   cursor: pointer;
   appearance: none;
   transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
+    background-color 0.16s,
+    border-color 0.16s,
+    color 0.16s,
+    box-shadow 0.16s,
+    transform 0.16s;
   box-shadow: none;
 }
 .d-button:hover:not(:disabled),
 .d-action:hover:not(:disabled),
 input[type='file']::file-selector-button:hover {
-  background: var(--d-surface);
+  background: #f9f8f7;
+  border-color: #d8d6d4;
 }
 .d-button[data-variant='ghost'] {
   background: transparent;
@@ -450,41 +466,44 @@ input[type='file']::file-selector-button:hover {
 .d-button:not([data-variant]),
 .d-button[data-variant='primary'],
 .d-action.d-action--primary {
-  background: var(--d-brand);
-  border-color: var(--d-brand);
-  color: var(--d-on-brand);
-  box-shadow: var(--d-shadow);
+  background: #f36837;
+  border-color: #f36531;
+  color: #fff;
+  box-shadow: 0 3px 7px #ed6a3c2c;
 }
 .d-button[data-variant='primary']:hover:not(:disabled),
 .d-action.d-action--primary:hover:not(:disabled) {
-  background: var(--d-brand-hover);
-  border-color: var(--d-brand-hover);
+  background: #e85b2d;
+  border-color: #f36531;
+  transform: translateY(-1px);
 }
 .d-action.d-action--secondary {
-  background: var(--d-panel);
-  color: var(--d-ink);
-  border-color: var(--d-line);
+  background: #fff;
+  color: #57565b;
+  border-color: #e8e7e5;
   box-shadow: none;
 }
 .d-action.d-action--secondary:hover:not(:disabled) {
-  background: var(--d-surface);
+  background: #f9f8f7;
+  border-color: #d8d6d4;
 }
 .d-action.d-action--icon {
-  flex: 0 0 3rem !important;
-  width: 3rem !important;
-  min-width: 3rem !important;
-  max-width: 3rem !important;
-  height: 3rem !important;
-  padding: var(--d-space-3);
-  border-color: transparent;
-  border-radius: var(--d-radius-sm);
-  background: transparent;
-  color: var(--d-muted);
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  max-width: 28px !important;
+  height: 26px !important;
+  min-height: 26px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #f6f5f4;
+  color: #77767a;
   box-shadow: none;
 }
 .d-action.d-action--icon:hover:not(:disabled) {
-  background: var(--d-surface);
-  color: var(--d-ink);
+  background: #eeedeb;
+  color: #57565b;
 }
 .d-action.d-action--danger {
   color: var(--d-danger);
@@ -494,8 +513,12 @@ input[type='file']::file-selector-button:hover {
 }
 .d-action > svg {
   flex: 0 0 auto;
-  width: 20px !important;
-  height: 20px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+.d-action--icon > svg {
+  width: 12px !important;
+  height: 12px !important;
 }
 // Editar y Eliminar permanecen juntos incluso si las otras acciones cambian de fila.
 app-root .d-record-actions {
@@ -503,21 +526,68 @@ app-root .d-record-actions {
   align-items: center;
   flex: 0 0 auto;
   flex-wrap: nowrap;
-  gap: var(--d-space-2);
+  gap: 4px;
   vertical-align: middle;
 }
 .d-action.d-control-icon {
-  flex-basis: 2.75rem !important;
-  width: 2.75rem !important;
-  min-width: 2.75rem !important;
-  max-width: 2.75rem !important;
-  height: 2.75rem !important;
-  min-height: 2.75rem;
+  flex-basis: 31px !important;
+  width: 31px !important;
+  min-width: 31px !important;
+  max-width: 31px !important;
+  height: 31px !important;
+  min-height: 31px;
+  padding: 0;
+  border: 1px solid #ebebeb;
+  border-radius: 10px;
+  background: #fff;
+  color: #65656a;
+}
+.d-action.d-control-icon > svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+@media (max-width: 600px) {
+  .d-action.d-control-icon {
+    flex-basis: 29px !important;
+    width: 29px !important;
+    min-width: 29px !important;
+    max-width: 29px !important;
+    height: 29px !important;
+    min-height: 29px;
+  }
+}
+// Acciones compactas de las filas, como table-action en la guía.
+:where(td, .row-actions, .rs-actions, .i-actions, .e-row__actions, .p-item__actions)
+  .d-action:not(.d-action--icon) {
+  height: 21px;
+  min-height: 21px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #f6f5f4;
+  color: #77767a;
+  box-shadow: none;
+}
+.i-actions .d-action {
+  height: 24px !important;
+  min-height: 24px;
+  padding: 5px 6px;
+}
+.i-actions .d-action--icon {
+  flex-basis: 24px !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  max-width: 24px !important;
+}
+:where(td, .row-actions, .rs-actions, .i-actions, .e-row__actions, .p-item__actions)
+  .d-action:not(.d-action--icon):hover:not(:disabled) {
+  background: #eeedeb;
+  transform: none;
 }
 .d-button:disabled,
 .d-action:disabled,
 .d-action[aria-disabled='true'] {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;
 }
@@ -537,11 +607,11 @@ app-navigation button {
   display: flex;
   align-items: center;
   gap: var(--d-space-3);
-  min-height: 3rem;
-  padding: var(--d-space-3);
+  min-height: 37px;
+  padding: 0 11px;
   text-align: start;
   border: 0;
-  border-radius: var(--d-radius-sm);
+  border-radius: 10px;
   color: var(--d-muted);
   background: transparent;
 }
@@ -551,12 +621,12 @@ app-navigation button:disabled {
 }
 app-admin-dashboard .d-tab {
   border: 1px solid transparent;
-  border-radius: var(--d-radius);
+  border-radius: 7px;
   background: transparent;
   color: var(--d-muted);
 
-  min-height: 3rem;
-  padding: var(--d-space-3) var(--d-space-4);
+  min-height: 21px;
+  padding: 5px 9px;
   cursor: pointer;
 }
 app-admin-dashboard .d-tab--active {
@@ -566,10 +636,10 @@ app-admin-dashboard .d-tab--active {
   box-shadow: var(--d-shadow);
 }
 app-chef-queue .filters button {
-  min-height: 3rem;
-  padding: var(--d-space-3) var(--d-space-4);
+  min-height: 21px;
+  padding: 5px 9px;
   border: 1px solid transparent;
-  border-radius: var(--d-radius);
+  border-radius: 7px;
   background: transparent;
   color: var(--d-muted);
 
@@ -808,6 +878,7 @@ app-root
     .editor-actions,
     .form-actions,
     .receipt-actions,
+    .recipe-heading,
     .tools,
     .pagination,
     [class$='__actions'],
@@ -917,7 +988,7 @@ app-root :where(.d-secret-field, .e-password, .e-pin, .rs-password, .control) .d
     flex: 0 0 auto;
   }
   app-root :where(.d-action:not(.d-action--icon)) {
-    min-height: 3rem;
+    min-height: 35px;
   }
   app-root
     :where(
