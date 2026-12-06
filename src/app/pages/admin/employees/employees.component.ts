@@ -17,7 +17,12 @@ export class EmployeesComponent implements OnInit,OnDestroy {
  protected readonly roles:EmployeeRole[]=['admin','waiter','chef'];protected readonly stations:EmployeeStation[]=['kitchen','bar'];
  protected readonly loadState=new ApiFormState(()=>this.locale);protected readonly actionState=new ApiFormState(()=>this.locale);
  protected readonly busy=computed(()=>this.loadState.busy()||this.actionState.busy());
- protected readonly employees=signal<Employee[]>([]);protected readonly selected=signal<Employee|null>(null);protected readonly ready=signal(false);protected readonly notice=signal('');protected readonly generatedPin=signal<string|null>(null);
+ protected readonly employees=signal<Employee[]>([]);
+ // selected = empleado que se está editando en el formulario (null = alta nueva)
+ protected readonly selected=signal<Employee|null>(null);
+ // target = empleado que se va a eliminar (confirmación)
+ protected readonly target=signal<Employee|null>(null);
+ protected readonly ready=signal(true);protected readonly notice=signal('');protected readonly generatedPin=signal<string|null>(null);
  protected readonly pagination=signal({current_page:1,last_page:1,total:0});
  protected readonly secretVisible=signal<Record<string,boolean>>({});
  protected toggleSecret(field:string):void{this.secretVisible.update(visible=>({...visible,[field]:!visible[field]}));}
@@ -27,17 +32,30 @@ export class EmployeesComponent implements OnInit,OnDestroy {
   hourly_rate:['',[Validators.required,Validators.pattern(/^\d+(?:\.\d{1,2})?$/),Validators.min(0),Validators.max(999999.99)]],active:true,
   password:['',Validators.minLength(8)],password_confirmation:'',pin:['',Validators.pattern(/^[0-9]{4,6}$/)],
  },{validators:matchingPasswords});
- @ViewChild('editor',{static:true})protected editor!:DialogComponent;@ViewChild('confirmation',{static:true})protected confirmation!:DialogComponent;@ViewChild('pinSheet',{static:true})protected pinSheet!:DialogComponent;@ViewChild('addButton',{static:true})private addButton!:ElementRef<HTMLButtonElement>;
- ngOnInit():void{void this.loadPage(1);}
+ @ViewChild('confirmation',{static:true})protected confirmation!:DialogComponent;@ViewChild('pinSheet',{static:true})protected pinSheet!:DialogComponent;@ViewChild('addButton',{static:true})private addButton!:ElementRef<HTMLButtonElement>;@ViewChild('formCard')private formCard?:ElementRef<HTMLElement>;
+ ngOnInit():void{this.startCreate();void this.loadPage(1);}
  ngOnDestroy():void{this.clearSecrets();this.generatedPin.set(null);}
  protected async loadPage(page:number):Promise<void>{if(this.busy()||!Number.isSafeInteger(page)||page<1)return;await this.request(this.loadState,async token=>{let response=await this.api.getEmployees(page,true);if(response.data.meta.current_page>response.data.meta.last_page)response=await this.api.getEmployees(response.data.meta.last_page,true);if(this.session.token!==token)return;this.employees.set(response.data.data);this.pagination.set(response.data.meta);});}
+
+ // Modo alta: formulario vacío con valores por defecto
+ protected startCreate():void{
+  this.selected.set(null);this.clearSecrets();
+  this.form.reset({name:'',email:'',username:'',phone:'',locale:this.locale,role:'waiter',station:'',hourly_rate:'',active:true,password:'',password_confirmation:'',pin:''});
+  this.form.controls.password.setValidators([Validators.required,Validators.minLength(8)]);this.form.controls.password.updateValueAndValidity();
+  this.updateRole();this.ready.set(true);
+ }
+ // Sin argumento: alta nueva. Con empleado: autocompleta el mismo formulario para editarlo.
  protected async openEditor(employee?:Employee):Promise<void>{
-  if(this.busy())return;this.notice.set('');this.ready.set(false);this.clearSecrets();this.selected.set(employee??null);this.editor.open();
+  if(this.busy())return;this.notice.set('');
+  if(!employee){this.actionState.error.set(null);this.startCreate();return;}
+  this.clearSecrets();this.ready.set(false);this.selected.set(employee);let loaded=false;
   await this.request(this.actionState,async token=>{
-   const fresh=employee?(await this.api.getEmployee(employee.user_id)).data.data:null;if(this.session.token!==token)return;this.selected.set(fresh);
-   this.form.reset({name:fresh?.name??'',email:fresh?.email??'',username:fresh?.username??'',phone:fresh?.phone??'',locale:fresh?.locale??this.locale,role:fresh?.role??'waiter',station:fresh?.station??'',hourly_rate:fresh?.hourly_rate??'',active:fresh?.active??true,password:'',password_confirmation:'',pin:''});
-   this.form.controls.password.setValidators(fresh?[Validators.minLength(8)]:[Validators.required,Validators.minLength(8)]);this.form.controls.password.updateValueAndValidity();this.updateRole();this.ready.set(true);
+   const fresh=(await this.api.getEmployee(employee.user_id)).data.data;if(this.session.token!==token)return;this.selected.set(fresh);
+   this.form.reset({name:fresh.name,email:fresh.email,username:fresh.username??'',phone:fresh.phone??'',locale:fresh.locale,role:fresh.role,station:fresh.station??'',hourly_rate:fresh.hourly_rate,active:fresh.active,password:'',password_confirmation:'',pin:''});
+   this.form.controls.password.setValidators([Validators.minLength(8)]);this.form.controls.password.updateValueAndValidity();this.updateRole();loaded=true;
   });
+  if(!loaded){this.startCreate();return;}
+  this.ready.set(true);this.formCard?.nativeElement.scrollIntoView?.({behavior:'smooth',block:'start'});
  }
  protected updateRole():void{
   if(this.form.controls.role.value==='chef')this.form.controls.station.enable();else this.form.controls.station.disable();
@@ -45,6 +63,11 @@ export class EmployeesComponent implements OnInit,OnDestroy {
   this.form.controls.pin.setValidators(promoted?[Validators.required,Validators.pattern(/^[0-9]{4,6}$/)]:[Validators.pattern(/^[0-9]{4,6}$/)]);this.form.controls.pin.updateValueAndValidity();
  }
  protected clearSecrets():void{this.form.controls.password.reset();this.form.controls.password_confirmation.reset();this.form.controls.pin.reset();this.secretVisible.set({});}
+ // Genera un PIN de 4 dígitos en el campo y lo deja visible
+ protected generatePin():void{
+  const pin=String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0');
+  this.form.controls.pin.setValue(pin);this.form.controls.pin.markAsDirty();this.secretVisible.update(visible=>({...visible,'employee-pin':true}));
+ }
  protected dismissPin():void{this.generatedPin.set(null);if(this.addButton?.nativeElement.isConnected)this.addButton.nativeElement.focus();}
  protected async save():Promise<void>{
   if(this.busy()||!this.ready())return;if(this.form.invalid){this.form.markAllAsTouched();return;}
@@ -54,7 +77,7 @@ export class EmployeesComponent implements OnInit,OnDestroy {
    if(selected){
     const payload:EmployeeUpdate=Object.fromEntries(Object.entries(fields).filter(([key,entry])=>entry!==selected[key as keyof Employee]));
     if(value.password){payload.password=value.password;payload.password_confirmation=value.password_confirmation;}if(value.pin)payload.pin=value.pin;
-    if(!Object.keys(payload).length){this.editor.close();return;}
+    if(!Object.keys(payload).length){this.startCreate();return;}
     const {data}=await this.api.updateEmployee(selected.user_id,payload);if(this.session.token!==token)return;
     if(selected.user_id===this.session.user?.id){
      redirect=['username','email','password','active','pin','role','station'].some(key=>key in payload);
@@ -66,12 +89,27 @@ export class EmployeesComponent implements OnInit,OnDestroy {
     const {data}=await this.api.createEmployee(payload);if(this.session.token!==token)return;
     this.generatedPin.set(data.meta?.generated_pin??null);this.notice.set(this.text.created);
    }
-   this.editor.close();saved=true;
+   this.startCreate();saved=true;
   }finally{this.clearSecrets();}});
   if(redirect){this.session.clear();await this.router.navigate(['/login']);return;}
   if(saved){if(this.generatedPin())this.pinSheet.open();await this.loadPage(this.pagination().current_page);if(!this.generatedPin())this.addButton.nativeElement.focus();}
  }
- protected prepareDelete(employee:Employee):void{if(this.busy())return;this.notice.set('');this.selected.set(employee);this.actionState.error.set(null);this.confirmation.open();}
- protected async remove():Promise<void>{const selected=this.selected();if(this.busy()||!selected)return;let removed=false;await this.request(this.actionState,async token=>{await this.api.deleteEmployee(selected.user_id);if(this.session.token!==token)return;this.confirmation.close();this.notice.set(this.text.deleted);removed=true;});if(removed){if(selected.user_id===this.session.user?.id){this.session.clear();await this.router.navigate(['/login']);}else{await this.loadPage(this.pagination().current_page);this.addButton.nativeElement.focus();}}}
+
+ // Alterna activo / inactivo directamente desde la lista
+ protected async toggleActive(employee:Employee):Promise<void>{
+  if(this.busy())return;this.notice.set('');let done=false;let redirect=false;
+  await this.request(this.actionState,async token=>{
+   const payload={active:!employee.active} as EmployeeUpdate;
+   const {data}=await this.api.updateEmployee(employee.user_id,payload);if(this.session.token!==token)return;
+   redirect=employee.user_id===this.session.user?.id;
+   if(this.selected()?.user_id===employee.user_id){this.selected.set(data.data);this.form.controls.active.setValue(data.data.active);}
+   this.notice.set(this.text.updated);done=true;
+  });
+  if(done&&redirect){this.session.clear();await this.router.navigate(['/login']);return;}
+  if(done)await this.loadPage(this.pagination().current_page);
+ }
+
+ protected prepareDelete(employee:Employee):void{if(this.busy())return;this.notice.set('');this.target.set(employee);this.actionState.error.set(null);this.confirmation.open();}
+ protected async remove():Promise<void>{const target=this.target();if(this.busy()||!target)return;let removed=false;await this.request(this.actionState,async token=>{await this.api.deleteEmployee(target.user_id);if(this.session.token!==token)return;this.confirmation.close();this.notice.set(this.text.deleted);removed=true;});if(removed){if(target.user_id===this.session.user?.id){this.session.clear();await this.router.navigate(['/login']);}else{if(this.selected()?.user_id===target.user_id)this.startCreate();await this.loadPage(this.pagination().current_page);this.addButton.nativeElement.focus();}}}
  private async request(state:ApiFormState,work:(token:string|null)=>Promise<void>):Promise<void>{const token=this.session.token;await state.run(()=>work(token));if([401,403].includes(state.error()?.status??0)&&(this.session.token===token||this.session.token===null)){this.session.clear();await this.router.navigate(['/login']);}}
 }

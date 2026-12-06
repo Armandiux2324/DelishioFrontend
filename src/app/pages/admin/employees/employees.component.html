@@ -1,58 +1,468 @@
+<div class="e-page">
 
-<app-page-heading [title]="text.title" [subtitle]="text.subtitle"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button><button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()">{{ text.add }}</button></app-page-heading>
-@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
-<app-form-feedback [state]="loadState" [english]="locale === 'en'" />
-@if (!loadState.busy() && !loadState.error()) {
- <app-panel>@if (employees().length) {
-  <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table"><caption class="d-visually-hidden">{{ text.title }}</caption><thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ text.email }}</th><th scope="col">{{ text.role }}</th><th scope="col">{{ text.station }}</th><th scope="col">{{ text.hourly_rate }}</th><th scope="col">{{ text.status }}</th><th scope="col"><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th></tr></thead><tbody>@for (employee of employees(); track employee.user_id) { <tr><td>{{ employee.name }}</td><td>{{ employee.email }}</td><td>{{ text.roles[employee.role] }}</td><td>{{ employee.station ? text.stations[employee.station] : '—' }}</td><td>{{ employee.hourly_rate }}</td><td><span class="d-badge" [attr.data-status]="employee.active ? 'active' : 'suspended'">{{ employee.active ? text.active : text.inactive }}</span></td><td><div class="row-actions"><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + employee.name" (click)="openEditor(employee)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + employee.name" (click)="prepareDelete(employee)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button></div></td></tr> }</tbody></table></div>
-  <footer class="pagination"><span>{{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ text.previous }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ text.next }}</button></footer>
- } @else { <app-feedback [title]="text.empty" [message]="text.emptyHint" /> }</app-panel>
-}
-<app-dialog #editor [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()" (closed)="clearSecrets()">
- <app-form-feedback id="employee-feedback" [state]="actionState" [english]="locale === 'en'" />
- @if (ready()) {
-  <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy()">
-   <fieldset [disabled]="actionState.busy()">
-    <label class="d-field" for="employee-name">{{ text.name }}<input class="d-input" id="employee-name" name="name" formControlName="name" required maxlength="255" autocomplete="name" aria-describedby="employee-feedback" [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched || !!actionState.error()?.fields?.['name']"></label>
-    <label class="d-field" for="employee-email">{{ text.email }}<input class="d-input" id="employee-email" name="email" formControlName="email" required type="email" maxlength="255" autocapitalize="none" autocomplete="off" aria-describedby="employee-feedback" [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched || !!actionState.error()?.fields?.['email']"></label>
-    <label class="d-field" for="employee-username">{{ text.username }} · {{ text.optional }}<input class="d-input" id="employee-username" name="username" formControlName="username" maxlength="50" autocapitalize="none" spellcheck="false" autocomplete="off" aria-describedby="username-hint employee-feedback" [attr.aria-invalid]="form.controls.username.invalid && form.controls.username.touched || !!actionState.error()?.fields?.['username']"></label><small class="hint" id="username-hint">{{ text.usernameHint }}</small>
-    <label class="d-field" for="employee-phone">{{ text.phone }} · {{ text.optional }}<input class="d-input" id="employee-phone" name="phone" formControlName="phone" type="tel" maxlength="20" autocomplete="tel" aria-describedby="employee-feedback" [attr.aria-invalid]="form.controls.phone.invalid && form.controls.phone.touched || !!actionState.error()?.fields?.['phone']"></label>
-    <label class="d-field" for="employee-locale">{{ text.locale }}<select class="d-select" id="employee-locale" name="locale" formControlName="locale" required aria-describedby="employee-feedback"><option value="es">Español</option><option value="en">English</option></select></label>
-    <label class="d-field" for="employee-role">{{ text.role }}<select class="d-select" id="employee-role" name="role" formControlName="role" required (change)="updateRole()" aria-describedby="station-hint employee-feedback">@for (role of roles; track role) { <option [value]="role">{{ text.roles[role] }}</option> }</select></label>
-    @if (form.controls.role.value === 'chef') { <label class="d-field" for="employee-station">{{ text.station }}<select class="d-select" id="employee-station" name="station" formControlName="station" required aria-describedby="station-hint employee-feedback" [attr.aria-invalid]="form.controls.station.invalid && form.controls.station.touched || !!actionState.error()?.fields?.['station']"><option value="">{{ text.select }}</option>@for (station of stations; track station) { <option [value]="station">{{ text.stations[station] }}</option> }</select></label> }
-    <small class="hint" id="station-hint">{{ text.stationHint }}</small>
-    <label class="d-field" for="employee-rate">{{ text.hourly_rate }}<input class="d-input" id="employee-rate" name="hourly_rate" formControlName="hourly_rate" required inputmode="decimal" aria-describedby="rate-hint employee-feedback" [attr.aria-invalid]="form.controls.hourly_rate.invalid && form.controls.hourly_rate.touched || !!actionState.error()?.fields?.['hourly_rate']"></label><small class="hint" id="rate-hint">{{ text.rateHint }}</small>
-    <label class="toggle" for="employee-active"><input id="employee-active" name="active" type="checkbox" formControlName="active">{{ text.active }}</label>
-    <div class="d-field"><label for="employee-password">{{ text.password }} @if (selected()) { · {{ text.optional }} }</label>
-          <div class="d-secret-field"><input class="d-input" id="employee-password" name="password" formControlName="password" [type]="secretVisible()['employee-password'] ? 'text' : 'password'" [required]="!selected()" minlength="8" autocomplete="new-password" aria-describedby="password-hint employee-feedback" [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched || !!actionState.error()?.fields?.['password']">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="employee-password" [attr.aria-pressed]="!!secretVisible()['employee-password']" [attr.aria-label]="(secretVisible()['employee-password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggleSecret('employee-password')">
-              <svg [lucideIcon]="secretVisible()['employee-password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
-          </div>
+  <!-- HEADER -->
+  <header class="e-header">
+    <div>
+      <p class="e-kicker">{{ text.kicker }}</p>
+      <h1 class="e-title">{{ text.title }}</h1>
+      <p class="e-subtitle">{{ text.subtitle }}</p>
+    </div>
+
+    <button type="button" class="e-btn e-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
+      {{ text.refresh }}
+    </button>
+  </header>
+
+  @if (notice()) {
+    <p role="status" class="e-notice">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+      {{ notice() }}
+    </p>
+  }
+
+  <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+
+  <div class="e-grid">
+
+    <!-- ============ FORMULARIO (alta / edición) ============ -->
+    <section class="e-card e-form-card" #formCard>
+      <div class="e-card__head">
+        <div>
+          <h2 class="e-card__title">{{ selected() ? text.editTitle : text.addTitle }}</h2>
+          <p class="e-card__sub">{{ selected() ? text.editHint : text.addHint }}</p>
         </div>
-    <div class="d-field"><label for="employee-confirmation">{{ text.confirmation }}</label>
-          <div class="d-secret-field"><input class="d-input" id="employee-confirmation" name="password_confirmation" formControlName="password_confirmation" [type]="secretVisible()['employee-confirmation'] ? 'text' : 'password'" [required]="!selected() || !!form.controls.password.value" autocomplete="new-password" aria-describedby="password-hint employee-feedback" [attr.aria-invalid]="form.hasError('mismatch') && form.controls.password_confirmation.touched">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="employee-confirmation" [attr.aria-pressed]="!!secretVisible()['employee-confirmation']" [attr.aria-label]="(secretVisible()['employee-confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmation" (click)="toggleSecret('employee-confirmation')">
-              <svg [lucideIcon]="secretVisible()['employee-confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
+
+        <button
+          #addButton
+          type="button"
+          class="e-icon-btn e-icon-btn--accent"
+          [disabled]="busy()"
+          [attr.aria-label]="text.newEmployee"
+          [attr.title]="text.newEmployee"
+          (click)="openEditor()">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>
+        </button>
+      </div>
+
+      <app-form-feedback
+        id="employee-feedback"
+        [state]="actionState"
+        [english]="locale === 'en'" />
+
+      <form class="e-form" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy() || !ready()">
+        <fieldset class="e-fieldset" [disabled]="actionState.busy() || !ready()">
+
+          <label class="e-field" for="employee-name">
+            {{ text.name }}
+            <input
+              class="e-input"
+              id="employee-name"
+              name="name"
+              formControlName="name"
+              required
+              maxlength="255"
+              autocomplete="name"
+              aria-describedby="employee-feedback"
+              [attr.aria-invalid]="form.controls.name.invalid && form.controls.name.touched || !!actionState.error()?.fields?.['name']">
+          </label>
+
+          <label class="e-field" for="employee-email">
+            {{ text.email }}
+            <input
+              class="e-input"
+              id="employee-email"
+              name="email"
+              formControlName="email"
+              required
+              type="email"
+              maxlength="255"
+              autocapitalize="none"
+              autocomplete="off"
+              aria-describedby="employee-feedback"
+              [attr.aria-invalid]="form.controls.email.invalid && form.controls.email.touched || !!actionState.error()?.fields?.['email']">
+          </label>
+
+          <label class="e-field" for="employee-username">
+            {{ text.username }} ({{ text.optional }})
+            <input
+              class="e-input"
+              id="employee-username"
+              name="username"
+              formControlName="username"
+              maxlength="50"
+              autocapitalize="none"
+              spellcheck="false"
+              autocomplete="off"
+              aria-describedby="username-hint employee-feedback"
+              [attr.aria-invalid]="form.controls.username.invalid && form.controls.username.touched || !!actionState.error()?.fields?.['username']">
+          </label>
+
+          <label class="e-field" for="employee-phone">
+            {{ text.phone }} ({{ text.optional }})
+            <input
+              class="e-input"
+              id="employee-phone"
+              name="phone"
+              formControlName="phone"
+              type="tel"
+              maxlength="20"
+              autocomplete="tel"
+              aria-describedby="employee-feedback"
+              [attr.aria-invalid]="form.controls.phone.invalid && form.controls.phone.touched || !!actionState.error()?.fields?.['phone']">
+          </label>
+
+          <small class="e-help" id="username-hint">{{ text.usernameHint }}</small>
+
+          <label class="e-field" for="employee-locale">
+            {{ text.locale }}
+            <select
+              class="e-input"
+              id="employee-locale"
+              name="locale"
+              formControlName="locale"
+              required
+              aria-describedby="employee-feedback">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+
+          <label class="e-field" for="employee-role">
+            {{ text.role }}
+            <select
+              class="e-input"
+              id="employee-role"
+              name="role"
+              formControlName="role"
+              required
+              (change)="updateRole()"
+              aria-describedby="station-hint employee-feedback">
+              @for (role of roles; track role) {
+                <option [value]="role">{{ text.roles[role] }}</option>
+              }
+            </select>
+          </label>
+
+          @if (form.controls.role.value === 'chef') {
+            <label class="e-field" for="employee-station">
+              {{ text.station }}
+              <select
+                class="e-input"
+                id="employee-station"
+                name="station"
+                formControlName="station"
+                required
+                aria-describedby="station-hint employee-feedback"
+                [attr.aria-invalid]="form.controls.station.invalid && form.controls.station.touched || !!actionState.error()?.fields?.['station']">
+                <option value="">{{ text.select }}</option>
+                @for (station of stations; track station) {
+                  <option [value]="station">{{ text.stations[station] }}</option>
+                }
+              </select>
+            </label>
+          }
+
+          <label class="e-field" for="employee-rate">
+            {{ text.hourly_rate }}
+            <input
+              class="e-input"
+              id="employee-rate"
+              name="hourly_rate"
+              formControlName="hourly_rate"
+              required
+              inputmode="decimal"
+              aria-describedby="rate-hint employee-feedback"
+              [attr.aria-invalid]="form.controls.hourly_rate.invalid && form.controls.hourly_rate.touched || !!actionState.error()?.fields?.['hourly_rate']">
+          </label>
+
+          <small class="e-help" id="station-hint">{{ text.stationHint }}</small>
+          <small class="e-help" id="rate-hint">{{ text.rateHint }}</small>
+
+          <div class="e-field">
+            <label for="employee-password">
+              {{ text.password }}
+              @if (selected()) {
+                ({{ text.optional }})
+              }
+            </label>
+
+            <div class="e-password">
+              <input
+                class="e-input"
+                id="employee-password"
+                name="password"
+                formControlName="password"
+                [type]="secretVisible()['employee-password'] ? 'text' : 'password'"
+                [required]="!selected()"
+                minlength="8"
+                autocomplete="new-password"
+                aria-describedby="password-hint employee-feedback"
+                [attr.aria-invalid]="form.controls.password.invalid && form.controls.password.touched || !!actionState.error()?.fields?.['password']">
+
+              <button
+                type="button"
+                class="e-eye"
+                [disabled]="busy()"
+                aria-controls="employee-password"
+                [attr.aria-pressed]="!!secretVisible()['employee-password']"
+                [attr.aria-label]="(secretVisible()['employee-password'] ? text.hideSecret : text.showSecret) + ' ' + text.password"
+                (click)="toggleSecret('employee-password')">
+                <svg
+                  [lucideIcon]="secretVisible()['employee-password'] ? 'eye-off' : 'eye'"
+                  [size]="18"
+                  aria-hidden="true"></svg>
+              </button>
+            </div>
           </div>
-        </div><small class="hint" id="password-hint">{{ text.passwordHint }}</small>
-    @if (form.hasError('mismatch') && form.controls.password_confirmation.touched) { <p class="d-field-error" role="alert">{{ text.mismatch }}</p> }
-    <div class="d-field"><label for="employee-pin">{{ text.pin }}</label>
-          <div class="d-secret-field"><input class="d-input" id="employee-pin" name="pin" formControlName="pin" [type]="secretVisible()['employee-pin'] ? 'text' : 'password'" inputmode="numeric" minlength="4" maxlength="6" autocomplete="off" aria-describedby="pin-hint employee-feedback" [attr.aria-invalid]="form.controls.pin.invalid && form.controls.pin.touched || !!actionState.error()?.fields?.['pin']">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="employee-pin" [attr.aria-pressed]="!!secretVisible()['employee-pin']" [attr.aria-label]="(secretVisible()['employee-pin'] ? text.hideSecret : text.showSecret) + ' ' + text.pin" (click)="toggleSecret('employee-pin')">
-              <svg [lucideIcon]="secretVisible()['employee-pin'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
+
+          <div class="e-field">
+            <label for="employee-confirmation">{{ text.confirmation }}</label>
+
+            <div class="e-password">
+              <input
+                class="e-input"
+                id="employee-confirmation"
+                name="password_confirmation"
+                formControlName="password_confirmation"
+                [type]="secretVisible()['employee-confirmation'] ? 'text' : 'password'"
+                [required]="!selected() || !!form.controls.password.value"
+                autocomplete="new-password"
+                aria-describedby="password-hint employee-feedback"
+                [attr.aria-invalid]="form.hasError('mismatch') && form.controls.password_confirmation.touched">
+
+              <button
+                type="button"
+                class="e-eye"
+                [disabled]="busy()"
+                aria-controls="employee-confirmation"
+                [attr.aria-pressed]="!!secretVisible()['employee-confirmation']"
+                [attr.aria-label]="(secretVisible()['employee-confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmation"
+                (click)="toggleSecret('employee-confirmation')">
+                <svg
+                  [lucideIcon]="secretVisible()['employee-confirmation'] ? 'eye-off' : 'eye'"
+                  [size]="18"
+                  aria-hidden="true"></svg>
+              </button>
+            </div>
           </div>
-        </div><small class="hint" id="pin-hint">{{ text.pinHint }}</small>
-    <p class="hint">{{ text.selfHint }}</p>
-   </fieldset>
-   @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
-   <div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="editor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()">{{ selected() ? text.save : text.create }}</button></div>
-  </form>
- }
+
+          <small class="e-help" id="password-hint">{{ text.passwordHint }}</small>
+
+          @if (form.hasError('mismatch') && form.controls.password_confirmation.touched) {
+            <p role="alert" class="e-error e-error--full">{{ text.mismatch }}</p>
+          }
+
+          <div class="e-field e-field--full">
+            <label for="employee-pin">{{ text.pin }}</label>
+
+            <div class="e-pin">
+              <input
+                class="e-input"
+                id="employee-pin"
+                name="pin"
+                formControlName="pin"
+                [type]="secretVisible()['employee-pin'] ? 'text' : 'password'"
+                inputmode="numeric"
+                minlength="4"
+                maxlength="6"
+                autocomplete="off"
+                aria-describedby="pin-hint employee-feedback"
+                [attr.aria-invalid]="form.controls.pin.invalid && form.controls.pin.touched || !!actionState.error()?.fields?.['pin']">
+
+              <button type="button" class="e-btn e-btn--ghost e-btn--sm" [disabled]="busy()" (click)="generatePin()">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l3 3M14 9l2 2"/></svg>
+                {{ text.generatePin }}
+              </button>
+
+              <button
+                type="button"
+                class="e-icon-btn"
+                [disabled]="busy()"
+                aria-controls="employee-pin"
+                [attr.aria-pressed]="!!secretVisible()['employee-pin']"
+                [attr.aria-label]="(secretVisible()['employee-pin'] ? text.hideSecret : text.showSecret) + ' ' + text.pin"
+                (click)="toggleSecret('employee-pin')">
+                <svg
+                  [lucideIcon]="secretVisible()['employee-pin'] ? 'eye-off' : 'eye'"
+                  [size]="18"
+                  aria-hidden="true"></svg>
+              </button>
+            </div>
+          </div>
+
+          <small class="e-help" id="pin-hint">{{ text.pinHint }}</small>
+
+          <label class="e-check" for="employee-active">
+            <input
+              id="employee-active"
+              name="active"
+              type="checkbox"
+              formControlName="active">
+            {{ text.activeCollab }}
+          </label>
+
+          <p class="e-help e-help--full">{{ text.selfHint }}</p>
+        </fieldset>
+
+        @if (form.invalid && form.touched) {
+          <p role="alert" class="e-error">{{ text.invalid }}</p>
+        }
+
+        <div class="e-form__footer">
+          @if (selected()) {
+            <button type="button" class="e-link" [disabled]="actionState.busy()" (click)="openEditor()">
+              {{ text.cancelEdit }}
+            </button>
+          } @else {
+            <span></span>
+          }
+
+          <button type="submit" class="e-btn e-btn--primary" [disabled]="actionState.busy() || !ready()">
+            {{ selected() ? text.save : text.create }}
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ DIRECTORIO DEL EQUIPO ============ -->
+    @if (!loadState.busy() && !loadState.error()) {
+      <section class="e-card e-card--list">
+        <div class="e-card__head e-card__head--list">
+          <h2 class="e-card__title">{{ text.directory }}</h2>
+          <p class="e-card__sub">{{ pagination().total }} {{ text.total }}</p>
+        </div>
+
+        @if (employees().length) {
+          <ul class="e-list" tabindex="0" [attr.aria-label]="text.title">
+            @for (employee of employees(); track employee.user_id) {
+              <li class="e-row" [class.e-row--editing]="selected()?.user_id === employee.user_id">
+
+                <div class="e-avatar" aria-hidden="true">
+                  {{ (employee.name.charAt(0) + (employee.name.trim().split(' ').pop() ?? '').charAt(0)).toUpperCase() }}
+                </div>
+
+                <div class="e-row__info">
+                  <strong class="e-row__name">{{ employee.name }}</strong>
+                  <span class="e-row__meta">
+                    {{ text.roles[employee.role] }}{{ employee.station ? ' · ' + text.stations[employee.station] : '' }}
+                  </span>
+                  <span class="e-row__meta">{{ employee.email }}</span>
+                </div>
+
+                <span class="e-rate">{{ +employee.hourly_rate | currency:'MXN':'symbol-narrow':'1.2-2':locale }}/h</span>
+
+                <button
+                  type="button"
+                  class="e-status"
+                  [class.e-status--on]="employee.active"
+                  [class.e-status--off]="!employee.active"
+                  [disabled]="busy()"
+                  [attr.aria-pressed]="employee.active"
+                  [attr.aria-label]="text.toggleStatus + ' — ' + employee.name"
+                  [attr.title]="text.toggleStatus"
+                  (click)="toggleActive(employee)">
+                  {{ employee.active ? text.active : text.inactive }}
+                </button>
+
+                <div class="e-row__actions">
+                  <button
+                    type="button"
+                    class="e-mini"
+                    [disabled]="busy()"
+                    [attr.aria-label]="text.edit + ' — ' + employee.name"
+                    (click)="openEditor(employee)">
+                    {{ text.editShort }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="e-mini e-mini--danger"
+                    [disabled]="busy()"
+                    [attr.aria-label]="text.delete + ' — ' + employee.name"
+                    (click)="prepareDelete(employee)">
+                    {{ text.delete }}
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+
+          <footer class="e-footer">
+            <span>
+              {{ pagination().total }} {{ text.total }} ·
+              {{ text.page }} {{ pagination().current_page }}
+              {{ text.of }} {{ pagination().last_page }}
+            </span>
+
+            <div class="e-pager">
+              <button
+                type="button"
+                class="e-pager__btn"
+                [attr.aria-label]="text.previous"
+                [disabled]="busy() || pagination().current_page <= 1"
+                (click)="loadPage(pagination().current_page - 1)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+
+              <button
+                type="button"
+                class="e-pager__btn"
+                [attr.aria-label]="text.next"
+                [disabled]="busy() || pagination().current_page >= pagination().last_page"
+                (click)="loadPage(pagination().current_page + 1)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </footer>
+        } @else {
+          <app-feedback [title]="text.empty" [message]="text.emptyHint" />
+        }
+      </section>
+    }
+  </div>
+</div>
+
+<!-- ============ CONFIRMAR ELIMINAR ============ -->
+<app-dialog
+  #confirmation
+  class="e-confirm"
+  [title]="text.deleteQuestion"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()">
+
+  <p class="e-confirm__name">{{ target()?.name }}</p>
+  <p class="e-confirm__hint">{{ text.deleteHint }}</p>
+
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+
+  <div class="e-confirm__actions">
+    <button type="button" class="e-btn e-btn--ghost" [disabled]="actionState.busy()" (click)="confirmation.close()">
+      {{ text.cancel }}
+    </button>
+
+    <button type="button" class="e-btn e-btn--danger" [disabled]="actionState.busy()" (click)="remove()">
+      {{ text.confirmDelete }}
+    </button>
+  </div>
 </app-dialog>
-<app-dialog #confirmation [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="actionState.busy()"><p class="record-name">{{ selected()?.name }}</p><p class="hint">{{ text.deleteHint }}</p><app-form-feedback [state]="actionState" [english]="locale === 'en'" /><div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="actionState.busy()" (click)="remove()">{{ text.confirmDelete }}</button></div></app-dialog>
-<app-dialog #pinSheet [title]="text.generated" [closeLabel]="text.close" (closed)="dismissPin()">
- @if (generatedPin(); as pin) { <p class="hint">{{ text.generatedHint }}</p><code class="generated">{{ pin }}</code><div class="actions"><button dButton type="button" (click)="pinSheet.close()">{{ text.done }}</button></div> }
+
+<!-- ============ PIN GENERADO ============ -->
+<app-dialog
+  #pinSheet
+  class="e-confirm"
+  [title]="text.generated"
+  [closeLabel]="text.close"
+  (closed)="dismissPin()">
+
+  @if (generatedPin(); as pin) {
+    <p class="e-confirm__hint">{{ text.generatedHint }}</p>
+    <code class="e-code">{{ pin }}</code>
+
+    <div class="e-confirm__actions">
+      <button type="button" class="e-btn e-btn--primary" (click)="pinSheet.close()">
+        {{ text.done }}
+      </button>
+    </div>
+  }
 </app-dialog>
