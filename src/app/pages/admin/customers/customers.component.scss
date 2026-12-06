@@ -20,13 +20,7 @@ $shadow-sm:
 
 :host {
   display: block;
-  font-family:
-    'Inter',
-    'Plus Jakarta Sans',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+
   color: $ink;
 }
 
@@ -66,19 +60,13 @@ $shadow-sm:
 
 .c-kicker {
   margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+
   color: $gray-400;
 }
 
 .c-title {
   margin: 0.25rem 0 0;
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+
   color: $ink;
 }
 
@@ -96,13 +84,12 @@ $shadow-sm:
   }
   &__title {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+
     color: $ink;
   }
   &__sub {
     margin: 0.125rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-400;
   }
 }
@@ -122,10 +109,7 @@ $shadow-sm:
     background: rgb(249 250 251 / 0.5);
     border-top: 1px solid $border;
     border-bottom: 1px solid $border;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+
     color: $gray-400;
     white-space: nowrap;
   }
@@ -133,7 +117,7 @@ $shadow-sm:
   td {
     padding: 1rem 1.5rem;
     border-bottom: 1px solid $border;
-    font-size: 0.75rem;
+
     color: $gray-600;
     white-space: nowrap;
   }
@@ -147,8 +131,6 @@ $shadow-sm:
   }
 
   .c-strong {
-    font-size: 0.8125rem;
-    font-weight: 600;
     color: $ink;
   }
   .c-num {
@@ -163,8 +145,6 @@ $shadow-sm:
   display: inline-block;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
-  font-size: 0.6875rem;
-  font-weight: 600;
 
   &--on {
     background: $ok-bg;
@@ -194,7 +174,7 @@ $shadow-sm:
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  font-size: 0.75rem;
+
   color: $gray-400;
 }
 
@@ -221,18 +201,15 @@ $shadow-sm:
     border-radius: 9999px;
     background: $accent-soft;
     color: #c4572d;
-    font-size: 1rem;
-    font-weight: 600;
   }
   &__name {
     margin: 1rem 0 0.5rem;
-    font-size: 1.25rem;
-    font-weight: 500;
+
     color: $ink;
   }
   &__line {
     margin: 0.25rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-500;
   }
 }
@@ -249,12 +226,7 @@ $shadow-sm:
   background: #fef6ec;
   color: $amber-fg;
 
-  strong {
-    font-size: 0.8125rem;
-    font-weight: 700;
-  }
   span {
-    font-size: 0.6875rem;
     color: $gray-500;
   }
 }
@@ -286,8 +258,7 @@ $shadow-sm:
 
   app-dialog dialog h2 {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 500;
+
     color: $ink;
   }
 }

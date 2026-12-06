@@ -1,8 +1,6 @@
-// Colores, tipografía, radios y espaciado.
+// Tokens del sistema: familia, escala, colores, radios y espaciado.
 :root {
-  --d-font:
-    "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI",
-    sans-serif;
+  --d-font: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --d-type-title: 1.875rem;
   --d-type-section: 1rem;
   --d-type-body: 0.875rem;
@@ -70,10 +68,348 @@
   }
 }
 
+// ============================================================================
+// Tipografía global: familia, jerarquía y escala compartida por todos los roles.
+// Los rem conservan la referencia del navegador; el texto base usa --d-type-body.
+// ============================================================================
+html {
+  font-family: var(--d-font);
+  font-size: 100%;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font-family: var(--d-font);
+  font-size: var(--d-type-body);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--d-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+app-root {
+  font-family: inherit;
+  font-size: var(--d-type-body);
+  line-height: 1.5;
+}
+button,
+input,
+select,
+textarea,
+pre,
+code,
+kbd,
+samp {
+  font-family: inherit;
+}
+strong,
+b {
+  font-weight: 700;
+}
+
+// Encabezados de página, sección y tarjeta.
+app-root
+  :where(h1, .page-title, .d-title, .e-title, .i-title, .p-title, .c-title, .rs-title, .s-title) {
+  font-size: var(--d-type-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+app-root :where(h2, .section-title, .card-title, [class$='__title']) {
+  font-size: var(--d-type-section);
+  font-weight: 600;
+  line-height: 1.4;
+}
+app-root h3 {
+  font-size: var(--d-type-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+app-root :where(h4, h5, h6) {
+  font-size: var(--d-type-caption);
+  font-weight: 600;
+  line-height: 1.4;
+}
+app-root :where(p, li, dd) {
+  line-height: 1.5;
+}
+app-root :where(.brand-name, .logo strong, .wordmark) {
+  font-size: calc(var(--d-type-section) * 1.25);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+// Etiquetas, ayuda y textos secundarios.
+app-root :where(label, legend, dt, small, .d-field, .form-field, .s-label, .s-sublabel, .d-axis) {
+  font-size: var(--d-type-caption);
+  font-weight: 500;
+  line-height: 1.5;
+}
+app-root :where(.eyebrow, [class$='-kicker'], .d-kicker, .nav-caption, .menu-heading > p) {
+  font-size: var(--d-type-caption);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+app-root :where(.muted, .d-muted) {
+  color: var(--d-muted);
+}
+app-root
+  :where(
+    .muted,
+    .d-muted,
+    .hint,
+    .heading-hint,
+    .description,
+    .subtitle,
+    [class$='-subtitle'],
+    .operations-muted,
+    .attendance-hint,
+    .snapshot-hint,
+    .form-description,
+    .form-warning,
+    .validation,
+    .field-error,
+    .filter-hint,
+    .applied-filters,
+    .report-picker-count,
+    .inventory-hint,
+    .prebill-note,
+    .pagination,
+    .workflow-pagination,
+    [class$='-footer'],
+    [class*='__sub'],
+    [class*='__meta'],
+    [class*='__hint'],
+    .table-heading p,
+    .workflow-table-top p,
+    .workflow-form-header p,
+    .catalog-create header p,
+    .audit-heading p,
+    .register-summary,
+    .register-status,
+    .movement-row,
+    .d-kpi__label,
+    .stat-label,
+    .d-cat__text span,
+    .d-cat__text strong,
+    .d-cat__pct,
+    .d-emp__text span,
+    .d-emp__text strong,
+    .d-emp__avatar,
+    .d-emp__amount,
+    .d-tip,
+    .d-alert
+  ) {
+  font-size: var(--d-type-secondary);
+  line-height: 1.5;
+}
+app-root
+  :where(.d-field-hint, .s-help, .rs-hint, .i-hint, .form-help, .report-footer-note, .d-kpi__foot) {
+  font-size: var(--d-type-caption);
+  font-weight: 400;
+  line-height: 1.5;
+}
+app-root :where(.d-field-error, .d-note, .d-empty) {
+  font-size: var(--d-type-control);
+  line-height: 1.5;
+}
+app-root :where(.e-row__name, .p-card__name, .i-name, .c-name, .rs-name, .record-name) {
+  font-weight: 600;
+}
+
+// Tablas, badges y cantidades.
+app-root :where(table, td, tbody th) {
+  font-size: var(--d-type-secondary);
+  line-height: 1.5;
+}
+app-root :where(tbody th) {
+  font-weight: 600;
+}
+app-root :where(thead th, .d-y) {
+  font-size: var(--d-type-table-heading);
+  font-weight: 600;
+  line-height: 1.5;
+}
+app-root thead th {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+app-root
+  :where(
+    .d-badge,
+    .status-badge,
+    .workflow-badge,
+    .catalog-status,
+    .c-badge,
+    .i-badge,
+    .p-badge,
+    .rs-badge,
+    .tag,
+    .soon
+  ) {
+  font-size: var(--d-type-caption);
+  font-weight: 600;
+  line-height: 1.4;
+}
+app-root
+  :where(
+    [class$='__value'],
+    .stat-value,
+    .i-stat > strong,
+    .d-sum strong,
+    .glass b,
+    .generated,
+    .e-code
+  ) {
+  font-size: var(--d-type-metric);
+  font-weight: 700;
+  line-height: 1.3334;
+}
+app-root :where(.total, .receipt-total, .prebill-total) {
+  font-size: var(--d-type-section);
+  font-weight: 700;
+}
+app-root
+  :where(.money, .amount, .quantity, .totals dd, .receipt dd, .d-kpi__value, [class*='__amount']) {
+  font-variant-numeric: tabular-nums;
+}
+app-root :where(pre, code, kbd, samp) {
+  font-family: inherit;
+  font-size: var(--d-type-secondary);
+}
+app-root .e-code {
+  font-size: var(--d-type-metric);
+}
+
+// Controles: el tamaño se aplica al control, no al label que lo contiene.
+button,
+.d-button,
+.d-action,
+.d-tab,
+app-chef-queue .filters button,
+input[type='file']::file-selector-button {
+  font-size: var(--d-type-control);
+  font-weight: 600;
+  line-height: 1.35;
+}
+input,
+select,
+textarea,
+.d-input,
+.d-select {
+  font-size: var(--d-type-control);
+  font-weight: 400;
+  line-height: 1.5;
+}
+app-root :where(.workflow-tabs a, .workflow-tabs button, .d-tab, .i-tabs a, .p-tabs a, .s-tab) {
+  font-size: var(--d-type-secondary);
+  font-weight: 500;
+  line-height: 1.4;
+}
+app-root :where(app-navigation a, app-navigation button) {
+  font-size: var(--d-type-body);
+  font-weight: 500;
+  line-height: 1.4;
+}
+app-root .d-action {
+  font-size: var(--d-type-control);
+  font-weight: 600;
+  line-height: 1.35;
+}
+app-root :where(.brand-name, .logo strong, .wordmark, .e-code) {
+  letter-spacing: -0.02em;
+}
+app-root .otp > span {
+  font-size: var(--d-type-metric);
+  font-weight: 600;
+  line-height: 1;
+}
+
+// Estos tres componentes conservan su TS; la tipografía global prevalece sobre su CSS inline.
+app-root app-form-feedback p {
+  font-size: var(--d-type-body) !important;
+  line-height: 1.5 !important;
+}
+app-root app-stripe-connect .hint {
+  font-size: var(--d-type-secondary) !important;
+  line-height: 1.5 !important;
+}
+app-root app-customer-qr-scanner p {
+  font-size: var(--d-type-body) !important;
+  line-height: 1.5 !important;
+}
+
+// La receta oculta sus etiquetas visuales sin perder sus nombres accesibles.
+app-root .product-workspace .recipe-row label {
+  font-size: 0;
+}
+app-root .product-workspace .recipe-row :where(input, select) {
+  font-size: var(--d-type-control);
+}
+
+// KDS: la misma familia y escala, ampliadas para lectura a distancia y modo TV.
+app-root app-chef-queue .order {
+  font-size: calc(var(--d-type-section) * 1.25);
+  font-weight: 700;
+}
+app-root app-chef-queue .quantity {
+  font-size: calc(var(--d-type-metric) + var(--d-type-section));
+  font-weight: 700;
+  line-height: 1;
+}
+app-root app-chef-queue .quantity span {
+  font-size: calc(var(--d-type-section) * 1.25);
+}
+app-root app-chef-queue .ticket h3 {
+  font-size: calc(var(--d-type-caption) * 2);
+  font-weight: 600;
+  line-height: 1.35;
+}
+app-root app-chef-queue .instructions p {
+  font-size: calc(var(--d-type-body) * 1.25);
+  line-height: 1.5;
+}
+app-root app-chef-queue .tv h3 {
+  font-size: clamp(calc(var(--d-type-body) * 2), 1.7vw, calc(var(--d-type-metric) * 2));
+}
+app-root app-chef-queue .tv .quantity {
+  font-size: clamp(calc(var(--d-type-control) * 4), 2.8vw, calc(var(--d-type-metric) * 4));
+}
+app-root app-chef-queue .tv .order {
+  font-size: var(--d-type-metric);
+}
+app-root app-chef-queue .tv .instructions p {
+  font-size: clamp(calc(var(--d-type-section) * 1.25), 1.2vw, calc(var(--d-type-section) * 2));
+}
+app-root app-chef-queue .tv :where(.service, .status) {
+  font-size: var(--d-type-section);
+}
+
+@media (max-width: 40rem) {
+  app-root
+    :where(h1, .page-title, .d-title, .e-title, .i-title, .p-title, .c-title, .rs-title, .s-title) {
+    font-size: clamp(var(--d-type-metric), 6vw, var(--d-type-title));
+  }
+  // Mantiene los controles legibles y evita el zoom automático de iOS al escribir.
+  app-root
+    :where(
+      input,
+      select,
+      textarea,
+      .product-workspace .recipe-row input,
+      .product-workspace .recipe-row select
+    ) {
+    font-size: var(--d-type-section) !important;
+  }
+}
+
 // Botones: una sola base para las acciones de todos los roles.
 .d-button,
 .d-action,
-input[type="file"]::file-selector-button {
+input[type='file']::file-selector-button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -87,9 +423,7 @@ input[type="file"]::file-selector-button {
   border-radius: 9999px;
   background: var(--d-panel);
   color: var(--d-ink);
-  font: 600 var(--d-type-control) / 1.35 var(--d-font);
-  font-size: var(--d-type-control) !important;
-  line-height: 1.35 !important;
+
   text-align: center;
   text-decoration: none;
   white-space: normal;
@@ -105,23 +439,23 @@ input[type="file"]::file-selector-button {
 }
 .d-button:hover:not(:disabled),
 .d-action:hover:not(:disabled),
-input[type="file"]::file-selector-button:hover {
+input[type='file']::file-selector-button:hover {
   background: var(--d-surface);
 }
-.d-button[data-variant="ghost"] {
+.d-button[data-variant='ghost'] {
   background: transparent;
   color: var(--d-muted);
   border-color: transparent;
 }
 .d-button:not([data-variant]),
-.d-button[data-variant="primary"],
+.d-button[data-variant='primary'],
 .d-action.d-action--primary {
   background: var(--d-brand);
   border-color: var(--d-brand);
   color: var(--d-on-brand);
   box-shadow: var(--d-shadow);
 }
-.d-button[data-variant="primary"]:hover:not(:disabled),
+.d-button[data-variant='primary']:hover:not(:disabled),
 .d-action.d-action--primary:hover:not(:disabled) {
   background: var(--d-brand-hover);
   border-color: var(--d-brand-hover);
@@ -173,7 +507,7 @@ input[type="file"]::file-selector-button:hover {
 }
 .d-button:disabled,
 .d-action:disabled,
-.d-action[aria-disabled="true"] {
+.d-action[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
   box-shadow: none;
@@ -182,11 +516,11 @@ input[type="file"]::file-selector-button:hover {
 .d-action:focus-visible,
 .d-input:focus-visible,
 .d-select:focus-visible,
-input[type="file"]:focus-visible::file-selector-button {
+input[type='file']:focus-visible::file-selector-button {
   outline: 3px solid var(--d-brand);
   outline-offset: 3px;
 }
-input[type="file"]::file-selector-button {
+input[type='file']::file-selector-button {
   margin-inline-end: var(--d-space-3);
 }
 // Los controles de navegación y selección conservan su estado independiente.
@@ -201,7 +535,6 @@ app-navigation button {
   border-radius: var(--d-radius-sm);
   color: var(--d-muted);
   background: transparent;
-  font: 500 var(--d-type-body) / 1.4 var(--d-font);
 }
 app-navigation button:disabled {
   cursor: not-allowed;
@@ -212,7 +545,7 @@ app-admin-dashboard .d-tab {
   border-radius: 9999px;
   background: transparent;
   color: var(--d-muted);
-  font: 500 var(--d-type-control) / 1.35 var(--d-font);
+
   min-height: 3rem;
   padding: var(--d-space-3) var(--d-space-4);
   cursor: pointer;
@@ -230,10 +563,10 @@ app-chef-queue .filters button {
   border-radius: 9999px;
   background: transparent;
   color: var(--d-muted);
-  font: 600 var(--d-type-control) / 1.35 var(--d-font);
+
   cursor: pointer;
 }
-app-chef-queue .filters button[aria-pressed="true"] {
+app-chef-queue .filters button[aria-pressed='true'] {
   background: var(--d-panel);
   border-color: var(--d-line);
   color: var(--d-ink);
@@ -251,8 +584,7 @@ app-admin-dashboard .d-tab:focus-visible {
 .d-field {
   display: grid;
   gap: var(--d-space-2);
-  font-size: 0.75rem;
-  font-weight: 500;
+
   color: var(--d-muted);
 }
 .d-secret-field {
@@ -281,7 +613,7 @@ app-admin-dashboard .d-tab:focus-visible {
   border-radius: var(--d-radius-sm);
   background: var(--d-panel);
   color: var(--d-ink);
-  font: 400 0.875rem/1.5 var(--d-font);
+
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
@@ -301,19 +633,15 @@ textarea.d-input {
   color: var(--d-muted);
   opacity: 1;
 }
-.d-input[aria-invalid="true"],
-.d-select[aria-invalid="true"] {
+.d-input[aria-invalid='true'],
+.d-select[aria-invalid='true'] {
   border-color: var(--d-danger);
 }
 .d-field-hint {
   color: var(--d-muted);
-  font-size: 0.75rem;
-  font-weight: 400;
 }
 .d-field-error {
   color: var(--d-danger);
-  font-size: 0.8125rem;
-  font-weight: 400;
 }
 
 .d-table-wrap {
@@ -326,7 +654,6 @@ textarea.d-input {
   width: 100%;
   border-collapse: collapse;
   text-align: start;
-  font-size: 0.8125rem;
 }
 .d-table th,
 .d-table td {
@@ -337,10 +664,6 @@ textarea.d-input {
 .d-table th {
   color: var(--d-muted);
   background: var(--d-surface);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 .d-table tbody tr:last-child td {
   border-bottom: 0;
@@ -357,29 +680,26 @@ textarea.d-input {
   padding: 0.25rem 0.625rem;
   background: var(--d-neutral-soft);
   color: var(--d-muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  font-weight: 600;
 }
-.d-badge[data-status="pending"] {
+.d-badge[data-status='pending'] {
   color: var(--d-warning);
   background: var(--d-warning-soft);
 }
-.d-badge[data-status="in_preparation"] {
+.d-badge[data-status='in_preparation'] {
   color: var(--d-info);
   background: var(--d-info-soft);
 }
-.d-badge[data-status="ready"],
-.d-badge[data-status="active"] {
+.d-badge[data-status='ready'],
+.d-badge[data-status='active'] {
   color: var(--d-success);
   background: var(--d-success-soft);
 }
-.d-badge[data-status="cancelled"],
-.d-badge[data-status="error"] {
+.d-badge[data-status='cancelled'],
+.d-badge[data-status='error'] {
   color: var(--d-danger);
   background: var(--d-danger-soft);
 }
-.d-badge[data-status="suspended"] {
+.d-badge[data-status='suspended'] {
   color: var(--d-muted);
   background: var(--d-neutral-soft);
 }
@@ -403,14 +723,7 @@ textarea.d-input {
   }
 }
 
-@media (max-width: 40rem) {
-  .d-input,
-  .d-select {
-    font-size: 1rem;
-  }
-}
-
-// Base e impresión.
+// Superficies e impresión.
 
 html {
   color-scheme: light dark;
@@ -419,270 +732,6 @@ body {
   margin: 0;
   background: var(--d-surface);
   color: var(--d-ink);
-  font: 0.875rem/1.5 var(--d-font);
-}
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-// La escala del dashboard prevalece sobre los tamaños locales de cada pantalla.
-app-root,
-app-root :where(*) {
-  font-family: var(--d-font) !important;
-}
-
-@media screen {
-  app-root {
-    font-size: var(--d-type-body);
-    line-height: 1.5;
-  }
-
-  app-root :where(*) {
-    font-size: inherit !important;
-    line-height: inherit !important;
-  }
-
-  app-root :where(h1) {
-    font-size: var(--d-type-title) !important;
-    line-height: 1.2 !important;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  app-root :where(h2) {
-    font-size: var(--d-type-section) !important;
-    line-height: 1.4 !important;
-    font-weight: 600;
-  }
-
-  app-root :where(h3) {
-    font-size: var(--d-type-body) !important;
-    line-height: 1.4 !important;
-    font-weight: 600;
-  }
-
-  app-root
-    :where(
-      small,
-      h4,
-      label,
-      legend,
-      dt,
-      .eyebrow,
-      [class$="-kicker"],
-      .d-kicker,
-      .menu-heading > p,
-      .nav-caption,
-      .d-kpi__foot,
-      .d-field,
-      .form-field,
-      .s-label,
-      .s-help,
-      .s-sublabel,
-      .rs-hint,
-      .i-hint,
-      .form-help,
-      .d-field-hint,
-      .report-footer-note,
-      .d-cat__text span,
-      .d-emp__text span,
-      .d-axis
-    ) {
-    font-size: var(--d-type-caption) !important;
-  }
-
-  app-root
-    :where(
-      .d-badge,
-      .status-badge,
-      .workflow-badge,
-      .catalog-status,
-      .c-badge,
-      .i-badge,
-      .p-badge,
-      .rs-badge,
-      .tag,
-      .soon
-    ) {
-    font-size: var(--d-type-caption) !important;
-    line-height: 1.4 !important;
-  }
-
-  app-root
-    :where(
-      .hint,
-      .heading-hint,
-      .operations-muted,
-      .attendance-hint,
-      .snapshot-hint,
-      .form-description,
-      .form-warning,
-      .validation,
-      .field-error,
-      .filter-hint,
-      .applied-filters,
-      .report-picker-count,
-      .inventory-hint,
-      .prebill-note,
-      .pagination,
-      .workflow-pagination,
-      [class$="-footer"],
-      [class*="__sub"],
-      [class*="__meta"],
-      [class*="__hint"],
-      .table-heading p,
-      .workflow-table-top p,
-      .workflow-form-header p,
-      .catalog-create header p,
-      .audit-heading p,
-      .register-summary,
-      .register-status,
-      .movement-row,
-      .d-kpi__label,
-      .stat-label,
-      .d-sum span,
-      .d-tip,
-      .d-cat__text strong,
-      .d-cat__pct,
-      .d-emp__text strong,
-      .d-emp__avatar,
-      .d-emp__amount,
-      .i-stat > span,
-      .d-alert
-    ) {
-    font-size: var(--d-type-secondary) !important;
-  }
-
-  app-root :where(table, td, tbody th) {
-    font-size: var(--d-type-secondary) !important;
-    line-height: 1.5 !important;
-  }
-
-  app-root :where(thead th, .d-y) {
-    font-size: var(--d-type-table-heading) !important;
-    line-height: 1.5 !important;
-  }
-
-  app-root
-    :where(
-      button,
-      .d-button,
-      .primary-button,
-      .outline-button,
-      .text-button,
-      .table-action
-    ) {
-    font-size: var(--d-type-control) !important;
-    line-height: 1.35 !important;
-  }
-
-  app-root :where(input, select, textarea),
-  app-root input::file-selector-button {
-    font-size: var(--d-type-control) !important;
-    line-height: 1.5 !important;
-  }
-
-  app-root :where(.d-note, .d-empty) {
-    font-size: var(--d-type-control) !important;
-  }
-
-  app-root
-    :where(
-      .workflow-tabs a,
-      .workflow-tabs button,
-      .d-tab,
-      .i-tabs a,
-      .p-tabs a,
-      .s-tab
-    ) {
-    font-size: var(--d-type-secondary) !important;
-  }
-
-  app-root :where(app-navigation a, app-navigation button) {
-    font-size: var(--d-type-body) !important;
-  }
-
-  app-root :where(.brand-name, .logo strong) {
-    font-size: 1.25rem !important;
-  }
-
-  app-root
-    :where(
-      [class$="__value"],
-      .stat-value,
-      .i-stat > strong,
-      .d-sum strong,
-      .glass b,
-      .generated
-    ) {
-    font-size: var(--d-type-metric) !important;
-    line-height: 1.3334 !important;
-  }
-
-  app-root
-    :where(
-      .pagination-button,
-      .dialog-close,
-      .recipe-remove,
-      .movement-symbol,
-      app-dialog header > button
-    ) {
-    font-size: 1.125rem !important;
-    line-height: 1 !important;
-  }
-
-  app-root :where(pre, code, kbd, samp) {
-    font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
-    font-size: var(--d-type-secondary) !important;
-  }
-
-  // Las etiquetas de receta permanecen ocultas sin ocultar sus controles.
-  app-root .product-workspace .recipe-row label {
-    font-size: 0 !important;
-  }
-
-  // La lectura de comandas conserva su jerarquía y el aumento del modo TV.
-  app-root app-chef-queue :where(.order) {
-    font-size: 1.25rem !important;
-  }
-  app-root app-chef-queue :where(.quantity) {
-    font-size: 2.5rem !important;
-    line-height: 1 !important;
-  }
-  app-root app-chef-queue :where(.quantity span) {
-    font-size: 1.25rem !important;
-  }
-  app-root app-chef-queue :where(.ticket h3) {
-    font-size: 1.375rem !important;
-  }
-  app-root app-chef-queue :where(.instructions p) {
-    font-size: 1.0625rem !important;
-  }
-  app-root app-chef-queue .tv :where(h3) {
-    font-size: clamp(1.75rem, 1.7vw, 3rem) !important;
-  }
-  app-root app-chef-queue .tv :where(.quantity) {
-    font-size: clamp(3.25rem, 2.8vw, 6rem) !important;
-  }
-  app-root app-chef-queue .tv :where(.order) {
-    font-size: 1.5rem !important;
-  }
-  app-root app-chef-queue .tv :where(.instructions p) {
-    font-size: clamp(1.25rem, 1.2vw, 2rem) !important;
-  }
-  app-root app-chef-queue .tv :where(.service, .status) {
-    font-size: 1rem !important;
-  }
-
-  @media (max-width: 40rem) {
-    // Evita el zoom automático al editar formularios en iPhone y iPad.
-    app-root :where(input, select, textarea) {
-      font-size: 1rem !important;
-    }
-  }
 }
 
 @media print {
@@ -737,8 +786,7 @@ app-root
   box-sizing: border-box;
   min-width: 0;
 }
-app-root
-  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+app-root :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
@@ -753,8 +801,8 @@ app-root
     .receipt-actions,
     .tools,
     .pagination,
-    [class$="__actions"],
-    [class$="-actions"],
+    [class$='__actions'],
+    [class$='-actions'],
     .workflow-footer
   ) {
   flex-wrap: wrap;
@@ -783,9 +831,7 @@ app-root :where(td, th) {
 app-root :where(td:has(.d-action), th:has(.d-action)) {
   white-space: nowrap;
 }
-app-root
-  :where(.d-secret-field, .e-password, .e-pin, .rs-password, .control)
-  .d-control-icon {
+app-root :where(.d-secret-field, .e-password, .e-pin, .rs-password, .control) .d-control-icon {
   flex-shrink: 0;
 }
 @media (max-width: 64rem) {
@@ -837,22 +883,11 @@ app-root
   }
   app-root
     :where(form, fieldset)
-    :where(
-      label,
-      .field,
-      .form-field,
-      .e-field,
-      .rs-field,
-      .p-field,
-      .i-field,
-      .s-field
-    ) {
+    :where(label, .field, .form-field, .e-field, .rs-field, .p-field, .i-field, .s-field) {
     min-width: 0;
     max-width: 100%;
   }
-  app-root
-    :where(form, fieldset)
-    :where(.span-two, .full-width, [class$="--full"]) {
+  app-root :where(form, fieldset) :where(.span-two, .full-width, [class$='--full']) {
     grid-column: 1 / -1;
   }
   app-root
@@ -862,7 +897,7 @@ app-root
       .form-actions,
       .editor-actions,
       .workflow-footer,
-      [class$="__actions"]
+      [class$='__actions']
     )
     > .d-action--primary:not(.d-action--icon) {
     flex: 1 1 100%;
@@ -886,15 +921,7 @@ app-root
     flex-wrap: wrap;
     gap: var(--d-space-3);
   }
-  app-root
-    :where(
-      .pagination,
-      .e-footer,
-      .i-footer,
-      .c-footer,
-      .p-footer,
-      .rs-footer
-    ) {
+  app-root :where(.pagination, .e-footer, .i-footer, .c-footer, .p-footer, .rs-footer) {
     flex-wrap: wrap;
     gap: var(--d-space-3);
   }
@@ -902,21 +929,17 @@ app-root
     max-width: 100vw;
     box-sizing: border-box;
   }
-  app-root
-    :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-    font-size: 1rem !important;
-  }
 }
 
 .d-action[hidden] {
   display: none !important;
 }
-app-root .e-status[aria-pressed="true"] {
+app-root .e-status[aria-pressed='true'] {
   background: var(--d-success-soft);
   color: var(--d-success);
   border-color: transparent;
 }
-app-root .e-status[aria-pressed="false"] {
+app-root .e-status[aria-pressed='false'] {
   background: var(--d-surface);
   color: var(--d-muted);
   border-color: var(--d-line);
@@ -954,9 +977,7 @@ app-root app-chef-layout {
   app-root .e-pin .e-input {
     flex: 1 1 100% !important;
   }
-  app-root
-    :where(.e-form__footer, .p-form__footer, .rs-form__footer)
-    > .d-action--primary {
+  app-root :where(.e-form__footer, .p-form__footer, .rs-form__footer) > .d-action--primary {
     flex: 1 1 100%;
     width: 100%;
   }

@@ -1,118 +1,108 @@
 :host {
-    display: block;
-    max-width: 90rem;
-    margin: auto;
-    padding: 1.25rem
+  display: block;
+  max-width: 90rem;
+  margin: auto;
+  padding: 1.25rem;
 }
 
 .table-scroll {
-    position: relative;
-    overflow-x: auto
+  position: relative;
+  overflow-x: auto;
 }
 
 table {
-    min-width: 48rem
+  min-width: 48rem;
 }
 
 td {
-    overflow-wrap: anywhere
+  overflow-wrap: anywhere;
 }
 
 .actions,
 .pagination {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    flex-wrap: wrap
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .actions {
-    justify-content: flex-end;
-    margin: 1rem 0
+  justify-content: flex-end;
+  margin: 1rem 0;
 }
 
 .pagination {
-    padding: 1rem
+  padding: 1rem;
 }
 
 .pagination span {
-    margin-right: auto;
-    color: var(--d-muted);
-    font-size: .8125rem
+  margin-right: auto;
+  color: var(--d-muted);
 }
 
 .detail {
-    padding: 1.25rem
+  padding: 1.25rem;
 }
 
 dl {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: .75rem
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
 }
 
 dt,
 .hint {
-    color: var(--d-muted)
+  color: var(--d-muted);
 }
 
 dd {
-    margin: 0;
-    overflow-wrap: anywhere
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .line {
-    padding: 1rem 0;
-    border-top: 1px solid var(--d-line);
-    overflow-wrap: anywhere
-}
-
-h2 {
-    font-size: 1.125rem
+  padding: 1rem 0;
+  border-top: 1px solid var(--d-line);
+  overflow-wrap: anywhere;
 }
 
 .editor,
 form,
 fieldset {
-    display: grid;
-    gap: 1rem
-}
-
-.hint {
-    font-size: .8125rem;
-    line-height: 1.6
+  display: grid;
+  gap: 1rem;
 }
 
 fieldset {
-    padding: 0;
-    border: 0;
-    min-width: 0;
-    margin: 0
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  margin: 0;
 }
 
 .columns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
 }
 
 .notice {
-    color: var(--d-success);
-    padding: .75rem 1rem;
-    background: var(--d-success-soft);
-    border-radius: var(--d-radius-sm)
+  color: var(--d-success);
+  padding: 0.75rem 1rem;
+  background: var(--d-success-soft);
+  border-radius: var(--d-radius-sm);
 }
 
-@media(max-width:40rem) {
-    :host {
-        padding: 1rem
-    }
+@media (max-width: 40rem) {
+  :host {
+    padding: 1rem;
+  }
 
-    .columns {
-        grid-template-columns: 1fr
-    }
+  .columns {
+    grid-template-columns: 1fr;
+  }
 
-    .actions button {
-        flex: 1
-    }
+  .actions button {
+    flex: 1;
+  }
 }

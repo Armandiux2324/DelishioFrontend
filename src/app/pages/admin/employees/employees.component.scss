@@ -24,13 +24,7 @@ $shadow-sm:
 
 :host {
   display: block;
-  font-family:
-    'Inter',
-    'Plus Jakarta Sans',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+
   color: $ink;
 }
 
@@ -59,25 +53,19 @@ $shadow-sm:
 
 .e-kicker {
   margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+
   color: $gray-400;
 }
 
 .e-title {
   margin: 0.25rem 0 0;
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+
   color: $ink;
 }
 
 .e-subtitle {
   margin: 0.25rem 0 0;
-  font-size: 0.8125rem;
+
   color: $gray-500;
 }
 
@@ -90,7 +78,6 @@ $shadow-sm:
   border-radius: 0.75rem;
   background: $ok-bg;
   color: $ok-fg;
-  font-size: 0.8125rem;
 }
 
 // ===== Botones =====
@@ -144,13 +131,12 @@ $shadow-sm:
   }
   &__title {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 500;
+
     color: $ink;
   }
   &__sub {
     margin: 0.25rem 0 0;
-    font-size: 0.8125rem;
+
     color: $gray-400;
   }
 }
@@ -177,8 +163,7 @@ $shadow-sm:
 .e-field {
   display: block;
   min-width: 0;
-  font-size: 0.75rem;
-  font-weight: 500;
+
   color: $gray-600;
 
   &--full {
@@ -198,9 +183,7 @@ $shadow-sm:
   border: 1px solid $line;
   border-radius: 0.875rem;
   background: $surface;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 400;
+
   color: $gray-800;
   box-sizing: border-box;
   transition: border-color 0.15s;
@@ -259,9 +242,7 @@ select.e-input {
 .e-help {
   grid-column: 1 / -1;
   margin: -0.5rem 0 0;
-  font-size: 0.6875rem;
-  line-height: 1.4;
-  font-weight: 400;
+
   color: $gray-400;
 
   &--full {
@@ -274,8 +255,7 @@ select.e-input {
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 500;
+
   color: $gray-700;
   cursor: pointer;
 
@@ -290,7 +270,7 @@ select.e-input {
 
 .e-error {
   margin: 1rem 0 0;
-  font-size: 0.75rem;
+
   color: $bad-fg;
 
   &--full {
@@ -343,12 +323,9 @@ select.e-input {
     min-width: 0;
   }
   &__name {
-    font-size: 0.875rem;
-    font-weight: 600;
     color: $ink;
   }
   &__meta {
-    font-size: 0.75rem;
     color: $gray-400;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -371,13 +348,9 @@ select.e-input {
   border-radius: 9999px;
   background: $accent-soft;
   color: #c4572d;
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 
 .e-rate {
-  font-size: 0.8125rem;
-  font-weight: 700;
   color: $ink;
   white-space: nowrap;
 }
@@ -390,7 +363,7 @@ select.e-input {
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 2rem;
-  font-size: 0.75rem;
+
   color: $gray-400;
 }
 
@@ -404,13 +377,12 @@ select.e-input {
 .e-confirm {
   &__name {
     margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
+
     color: $ink;
   }
   &__hint {
     margin: 0.25rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-500;
   }
   &__actions {
@@ -428,10 +400,7 @@ select.e-input {
   border-radius: 0.875rem;
   background: $accent-soft;
   color: #c4572d;
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
+
   text-align: center;
 }
 
@@ -454,8 +423,7 @@ select.e-input {
 
   app-dialog dialog h2 {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 500;
+
     color: $ink;
   }
 }
@@ -483,6 +451,4 @@ select.e-input {
   display: block;
   margin: 0.5rem 0 0;
   color: $gray-400;
-  font-size: 0.6875rem;
-  line-height: 1.5;
 }

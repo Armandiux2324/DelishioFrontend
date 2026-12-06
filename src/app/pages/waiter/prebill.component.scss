@@ -28,7 +28,6 @@ dl > div {
 }
 .top strong {
   display: block;
-  font-size: 1.15rem;
 }
 .top span,
 .orders span,
@@ -43,8 +42,6 @@ dl > div {
 }
 h1 {
   margin: 0;
-  font-size: clamp(1.65rem, 6vw, 2.15rem);
-  line-height: 1.15;
 }
 form,
 .actions {
@@ -55,10 +52,8 @@ form,
 label {
   display: grid;
   gap: 0.35rem;
-  font-weight: 600;
 }
 input {
-  font: inherit;
   min-height: 2.75rem;
   border-radius: 0.75rem;
 }
@@ -103,7 +98,6 @@ input {
 .eyebrow {
   margin: 0 0 0.35rem;
   color: var(--muted);
-  font-weight: 600;
 }
 .order-label {
   margin: 0.5rem 0 1.25rem;
@@ -120,11 +114,6 @@ dd {
   margin: 0;
   text-align: end;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.total {
-  font-size: 1.125rem;
-  font-weight: 700;
 }
 
 @media (prefers-color-scheme: dark) {

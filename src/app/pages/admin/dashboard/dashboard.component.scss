@@ -27,13 +27,7 @@ $shadow-sm:
 
 :host {
   display: block;
-  font-family:
-    'Inter',
-    'Plus Jakarta Sans',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+
   color: $ink;
 }
 
@@ -73,19 +67,13 @@ $shadow-sm:
 
 .d-kicker {
   margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+
   color: $gray-400;
 }
 
 .d-title {
   margin: 0.25rem 0 0;
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+
   color: $ink;
 }
 
@@ -97,7 +85,7 @@ $shadow-sm:
 
 .d-subtitle {
   margin: 0.125rem 0 0;
-  font-size: 0.875rem;
+
   color: $gray-500;
 }
 
@@ -123,7 +111,6 @@ $shadow-sm:
   padding: 0.25rem;
   border-radius: 0.75rem;
   background: rgb(243 244 246 / 0.8);
-  font-size: 0.75rem;
 }
 
 .d-custom {
@@ -135,7 +122,7 @@ $shadow-sm:
 
 .d-field {
   display: block;
-  font-size: 0.6875rem;
+
   color: $gray-400;
 
   input {
@@ -145,8 +132,7 @@ $shadow-sm:
     border: 1px solid $border-input;
     border-radius: 0.75rem;
     background: $surface;
-    font: inherit;
-    font-size: 0.8125rem;
+
     color: $gray-700;
 
     &:focus {
@@ -161,7 +147,7 @@ $shadow-sm:
 
 .d-alert {
   margin: 1rem 0 0;
-  font-size: 0.75rem;
+
   color: $bad;
 }
 
@@ -171,7 +157,6 @@ $shadow-sm:
   border-radius: 0.75rem;
   background: $accent-soft;
   color: $accent-hover;
-  font-size: 0.8125rem;
 }
 
 // ===== KPIs =====
@@ -206,22 +191,18 @@ $shadow-sm:
     gap: 0.5rem;
   }
   &__label {
-    font-size: 0.75rem;
-    font-weight: 500;
     color: $gray-500;
   }
   &__value {
     margin: 0.75rem 0;
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
+
     color: $ink;
   }
   &__foot {
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    font-size: 0.6875rem;
+
     color: $gray-400;
   }
 }
@@ -329,13 +310,12 @@ $shadow-sm:
   }
   &__title {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+
     color: $ink;
   }
   &__sub {
     margin: 0.125rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-400;
   }
 }
@@ -349,13 +329,9 @@ $shadow-sm:
   margin-top: 1rem;
 
   strong {
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
     color: $ink;
   }
   span {
-    font-size: 0.75rem;
     color: $gray-400;
   }
 
@@ -368,7 +344,7 @@ $shadow-sm:
 
 .d-empty {
   margin: 1.5rem 0 0;
-  font-size: 0.8125rem;
+
   color: $gray-400;
   list-style: none;
 }
@@ -484,20 +460,15 @@ $shadow-sm:
   transition: opacity 0.15s;
 
   strong {
-    font-size: 0.75rem;
-    font-weight: 600;
     color: $ink;
   }
   span {
-    font-size: 0.75rem;
     color: $gray-500;
   }
   b {
-    font-weight: 600;
     color: $accent;
   }
   small {
-    font-size: 0.6875rem;
     color: $gray-400;
   }
 }
@@ -517,7 +488,7 @@ $shadow-sm:
     position: absolute;
     top: 0;
     transform: translateX(-50%);
-    font-size: 0.6875rem;
+
     color: $gray-400;
     white-space: nowrap;
 
@@ -546,7 +517,7 @@ $shadow-sm:
   width: 100%;
   border-collapse: collapse;
   text-align: right;
-  font-size: 0.75rem;
+
   color: $gray-700;
 
   th,
@@ -560,10 +531,8 @@ $shadow-sm:
     padding-bottom: 0.5rem;
     border-top: 1px solid $border;
     border-bottom: 1px solid $border;
-    font-size: 0.625rem;
-    font-weight: 500;
+
     color: $gray-400;
-    letter-spacing: 0.03em;
   }
 
   th:first-child {
@@ -571,7 +540,6 @@ $shadow-sm:
   }
 
   tbody th {
-    font-weight: 400;
     color: $gray-700;
   }
 }
@@ -614,24 +582,19 @@ $shadow-sm:
     min-width: 6.5rem;
 
     strong {
-      font-size: 0.75rem;
-      font-weight: 600;
       color: $gray-800;
     }
     span {
-      font-size: 0.6875rem;
       color: $gray-400;
     }
   }
   &__pct {
     min-width: 2.5rem;
     text-align: right;
-    font-size: 0.75rem;
-    font-weight: 600;
+
     color: $gray-700;
 
     &--zero {
-      font-weight: 500;
       color: $gray-500;
     }
   }
@@ -668,8 +631,6 @@ $shadow-sm:
     border-radius: 9999px;
     background: $accent-soft;
     color: $accent;
-    font-size: 0.75rem;
-    font-weight: 600;
   }
   &__text {
     display: flex;
@@ -679,18 +640,13 @@ $shadow-sm:
     min-width: 0;
 
     strong {
-      font-size: 0.75rem;
-      font-weight: 600;
       color: $gray-800;
     }
     span {
-      font-size: 0.6875rem;
       color: $gray-400;
     }
   }
   &__amount {
-    font-size: 0.75rem;
-    font-weight: 700;
     color: $ink;
   }
 }

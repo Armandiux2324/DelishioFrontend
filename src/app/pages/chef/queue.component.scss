@@ -31,23 +31,20 @@ main {
 }
 .eyebrow {
   color: #a3b6ce;
-  font-size: 0.75rem;
-  font-weight: 700;
+
   margin: 0 0 0.5rem;
 }
 h1 {
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  line-height: 1.15;
   margin: 0;
 }
 .subtitle {
   color: #b4c1d2;
-  font-size: 0.9375rem;
+
   margin: 0.75rem 0;
 }
 .sync {
   color: #b4c1d2;
-  font-size: 0.8125rem;
+
   margin: 1rem 0 1.5rem;
 }
 .connection {
@@ -73,12 +70,10 @@ h1 {
   margin: 1.5rem 0 1rem;
 }
 .list-heading h2 {
-  font-size: 1.125rem;
   margin: 0;
 }
 .list-heading span {
   color: #b4c1d2;
-  font-size: 0.875rem;
 }
 .tickets {
   display: grid;
@@ -109,13 +104,10 @@ h1 {
   align-items: center;
   flex-wrap: wrap;
 }
-.order {
-  font-size: 1.25rem;
-}
+
 .status {
   color: var(--status);
-  font-size: 0.8125rem;
-  font-weight: 700;
+
   border: 1px solid var(--status);
   border-radius: 2rem;
   padding: 0.3rem 0.65rem;
@@ -125,7 +117,7 @@ h1 {
   justify-content: space-between;
   gap: 0.5rem;
   flex-wrap: wrap;
-  font-size: 0.8125rem;
+
   color: #b4c1d2;
   margin: 0.875rem 0 1.5rem;
 }
@@ -135,18 +127,13 @@ h1 {
   gap: 1rem;
 }
 .quantity {
-  font-size: 2.5rem;
-  line-height: 1;
   color: var(--status);
   white-space: nowrap;
 }
 .quantity span {
-  font-size: 1.25rem;
   margin-left: 0.25rem;
 }
 h3 {
-  font-size: 1.375rem;
-  line-height: 1.35;
   margin: 0;
 }
 .instructions {
@@ -155,13 +142,10 @@ h3 {
   border-top: 1px solid #405066;
 }
 h4 {
-  font-size: 0.6875rem;
   color: #b4c1d2;
   margin: 0 0 0.5rem;
 }
 .instructions p {
-  font-size: 1.0625rem;
-  line-height: 1.5;
   white-space: pre-wrap;
   margin: 0;
 }
@@ -183,7 +167,6 @@ h4 {
   margin-top: 1rem;
 }
 .check {
-  font-size: 3rem;
   color: #93e6af;
 }
 .pagination {
@@ -202,29 +185,14 @@ h4 {
 }
 .announcement {
   min-height: 1.25rem;
-  font-size: 0.875rem;
+
   color: #9de4b8;
   margin: 0.75rem 0;
 }
 .tv .tickets {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
 }
-.tv h3 {
-  font-size: clamp(1.75rem, 1.7vw, 3rem);
-}
-.tv .quantity {
-  font-size: clamp(3.25rem, 2.8vw, 6rem);
-}
-.tv .order {
-  font-size: 1.5rem;
-}
-.tv .instructions p {
-  font-size: clamp(1.25rem, 1.2vw, 2rem);
-}
-.tv .service,
-.tv .status {
-  font-size: 1rem;
-}
+
 @media (max-width: 40rem) {
   main {
     padding: 1.25rem 1rem;

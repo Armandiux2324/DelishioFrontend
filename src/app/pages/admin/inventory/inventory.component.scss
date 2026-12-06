@@ -27,13 +27,7 @@ $shadow-sm:
 
 :host {
   display: block;
-  font-family:
-    'Inter',
-    'Plus Jakarta Sans',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+
   color: $ink;
 }
 
@@ -80,19 +74,13 @@ $shadow-sm:
 
 .i-kicker {
   margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+
   color: $gray-400;
 }
 
 .i-title {
   margin: 0.25rem 0 0;
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+
   color: $ink;
 }
 
@@ -117,8 +105,7 @@ $shadow-sm:
 .i-tab {
   padding: 0.5rem 1rem;
   border-radius: 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
+
   color: $gray-500;
   text-decoration: none;
   white-space: nowrap;
@@ -130,7 +117,7 @@ $shadow-sm:
   &.active {
     background: $surface;
     color: $accent;
-    font-weight: 600;
+
     box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
   }
   &:focus-visible {
@@ -150,7 +137,6 @@ $shadow-sm:
   border-radius: 0.75rem;
   background: $ok-bg;
   color: $ok-fg;
-  font-size: 0.8125rem;
 }
 
 // ===== Tarjeta / tabla =====
@@ -167,13 +153,12 @@ $shadow-sm:
   }
   &__title {
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+
     color: $ink;
   }
   &__sub {
     margin: 0.125rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-400;
   }
 }
@@ -193,10 +178,7 @@ $shadow-sm:
     background: rgb(249 250 251 / 0.5);
     border-top: 1px solid $border;
     border-bottom: 1px solid $border;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+
     color: $gray-400;
     white-space: nowrap;
   }
@@ -204,7 +186,7 @@ $shadow-sm:
   td {
     padding: 1rem 1.5rem;
     border-bottom: 1px solid $border;
-    font-size: 0.8125rem;
+
     color: $gray-600;
     white-space: nowrap;
   }
@@ -218,12 +200,9 @@ $shadow-sm:
   }
 
   .i-strong {
-    font-size: 0.875rem;
-    font-weight: 600;
     color: $ink;
   }
   .i-soft {
-    font-size: 0.75rem;
     color: $gray-500;
   }
   .i-num {
@@ -238,8 +217,6 @@ $shadow-sm:
   display: inline-block;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 500;
 
   &--ok {
     background: $ok-bg;
@@ -264,7 +241,7 @@ $shadow-sm:
   justify-content: space-between;
   gap: 1rem;
   padding: 1rem 1.5rem;
-  font-size: 0.75rem;
+
   color: $gray-400;
 }
 
@@ -277,7 +254,7 @@ $shadow-sm:
 // ===== Formularios de los drawers =====
 .i-hint {
   margin: 0 0 1rem;
-  font-size: 0.6875rem;
+
   color: $gray-400;
 }
 
@@ -310,8 +287,7 @@ $shadow-sm:
 
   label {
     display: block;
-    font-size: 0.75rem;
-    font-weight: 500;
+
     color: $gray-600;
   }
 }
@@ -324,9 +300,7 @@ $shadow-sm:
   border: 1px solid $line;
   border-radius: 0.75rem;
   background: $surface;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 400;
+
   color: $gray-800;
   box-sizing: border-box;
   transition: border-color 0.15s;
@@ -359,7 +333,7 @@ select.i-input {
 .i-help {
   display: block;
   margin-top: 0.375rem;
-  font-size: 0.6875rem;
+
   color: $gray-400;
 
   &:empty {
@@ -370,12 +344,11 @@ select.i-input {
 .i-error {
   display: block;
   margin-top: 0.375rem;
-  font-size: 0.6875rem;
+
   color: $bad-fg;
 
   &--block {
     margin: 1rem 0 0;
-    font-size: 0.75rem;
   }
 }
 
@@ -386,15 +359,14 @@ select.i-input {
   dt {
     margin: 0;
     padding-top: 0.875rem;
-    font-size: 0.6875rem;
+
     color: $gray-400;
   }
   dd {
     margin: 0.25rem 0 0;
     padding-bottom: 0.875rem;
     border-bottom: 1px solid $border;
-    font-size: 0.8125rem;
-    font-weight: 500;
+
     color: $gray-800;
 
     &:last-of-type {
@@ -407,13 +379,12 @@ select.i-input {
 .i-confirm {
   &__name {
     margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
+
     color: $ink;
   }
   &__hint {
     margin: 0.25rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-500;
   }
   &__actions {
@@ -462,8 +433,7 @@ select.i-input {
 
   app-dialog dialog h2 {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
+
     color: $ink;
   }
 }
@@ -481,16 +451,10 @@ select.i-input {
   padding: 1.25rem;
 }
 .i-stat > span {
-  font-size: 0.8125rem;
   color: $gray-500;
 }
-.i-stat > strong {
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  letter-spacing: -0.02em;
-}
+
 .i-stat > small {
-  font-size: 0.75rem;
   color: $gray-400;
 }
 .i-card__head--toolbar {
@@ -514,8 +478,6 @@ select.i-input {
   border: 0;
   outline: none;
   background: transparent;
-  font: inherit;
-  font-size: 0.75rem;
 }
 .i-search:focus-within {
   outline: 2px solid $accent;
@@ -525,7 +487,7 @@ select.i-input {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  font-size: 0.75rem;
+
   color: $gray-500;
 }
 .i-movements {

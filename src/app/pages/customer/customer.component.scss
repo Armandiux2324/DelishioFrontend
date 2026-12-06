@@ -19,18 +19,10 @@
   overflow-wrap: anywhere;
 }
 h2 {
-  font-size: 1.25rem;
-  line-height: 1.35;
   margin: 0.75rem 0;
 }
-h3 {
-  font-size: 1rem;
-}
-p {
-  line-height: 1.6;
-}
+
 .muted {
-  font-size: 0.875rem;
   color: var(--d-muted);
 }
 img {
@@ -45,9 +37,7 @@ img {
   object-fit: contain;
 }
 .eyebrow {
-  font-size: 0.75rem;
   color: var(--d-muted);
-  font-weight: 650;
 }
 .actions,
 .tabs,
@@ -72,7 +62,6 @@ img {
 .pagination span {
   margin-right: auto;
   color: var(--d-muted);
-  font-size: 0.875rem;
 }
 .restaurant-info {
   justify-content: space-between;
@@ -95,11 +84,9 @@ img {
 .notes {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 0.875rem;
 }
 .age {
   color: var(--d-warning);
-  font-size: 0.8125rem;
 }
 form {
   display: grid;
@@ -115,7 +102,6 @@ dl {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
-  font-size: 0.875rem;
 }
 dt {
   color: var(--d-muted);

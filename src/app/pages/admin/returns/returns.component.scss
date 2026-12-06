@@ -32,9 +32,6 @@
 .eyebrow {
   margin: 0 0 10px;
   color: #959595;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 .description,
 .section-header p,
@@ -59,7 +56,6 @@
 }
 h2 {
   margin: 0;
-  font-weight: 500;
 }
 
 input:focus-visible,
@@ -84,7 +80,6 @@ textarea {
   border-radius: 12px;
   background: #fff;
   color: #333;
-  font-family: inherit;
 }
 input::placeholder {
   color: #b0b0b0;
@@ -115,7 +110,6 @@ fieldset {
 }
 .items-heading p {
   max-width: 900px;
-  line-height: 1.6;
 }
 .search-field {
   position: relative;
@@ -159,13 +153,8 @@ td {
 thead th {
   background: #fdfdfd;
   color: #999;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
-tbody th {
-  font-weight: 600;
-}
+
 tbody td {
   color: #686868;
 }
@@ -176,7 +165,6 @@ small {
   display: block;
   margin-top: 5px;
   color: #999;
-  font-weight: 400;
 }
 .items-table {
   min-width: 760px;
@@ -194,7 +182,6 @@ small {
 .money {
   text-align: right;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .item-cell {
   min-width: 140px;
@@ -230,7 +217,6 @@ small {
   margin: 0;
   padding: 15px 18px;
   border-radius: 12px;
-  line-height: 1.6;
 }
 .success {
   color: #3c8158;
@@ -253,7 +239,7 @@ small {
   border-radius: 12px;
   background: #faf7f3;
   color: #8b7760;
-  line-height: 1.65;
+
   margin: 18px 0 22px;
 }
 .editor fieldset {

@@ -2,8 +2,6 @@
   display: block;
   min-width: 0;
   color: #1d1d1f;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-  line-height: normal;
 }
 
 .section-heading {
@@ -16,21 +14,10 @@
 .eyebrow {
   margin: 0;
   color: #99999e;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.02px;
 }
 .section-heading h1 {
   color: var(--d-ink, #1d1d1f);
   margin: 5px 0 0;
-  font-size: 25px;
-  font-weight: 670;
-  letter-spacing: -0.9px;
-}
-
-input,
-select {
-  font-family: inherit;
 }
 
 a:focus-visible,
@@ -67,12 +54,10 @@ svg {
   gap: 6px;
   width: min(400px, 100%);
   color: #777;
-  font-size: 9px;
 }
 .report-picker-count {
   padding-bottom: 11px;
   color: #99999e;
-  font-size: 9px;
 }
 input,
 select {
@@ -86,7 +71,6 @@ select {
   padding: 0 9px;
   outline-color: #f17849;
   color: #3f3e42;
-  font-size: 10px;
 }
 input[aria-invalid='true'],
 select[aria-invalid='true'] {
@@ -109,7 +93,6 @@ select[aria-invalid='true'] {
   min-width: 135px;
   flex: 1;
   color: #777;
-  font-size: 8px;
 }
 .report-filters input,
 .report-filters select {
@@ -131,15 +114,12 @@ select[aria-invalid='true'] {
 .applied-filters {
   margin: 0 0 12px;
   color: #929196;
-  font-size: 9px;
-  line-height: 1.6;
+
   overflow-wrap: anywhere;
 }
 .validation {
   margin: 0 0 12px;
   color: #b84230;
-  font-size: 10px;
-  line-height: 1.6;
 }
 .validation:empty {
   display: none;
@@ -151,8 +131,6 @@ select[aria-invalid='true'] {
   border-radius: 9px;
   color: #915a26;
   background: #fff7eb;
-  font-size: 10px;
-  line-height: 1.6;
 }
 .workflow-warning p {
   margin: 0 0 8px;
@@ -160,7 +138,6 @@ select[aria-invalid='true'] {
 .success-message {
   margin: 0 0 12px;
   color: #2e7b4a;
-  font-size: 10px;
 }
 .report-summary {
   display: grid;
@@ -177,22 +154,15 @@ select[aria-invalid='true'] {
 }
 .stat-label {
   color: #86858a;
-  font-size: 8px;
-  font-weight: 500;
 }
 .stat-value {
   margin-top: 5px;
-  font-size: 17px;
-  font-weight: 660;
-  letter-spacing: -0.5px;
-  font-variant-numeric: tabular-nums;
+
   overflow-wrap: anywhere;
 }
 .inventory-hint {
   margin-top: 7px;
   color: #99999e;
-  font-size: 9px;
-  line-height: 1.5;
 }
 .report-totals {
   display: grid;
@@ -208,13 +178,10 @@ select[aria-invalid='true'] {
 }
 .report-totals dt {
   color: #929196;
-  font-size: 9px;
 }
 .report-totals dd {
   margin: 5px 0 0;
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+
   overflow-wrap: anywhere;
 }
 .workflow-table {
@@ -239,13 +206,10 @@ select[aria-invalid='true'] {
   margin: 0;
   padding: 0;
   color: #3f3e42;
-  font-size: 12px;
-  font-weight: 500;
 }
 .workflow-table-top p {
   margin: 4px 0 0;
   color: #929196;
-  font-size: 9px;
 }
 .workflow-search {
   display: flex;
@@ -266,7 +230,6 @@ select[aria-invalid='true'] {
   gap: 4px;
   min-width: 130px;
   color: #929196;
-  font-size: 9px;
 }
 .order-employee-filter select {
   height: 32px;
@@ -277,7 +240,7 @@ select[aria-invalid='true'] {
   min-width: 0;
   border: 0;
   outline: 0;
-  font-size: 9px;
+
   padding: 0;
 }
 .workflow-search:focus-within {
@@ -298,19 +261,18 @@ select[aria-invalid='true'] {
   padding: 10px 13px;
   background: #fdfdfc;
   color: #aaa9ad;
-  font-size: 8px;
-  letter-spacing: 0.55px;
+
   white-space: nowrap;
-  text-transform: uppercase;
+
   text-align: left;
 }
 .workflow-table td {
   padding: 10px 13px;
   border-top: 1px solid #f1f0ef;
   color: #68676c;
-  font-size: 9px;
+
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+
   text-align: left;
 }
 .workflow-table tbody tr:hover {
@@ -325,9 +287,6 @@ select[aria-invalid='true'] {
   max-width: 24rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-family: inherit;
-  font-size: 9px;
-  line-height: 1.5;
 }
 
 .workflow-pagination {
@@ -338,7 +297,6 @@ select[aria-invalid='true'] {
   padding: 10px 14px;
   border-top: 1px solid #f0efed;
   color: #999;
-  font-size: 8px;
 }
 .workflow-pagination > div {
   display: flex;
@@ -354,15 +312,13 @@ select[aria-invalid='true'] {
   min-height: 115px;
   padding: 16px;
   color: #98979b;
-  font-size: 9px;
+
   text-align: center;
 }
 .workflow-empty strong,
 .workflow-empty h2 {
   margin: 0;
   color: #5e5d62;
-  font-size: 10px;
-  font-weight: 600;
 }
 .workflow-loading {
   display: flex;
@@ -371,7 +327,6 @@ select[aria-invalid='true'] {
   gap: 8px;
   padding: 12px;
   color: #929196;
-  font-size: 10px;
 }
 .loading-spinner {
   display: inline-block;
@@ -388,8 +343,6 @@ select[aria-invalid='true'] {
   gap: 6px;
   margin: 12px 0 0;
   color: #999;
-  font-size: 8px;
-  line-height: 1.6;
 }
 .report-footer-note svg {
   margin-top: 1px;
@@ -407,13 +360,10 @@ select[aria-invalid='true'] {
   padding: 0;
   margin: 0;
   color: #1d1d1f;
-  font-size: 12px;
-  font-weight: 700;
 }
 .audit-heading p {
   margin: 4px 0 0;
   color: #929196;
-  font-size: 9px;
 }
 :host.menu-audit .report-workspace {
   margin-top: 13px;
@@ -446,7 +396,6 @@ select[aria-invalid='true'] {
 }
 .order-dialog h2 {
   margin: 5px 0 0;
-  font-size: 21px;
 }
 
 .order-dialog dl {
@@ -458,7 +407,6 @@ select[aria-invalid='true'] {
   gap: 15px;
   padding: 9px 0;
   border-bottom: 1px solid #f1f0ef;
-  font-size: 11px;
 }
 .order-dialog dt {
   color: #929196;
@@ -496,9 +444,7 @@ select[aria-invalid='true'] {
     align-items: flex-start;
     flex-wrap: wrap;
   }
-  .section-heading h1 {
-    font-size: 22px;
-  }
+
   .report-picker {
     align-items: flex-start;
     flex-direction: column;

@@ -24,13 +24,7 @@ $shadow-sm:
 
 :host {
   display: block;
-  font-family:
-    'Inter',
-    'Plus Jakarta Sans',
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+
   color: $ink;
 }
 
@@ -65,19 +59,13 @@ $shadow-sm:
 
 .p-kicker {
   margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+
   color: $gray-400;
 }
 
 .p-title {
   margin: 0.25rem 0 0;
-  font-size: 1.875rem;
-  line-height: 2.25rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+
   color: $ink;
 }
 
@@ -97,7 +85,6 @@ $shadow-sm:
   border-radius: 0.75rem;
   background: $ok-bg;
   color: $ok-fg;
-  font-size: 0.8125rem;
 }
 
 // ===== Lista de promociones =====
@@ -150,14 +137,13 @@ $shadow-sm:
 
   &__name {
     margin: 0;
-    font-size: 1.0625rem;
-    font-weight: 500;
+
     color: $ink;
   }
 
   &__meta {
     margin: 0.5rem 0 0;
-    font-size: 0.8125rem;
+
     color: $gray-500;
   }
 
@@ -173,8 +159,6 @@ $shadow-sm:
   display: inline-block;
   padding: 0.25rem 0.75rem;
   border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 600;
 
   &--on {
     background: $ok-bg;
@@ -201,7 +185,7 @@ $shadow-sm:
   gap: 1rem;
   margin-top: 1.25rem;
   padding: 0 0.5rem;
-  font-size: 0.75rem;
+
   color: $gray-400;
 }
 
@@ -243,8 +227,7 @@ $shadow-sm:
 .p-field {
   display: block;
   min-width: 0;
-  font-size: 0.75rem;
-  font-weight: 500;
+
   color: $gray-600;
 }
 
@@ -256,9 +239,7 @@ $shadow-sm:
   border: 1px solid $line;
   border-radius: 0.75rem;
   background: $surface;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 400;
+
   color: $gray-800;
   box-sizing: border-box;
   transition: border-color 0.15s;
@@ -299,7 +280,7 @@ select.p-input:not(.p-input--multi) {
 .p-help {
   grid-column: 1 / -1;
   margin-top: -0.5rem;
-  font-size: 0.6875rem;
+
   color: $gray-400;
 
   &:empty {
@@ -317,8 +298,7 @@ select.p-input:not(.p-input--multi) {
 
   legend {
     padding: 0 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 500;
+
     color: $gray-600;
   }
 
@@ -335,8 +315,7 @@ select.p-input:not(.p-input--multi) {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 400;
+
   color: $gray-500;
   cursor: pointer;
 
@@ -351,14 +330,13 @@ select.p-input:not(.p-input--multi) {
 
 .p-check {
   grid-column: 1 / -1;
-  font-size: 0.8125rem;
-  font-weight: 500;
+
   color: $gray-700;
 }
 
 .p-error {
   margin: 1rem 0 0;
-  font-size: 0.75rem;
+
   color: $bad-fg;
 }
 
@@ -366,13 +344,12 @@ select.p-input:not(.p-input--multi) {
 .p-confirm {
   &__name {
     margin: 0;
-    font-size: 0.875rem;
-    font-weight: 600;
+
     color: $ink;
   }
   &__hint {
     margin: 0.25rem 0 0;
-    font-size: 0.75rem;
+
     color: $gray-500;
   }
   &__actions {
@@ -421,8 +398,7 @@ select.p-input:not(.p-input--multi) {
 
   app-dialog dialog h2 {
     margin: 0;
-    font-size: 1.25rem;
-    font-weight: 600;
+
     color: $ink;
   }
 }

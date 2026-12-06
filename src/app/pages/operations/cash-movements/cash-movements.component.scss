@@ -2,8 +2,6 @@
   display: block;
   min-width: 0;
   color: var(--d-ink, #1d1d1f);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
-  line-height: normal;
 }
 .cash-heading {
   display: flex;
@@ -15,15 +13,9 @@
 .eyebrow {
   margin: 0;
   color: #99999e;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.02px;
 }
 .cash-heading h1 {
   margin: 5px 0 0;
-  font-size: 25px;
-  font-weight: 670;
-  letter-spacing: -0.9px;
 }
 .header-actions {
   display: flex;
@@ -34,20 +26,10 @@
   margin-inline-start: auto;
 }
 
-input,
-select {
-  font-family: inherit;
-}
-
 a:focus-visible,
 .table-scroll:focus-visible {
   outline: 2px solid #f17849;
   outline-offset: 3px;
-}
-
-.primary-button > span[aria-hidden] {
-  font-size: 17px;
-  font-weight: 400;
 }
 
 .workflow-tabs {
@@ -68,14 +50,14 @@ a:focus-visible,
   border-radius: 9px;
   padding: 8px 12px;
   color: #77767b;
-  font-size: 10px;
+
   white-space: nowrap;
   text-decoration: none;
 }
 .workflow-tabs a.active {
   background: #fff;
   color: #e76b3c;
-  font-weight: 620;
+
   box-shadow: 0 1px 3px #00000010;
 }
 .workflow-tabs a:focus-visible {
@@ -98,14 +80,10 @@ a:focus-visible,
   margin: 0;
   padding: 0;
   color: #3f3e42;
-  font-size: 12px;
-  font-weight: 600;
 }
 .table-heading p {
   margin: 5px 0 0;
   color: #929196;
-  font-size: 9px;
-  line-height: 1.6;
 }
 .table-scroll {
   position: relative;
@@ -121,10 +99,7 @@ th {
   padding: 10px 13px;
   background: #fdfdfc;
   color: #aaa9ad;
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.55px;
-  text-transform: uppercase;
+
   white-space: nowrap;
   text-align: left;
 }
@@ -132,16 +107,14 @@ td {
   padding: 10px 13px;
   border-top: 1px solid #f1f0ef;
   color: #68676c;
-  font-size: 10px;
+
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 tbody tr:hover {
   background: #fdfcfb;
 }
 .record-id {
   color: #3f3e42;
-  font-weight: 600;
 }
 .numeric-cell {
   text-align: right;
@@ -156,8 +129,6 @@ tbody tr:hover {
   border-radius: 999px;
   background: #e8f8ee;
   color: #1d9a56;
-  font-size: 9px;
-  font-weight: 500;
 }
 .status-badge.status-out {
   background: #fdf3e1;
@@ -175,7 +146,6 @@ tbody tr:hover {
   padding: 10px 14px;
   border-top: 1px solid #f0efed;
   color: #999;
-  font-size: 9px;
 }
 .pagination > div {
   display: flex;
@@ -191,12 +161,11 @@ tbody tr:hover {
   min-height: 115px;
   padding: 16px;
   color: #98979b;
-  font-size: 10px;
+
   text-align: center;
 }
 .empty-state strong {
   color: #5e5d62;
-  font-weight: 600;
 }
 .notice {
   margin: 0 0 13px;
@@ -205,14 +174,10 @@ tbody tr:hover {
   border-radius: 10px;
   background: #edf8f1;
   color: #2e7b4a;
-  font-size: 11px;
-  line-height: 1.6;
 }
 .form-description {
   margin: 0 0 20px;
   color: #85858a;
-  font-size: 12px;
-  line-height: 1.6;
 }
 .form-warning {
   padding: 11px;
@@ -221,8 +186,6 @@ tbody tr:hover {
   border-radius: 10px;
   background: #fff7eb;
   color: #915a26;
-  font-size: 12px;
-  line-height: 1.6;
 }
 .cash-form {
   display: grid;
@@ -246,8 +209,6 @@ fieldset {
   gap: 8px;
   min-width: 0;
   color: #4b5563;
-  font-size: 12px;
-  font-weight: 500;
 }
 .form-input {
   display: block;
@@ -260,8 +221,7 @@ fieldset {
   border-radius: 12px;
   background: #fff;
   color: #1f2937;
-  font-size: 14px;
-  font-weight: 400;
+
   transition: border-color 0.15s;
 }
 .form-input::placeholder {
@@ -282,9 +242,6 @@ fieldset {
 .form-help {
   margin: -5px 0 0;
   color: #9ca3af;
-  font-size: 11px;
-  line-height: 1.6;
-  font-weight: 400;
 }
 .full-width {
   grid-column: 1 / -1;
@@ -303,8 +260,6 @@ fieldset {
 .validation {
   margin: 0;
   color: #d95338;
-  font-size: 12px;
-  line-height: 1.6;
 }
 .detail-grid {
   display: grid;
@@ -317,8 +272,6 @@ fieldset {
   gap: 16px;
   padding: 11px 0;
   border-bottom: 1px solid #f1f0ef;
-  font-size: 12px;
-  line-height: 1.6;
 }
 .detail-grid dt {
   color: #929196;
@@ -328,7 +281,6 @@ fieldset {
   color: #3f3e42;
   text-align: right;
   overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
 }
 :host ::ng-deep app-dialog.cash-dialog dialog {
   --d-panel: #fff;
@@ -347,11 +299,6 @@ fieldset {
 }
 :host ::ng-deep app-dialog.cash-dialog header {
   margin-bottom: 20px;
-}
-:host ::ng-deep app-dialog.cash-dialog h2 {
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.4px;
 }
 
 .visually-hidden {
@@ -377,9 +324,7 @@ fieldset {
     flex-wrap: wrap;
     align-items: flex-start;
   }
-  .cash-heading h1 {
-    font-size: 22px;
-  }
+
   .header-actions {
     max-width: 100%;
   }
@@ -423,19 +368,14 @@ fieldset {
 }
 .register-card h2 {
   margin: 8px 0 10px;
-  font-size: 16px;
-  font-weight: 500;
 }
 .operations-muted {
   color: #929196;
-  font-size: 10px;
-  line-height: 1.6;
 }
 .register-summary {
   display: grid;
   gap: 12px;
   margin: 18px 0;
-  font-size: 11px;
 }
 .register-summary > div {
   display: flex;
@@ -449,8 +389,6 @@ fieldset {
 .register-summary dd {
   margin: 0;
   text-align: right;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 .register-expected {
   padding-top: 12px;
@@ -473,7 +411,6 @@ fieldset {
   gap: 10px;
   padding: 14px 0;
   border-top: 1px solid #f1f0ef;
-  font-size: 10px;
 }
 .movement-row > div {
   flex: 1;
@@ -490,7 +427,6 @@ fieldset {
 .movement-row b {
   color: #50a269;
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 .movement-row b.money-out {
   color: #d96135;
@@ -503,7 +439,6 @@ fieldset {
   border-radius: 9px;
   background: #edf5ef;
   color: #50a269;
-  font-size: 20px;
 }
 .movement-symbol.out {
   background: #fff0e7;
@@ -541,8 +476,6 @@ fieldset {
 .prebill-note {
   padding: 0 20px 20px;
   color: #929196;
-  font-size: 11px;
-  line-height: 1.6;
 }
 :host ::ng-deep app-dialog.cash-dialog dialog[data-kind='drawer'] {
   inset: 0 0 0 auto;

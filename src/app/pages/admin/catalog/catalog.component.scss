@@ -42,7 +42,6 @@ td {
   padding: 1rem;
   border-top: 1px solid var(--d-line);
   color: var(--d-muted);
-  font-size: 0.8125rem;
 }
 .pagination span {
   margin-inline-end: auto;
@@ -61,10 +60,8 @@ textarea {
 }
 .hint {
   color: var(--d-muted);
-  font-size: 0.8125rem;
 }
 .record-name {
-  font-weight: 600;
   overflow-wrap: anywhere;
 }
 @media (max-width: 40rem) {
@@ -91,15 +88,11 @@ nav[hidden] {
   border: 1px solid #eeedeb;
   border-radius: 14px 14px 0 0;
   padding: 15px;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
 }
 .catalog-create header h2 {
   margin: 0;
-  font-size: 14px;
-  font-weight: 650;
 }
 .catalog-create header p {
-  font-size: 10px;
   color: #99979c;
   margin: 5px 0 16px;
 }
@@ -115,7 +108,7 @@ nav[hidden] {
   min-width: 140px;
   flex-direction: column;
   gap: 6px;
-  font-size: 10px;
+
   color: #77767b;
 }
 .inline-create-row input,
@@ -123,15 +116,13 @@ nav[hidden] {
   min-height: 34px;
   border: 1px solid #e9e8e6;
   border-radius: 9px;
-  font-size: 11px;
 }
 .catalog-status {
   display: inline-flex;
   min-height: 20px;
   padding: 3px 8px;
   border-radius: 20px;
-  font-size: 8px;
-  font-weight: 600;
+
   background: #f1f0ee;
   color: #85858a;
 }
@@ -146,7 +137,6 @@ nav[hidden] {
   border: 1px solid #eeedeb;
   border-radius: 14px;
   overflow: hidden;
-  line-height: normal;
 }
 .catalog-workspace .catalog-create {
   margin: 0;
@@ -161,13 +151,10 @@ nav[hidden] {
 }
 .catalog-workspace .catalog-create h2 {
   margin: 0;
-  font-size: 12px;
-  font-weight: 700;
 }
 .catalog-workspace .catalog-create header p {
   margin: 4px 0 0;
   color: #929196;
-  font-size: 9px;
 }
 .catalog-workspace .inline-create-row {
   padding: 0 15px 14px;
@@ -175,9 +162,8 @@ nav[hidden] {
 .catalog-workspace .inline-create-row label {
   gap: 5px;
   min-width: 130px;
-  font-size: 9px;
+
   color: #777;
-  font-weight: 400;
 }
 .catalog-workspace .inline-create-row input,
 .catalog-workspace .inline-create-row select {
@@ -188,7 +174,7 @@ nav[hidden] {
   padding: 0 9px;
   border: 1px solid #e8e7e5;
   border-radius: 9px;
-  font-size: 10px;
+
   color: #3f3e42;
   background: #fff;
   box-shadow: none;
@@ -205,18 +191,15 @@ nav[hidden] {
   padding: 10px 13px;
   background: #fdfdfc;
   color: #aaa9ad;
-  font-size: 8px;
-  letter-spacing: 0.55px;
-  text-transform: uppercase;
+
   white-space: nowrap;
-  font-weight: 700;
 }
 .catalog-workspace .d-table td {
   text-align: left;
   padding: 10px 13px;
   border-top: 1px solid #f1f0ef;
   color: #68676c;
-  font-size: 9px;
+
   white-space: nowrap;
 }
 .catalog-workspace .d-table td strong {
@@ -224,7 +207,7 @@ nav[hidden] {
 }
 .catalog-workspace .pagination {
   padding: 10px 14px;
-  font-size: 8px;
+
   gap: 4px;
 }
 .catalog-workspace .row-actions {
