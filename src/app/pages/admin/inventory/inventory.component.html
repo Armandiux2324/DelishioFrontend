@@ -7,12 +7,19 @@
       <h1 class="i-title">{{ text.inventory }}</h1>
     </div>
     <div class="i-header__actions">
-      <button type="button" class="i-btn i-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+      <button type="button" class="i-btn i-btn--ghost d-action d-action--secondary " [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
+  {{ text.refresh }}
+</button>
       <button type="button" class="i-btn i-btn--ghost d-action d-action--primary" [disabled]="busy()" (click)="openItem()">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+
 
         {{ text.add }}
       </button>
       <button #addButton type="button" class="i-btn i-btn--primary d-action d-action--primary" [disabled]="busy()" (click)="openLoss()">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+
 
         {{ text.register }}
       </button>
@@ -125,22 +132,25 @@
                     <td><span class="i-badge" [class.i-badge--warn]="lowStock(item)" [class.i-badge--ok]="!lowStock(item)">{{ lowStock(item)?(locale==='en'?'Low stock':'Stock bajo'):(locale==='en'?'Available':'Disponible') }}</span></td>
                     <td>
                       <div class="i-actions">
-                        <button
+                        <span class="d-record-actions">
+<button
                           type="button"
                           class="i-mini d-action d-action--secondary d-action--icon"
                           [disabled]="busy()"
                           [attr.aria-label]="text.edit + ' — ' + item.name"
                           (click)="openItem(item)"
                           [attr.title]="text.edit" data-button-action="edit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-
-                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy()" (click)="openAdjustment(item)">{{ locale==='en'?'Adjust':'Ajustar' }}</button>
-                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy()" (click)="openHistory(item)">{{ locale==='en'?'History':'Historial' }}</button>
-                        <button type="button" class="i-mini d-action d-action--primary" [disabled]="busy()" (click)="openLoss(item)">{{ locale==='en'?'Loss':'Merma' }}</button>
-                        <button type="button" class="i-mini i-mini--danger d-action d-action--danger d-action--icon"
+<button type="button" class="i-mini i-mini--danger d-action d-action--danger d-action--icon"
                           [disabled]="busy()"
                           [attr.aria-label]="text.delete + ' — ' + item.name"
                           (click)="prepareDelete(item)"
                           [attr.title]="text.delete" data-button-action="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+</span>
+
+                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy()" (click)="openAdjustment(item)">{{ locale==='en'?'Adjust':'Ajustar' }}</button>
+                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy()" (click)="openHistory(item)">{{ locale==='en'?'History':'Historial' }}</button>
+                        <button type="button" class="i-mini d-action d-action--primary" [disabled]="busy()" (click)="openLoss(item)">{{ locale==='en'?'Loss':'Merma' }}</button>
+
                       </div>
                     </td>
                   </tr>

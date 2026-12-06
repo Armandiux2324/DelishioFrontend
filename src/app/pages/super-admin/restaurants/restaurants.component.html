@@ -8,8 +8,13 @@
       <p class="rs-subtitle">{{ ui.headingSub }}</p>
     </div>
     <div class="rs-header__actions">
-      <button type="button" class="rs-btn rs-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+      <button type="button" class="rs-btn rs-btn--ghost d-action d-action--secondary " [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
+  {{ text.refresh }}
+</button>
       <button #newRestaurant type="button" class="rs-btn rs-btn--primary d-action d-action--primary" [disabled]="busy()" (click)="openEditor()">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+
 
         {{ text.create }}
       </button>
@@ -126,16 +131,19 @@
                       <div class="rs-actions">
                         <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="busy()" (click)="showDetails(restaurant)"
                           [attr.aria-label]="text.view + ' — ' + restaurant.name">{{ text.view }}</button>
-                        <button type="button" class="rs-mini d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="openEditor(restaurant)"
+                        <span class="d-record-actions">
+<button type="button" class="rs-mini d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="openEditor(restaurant)"
                           [attr.aria-label]="text.edit + ' — ' + restaurant.name" data-button-action="edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+<button type="button" class="rs-mini rs-mini--danger d-action d-action--danger d-action--icon" [disabled]="busy()"
+                          (click)="rowAction(restaurant, 'delete')"
+                          [attr.aria-label]="text.delete + ' — ' + restaurant.name" data-button-action="delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+</span>
                         <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="busy()"
                           (click)="rowAction(restaurant, restaurant.status === 'active' ? 'suspend' : 'activate')"
                           [attr.aria-label]="(restaurant.status === 'active' ? text.suspend : text.activate) + ' — ' + restaurant.name">
                           {{ restaurant.status === 'active' ? text.suspend : text.activate }}
                         </button>
-                        <button type="button" class="rs-mini rs-mini--danger d-action d-action--danger d-action--icon" [disabled]="busy()"
-                          (click)="rowAction(restaurant, 'delete')"
-                          [attr.aria-label]="text.delete + ' — ' + restaurant.name" data-button-action="delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+
                       </div>
                     </td>
                   </tr>
@@ -223,12 +231,15 @@
       </dl>
 
       <div class="rs-detail__actions">
-        <button type="button" class="rs-mini d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="openEditor(restaurant)" data-button-action="edit" [attr.aria-label]="text.edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+        <span class="d-record-actions">
+<button type="button" class="rs-mini d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="openEditor(restaurant)" data-button-action="edit" [attr.aria-label]="text.edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+<button type="button" class="rs-mini rs-mini--danger d-action d-action--danger d-action--icon" [disabled]="busy()" (click)="prepareAction('delete')" data-button-action="delete" [attr.aria-label]="text.delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+</span>
         <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="busy()"
           (click)="prepareAction(restaurant.status === 'active' ? 'suspend' : 'activate')">
           {{ restaurant.status === 'active' ? text.suspend : text.activate }}
         </button>
-        <button type="button" class="rs-mini rs-mini--danger d-action d-action--danger d-action--icon" [disabled]="busy()" (click)="prepareAction('delete')" data-button-action="delete" [attr.aria-label]="text.delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+
       </div>
     </section>
   }

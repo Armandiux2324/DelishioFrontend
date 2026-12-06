@@ -29,7 +29,10 @@
     <section class="card screen-only" aria-labelledby="orders-title">
       <div class="section-header">
         <h1 id="orders-title">{{ text.orders }}</h1>
-        <button type="button" class="secondary d-action d-action--secondary d-action--icon" (click)="showPage(page())" [disabled]="busy()" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+        <button type="button" class="secondary d-action d-action--secondary " (click)="showPage(page())" [disabled]="busy()" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
+  {{ text.refresh }}
+</button>
       </div>
       <ul class="orders">
         @for (order of orders(); track order.id) {

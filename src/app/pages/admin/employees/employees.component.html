@@ -8,7 +8,10 @@
       <p class="e-subtitle">{{ text.subtitle }}</p>
     </div>
 
-    <button type="button" class="e-btn e-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+    <button type="button" class="e-btn e-btn--ghost d-action d-action--secondary " [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
+  {{ text.refresh }}
+</button>
   </header>
 
   @if (notice()) {
@@ -37,7 +40,9 @@
           [disabled]="busy()"
           [attr.aria-label]="text.newEmployee"
           [attr.title]="text.newEmployee"
-          (click)="openEditor()">{{ text.newEmployee }}</button>
+          (click)="openEditor()">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  {{ text.newEmployee }}</button>
       </div>
 
       <app-form-feedback
@@ -381,19 +386,22 @@
               </button>
 
               <div class="e-row__actions">
-                <button
+                <span class="d-record-actions">
+<button
                   type="button"
                   class="e-mini d-action d-action--secondary d-action--icon"
                   [disabled]="busy()"
                   [attr.aria-label]="text.edit + ' — ' + employee.name"
                   (click)="openEditor(employee)" data-button-action="edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-
-                <button
+<button
                   type="button"
                   class="e-mini e-mini--danger d-action d-action--danger d-action--icon"
                   [disabled]="busy()"
                   [attr.aria-label]="text.delete + ' — ' + employee.name"
                   (click)="prepareDelete(employee)" data-button-action="delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+</span>
+
+
               </div>
             </li>
           }

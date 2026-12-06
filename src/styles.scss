@@ -420,7 +420,7 @@ input[type='file']::file-selector-button {
   min-height: 3rem;
   padding: var(--d-space-3) var(--d-space-6);
   border: 1px solid var(--d-line);
-  border-radius: 9999px;
+  border-radius: var(--d-radius);
   background: var(--d-panel);
   color: var(--d-ink);
 
@@ -492,10 +492,19 @@ input[type='file']::file-selector-button:hover {
 .d-action.d-action--danger:hover:not(:disabled) {
   color: var(--d-danger-hover);
 }
-.d-action--icon > svg {
+.d-action > svg {
   flex: 0 0 auto;
   width: 20px !important;
   height: 20px !important;
+}
+// Editar y Eliminar permanecen juntos incluso si las otras acciones cambian de fila.
+app-root .d-record-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: var(--d-space-2);
+  vertical-align: middle;
 }
 .d-action.d-control-icon {
   flex-basis: 2.75rem !important;
@@ -542,7 +551,7 @@ app-navigation button:disabled {
 }
 app-admin-dashboard .d-tab {
   border: 1px solid transparent;
-  border-radius: 9999px;
+  border-radius: var(--d-radius);
   background: transparent;
   color: var(--d-muted);
 
@@ -560,7 +569,7 @@ app-chef-queue .filters button {
   min-height: 3rem;
   padding: var(--d-space-3) var(--d-space-4);
   border: 1px solid transparent;
-  border-radius: 9999px;
+  border-radius: var(--d-radius);
   background: transparent;
   color: var(--d-muted);
 

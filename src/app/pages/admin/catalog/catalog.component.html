@@ -1,6 +1,11 @@
 <app-page-heading [hidden]="embedded" [title]="text[kind]" [subtitle]="text.subtitle">
-  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-  <button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()" class="d-action d-action--primary">{{ text.create }}</button>
+  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" class="d-action d-action--secondary " [attr.aria-label]="text.refresh" title="Actualizar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
+  {{ text.refresh }}
+</button>
+  <button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()" class="d-action d-action--primary">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  {{ text.create }}</button>
 </app-page-heading>
 <nav [hidden]="embedded" class="tabs" [attr.aria-label]="text.title">
   @for (section of kinds; track section) { <a dButton variant="secondary" [routerLink]="['/admin/catalog', section]" routerLinkActive="active" ariaCurrentWhenActive="page" class="d-action d-action--secondary">{{ text[section] }}</a> }
@@ -39,8 +44,11 @@
             @else {<td><strong>{{ record.name }}</strong></td><td>{{ kind==='tax-classes'?percentage(record)+' %':parentName(record) }}</td>@if(kind==='super-categories'){<td>{{ count(record) }}</td><td><span class="catalog-status" [class.active]="active(record)">{{ active(record)?(locale==='en'?'Active':'Activa'):(locale==='en'?'Suspended':'Suspendida') }}</span></td>}}
               <td><div class="row-actions">
                 @if(kind==='super-categories'){<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="toggleActive(record)" [attr.aria-label]="(active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar'))+' — '+record.name" class="d-action d-action--secondary">{{ active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar') }}</button>}
-                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit" data-button-action="edit" class="d-action d-action--secondary d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete" data-button-action="delete" class="d-action d-action--danger d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+                <span class="d-record-actions">
+<button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit" data-button-action="edit" class="d-action d-action--secondary d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+<button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete" data-button-action="delete" class="d-action d-action--danger d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+</span>
+
               </div></td></tr>
           }</tbody>
         </table>

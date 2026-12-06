@@ -2,8 +2,13 @@
   [title]="viewingId() ? text.sale + ' #' + viewingId() : text.title"
   [subtitle]="text.subtitle"
 >
-  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="refresh()" data-button-action="refresh" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-  <button dButton type="button" [disabled]="busy()" (click)="open()" class="d-action d-action--primary">{{ text.create }}</button>
+  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="refresh()" data-button-action="refresh" class="d-action d-action--secondary " [attr.aria-label]="text.refresh" title="Actualizar">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
+  {{ text.refresh }}
+</button>
+  <button dButton type="button" [disabled]="busy()" (click)="open()" class="d-action d-action--primary">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  {{ text.create }}</button>
 </app-page-heading>
 @if (viewingId()) {
   <div class="actions">
@@ -282,6 +287,8 @@
         [disabled]="actionState.busy() || uncertain() || form.controls.items.length >= 100"
         (click)="add()"
        class="d-action d-action--primary">
+  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+
         {{ text.add }}
       </button>
     </fieldset>
