@@ -154,6 +154,18 @@ select[aria-invalid='true'] {
 .report-filters select {
   height: 32px;
 }
+.report-filters input[type='date'] {
+  // El campo blanco necesita también los controles nativos en modo claro.
+  color-scheme: light;
+}
+.report-filters input[type='date']::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 4px;
+  opacity: 0.7;
+  cursor: pointer;
+}
 .filter-hint,
 .applied-filters {
   margin: 0 0 12px;
