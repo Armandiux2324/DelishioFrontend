@@ -1,5 +1,5 @@
 import { StripeConnection } from './stripe-connection.models';
-import { ReturnableOrderItem, OrderItemReturnInput, OrderItemReturn } from './order-item-return.models';
+import { ReturnableOrderItem, OrderItemReturnInput, OrderItemReturn, OrderItemReturnPage } from './order-item-return.models';
 import {AdminReportKind,AdminReportFilter,AdminReportData} from './admin-reports.models';
 import {CourtesiesFilter,CourtesiesData} from './courtesies.models';
 import {ProductsReportFilter,ProductsReportData} from './products-report.models';
@@ -186,6 +186,10 @@ export class ApiService {
   createExternalPlatformSale(payload:ExternalSaleInput){return this.client.post<{data:ExternalSale}>('/external-platform-sales',payload,this.auth());}
   getAdminDashboard(filter:DashboardFilter){return this.client.get<{data:DashboardData}>('/admin/dashboard',{...this.auth(),params:filter});}
   getProductsReport(filter:ProductsReportFilter){return this.client.get<{data:ProductsReportData}>('/admin/reports/products',{...this.auth(),params:filter});}
+  getOrderItemReturns(page = 1, search = '') {
+    return this.client.get<OrderItemReturnPage>('/admin/order-item-returns', { ...this.auth(), params: { page, ...(search ? { search } : {}) } });
+  }
+
   getReturnableOrderItems(orderId: number) {
     return this.client.get<{data: ReturnableOrderItem[]}>('/admin/orders/' + orderId + '/items', this.auth());
   }

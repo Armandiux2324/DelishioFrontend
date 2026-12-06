@@ -1,51 +1,406 @@
-<app-page-heading [title]="text.title" [subtitle]="text.subtitle" />
-<nav class="links"><a dButton variant="secondary" routerLink="/admin/reports/orders">{{ text.reports }}</a><a dButton variant="secondary" routerLink="/admin/reports/products">{{ text.products }}</a></nav>
-<p class="hint">{{ text.hint }}</p>
-@if (pending(); as attempt) { @if (!selected()) {
-  <app-panel><div class="lookup"><p>{{ text.order }} #{{ attempt.order }} · {{ text.item }} #{{ attempt.item }}</p><p>{{ text.quantity }}: {{ attempt.payload.quantity }} · {{ text.amount }}: {{ attempt.payload.amount }} · {{ text.tax_amount }}: {{ attempt.payload.tax_amount }}</p><p>{{ attempt.payload.reason }} · {{ attempt.payload.returned_at }} UTC</p><p>{{ text.uncertain }}</p><button dButton type="button" [disabled]="busy()" (click)="save()">{{ text.retry }}</button><app-form-feedback [state]="actionState" [english]="locale === 'en'" /></div></app-panel>
-} }
-<app-panel>
-  <form class="lookup" [formGroup]="lookup" (ngSubmit)="load()">
-    <fieldset [disabled]="busy() || !!pending()">
-      <label class="d-field" for="return-order">{{ text.order }}<input id="return-order" class="d-input" inputmode="numeric" formControlName="order" required [attr.aria-invalid]="lookup.touched && lookup.invalid" aria-describedby="return-lookup-feedback"></label>
-      <button dButton type="submit" [disabled]="busy() || !!pending()">{{ text.load }}</button>
-    </fieldset>
-    @if (lookup.invalid && lookup.touched) {<p class="d-field-error" role="alert">{{ text.invalidOrder }}</p>}
-  </form>
-</app-panel>
-<app-form-feedback id="return-lookup-feedback" [state]="loadState" [english]="locale === 'en'" />
-@if (!selected() && !pending()) {<app-form-feedback [state]="actionState" [english]="locale === 'en'" />}
-@if (receipt(); as id) {<p class="success" role="status">{{ text.saved }} #{{ id }}</p>}
-@if (items(); as rows) {
-  <h2>{{ text.order }} #{{ orderId() }}</h2>
-  <app-panel>
-    @if (rows.length) {
-      <div class="table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table">
-        <caption class="d-visually-hidden">{{ text.title }} · {{ text.order }} #{{ orderId() }}</caption>
-        <thead><tr><th scope="col">{{ text.item }}</th><th scope="col">{{ text.price }}</th><th scope="col">{{ text.sold }}</th><th scope="col">{{ text.returned }}</th><th scope="col">{{ text.available }}</th><th scope="col"><span class="d-visually-hidden">{{ text.choose }}</span></th></tr></thead>
-        <tbody>@for (item of rows; track item.id) {
-          <tr><th scope="row">{{ item.menu_item?.name ?? ('#' + item.menu_item_id) }} <small>#{{ item.id }} @if (item.modifiers) { · {{ item.modifiers }} }</small></th><td>{{ item.unit_price | currency:currency():'symbol':'1.2-2':locale }}</td><td>{{ item.quantity }}</td><td>{{ item.quantity_returned }}</td><td>{{ item.quantity - item.quantity_returned }}</td><td><button dButton variant="secondary" type="button" [disabled]="busy() || !!pending() || item.quantity_returned >= item.quantity" [attr.aria-label]="text.choose + ' #' + item.id" (click)="choose(item)">{{ text.choose }}</button></td></tr>
-        }</tbody>
-      </table></div>
-    } @else {<app-feedback [message]="text.empty" />}
-  </app-panel>
-}
-<app-dialog #editor [title]="text.title + ' · #' + (selected()?.id ?? '')" [closeLabel]="text.cancel" [busy]="busy() || !!pending()" (closed)="cancel()">
-  @if (selected(); as item) {
-    <p>{{ text.order }} #{{ orderId() }} · {{ item.menu_item?.name ?? ('#' + item.menu_item_id) }}</p>
-    <p class="hint">{{ text.hint }}</p>
-    <form class="editor" [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="actionState.busy()">
+<div class="returns-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ text.kicker }}</p>
+      <h1>{{ text.title }}</h1>
+      <p class="description">{{ text.subtitle }}</p>
+    </div>
+    <div class="header-actions">
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="historyState.busy()"
+        (click)="loadHistory()"
+      >
+        {{ text.refresh }}
+      </button>
+      <button
+        class="button primary"
+        type="button"
+        [disabled]="busy() || !!pending()"
+        (click)="startRegistration()"
+      >
+        <span aria-hidden="true">＋</span> {{ text.newReturn }}
+      </button>
+    </div>
+  </header>
+
+  <p *ngIf="receipt() as id" class="notice success" role="status">{{ text.saved }} #{{ id }}</p>
+  <app-form-feedback
+    *ngIf="!selected() && !pending()"
+    [state]="actionState"
+    [english]="locale === 'en'"
+  />
+
+  <ng-container *ngIf="pending() as attempt">
+    <section *ngIf="!selected()" class="notice recovery">
+      <p>{{ text.order }} #{{ attempt.order }} · {{ text.item }} #{{ attempt.item }}</p>
+      <p>
+        {{ text.quantity }}: {{ attempt.payload.quantity }} · {{ text.amount }}:
+        {{ attempt.payload.amount }} · {{ text.tax_amount }}: {{ attempt.payload.tax_amount }}
+      </p>
+      <p>{{ attempt.payload.reason }} · {{ attempt.payload.returned_at }} UTC</p>
+      <p>{{ text.uncertain }}</p>
+      <button class="button primary" type="button" [disabled]="busy()" (click)="save()">
+        {{ text.retry }}
+      </button>
+      <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+    </section>
+  </ng-container>
+
+  <section *ngIf="registering() || items()" class="card registration">
+    <div class="section-header">
+      <div>
+        <h2>{{ text.findOrder }}</h2>
+        <p>{{ text.orderHint }}</p>
+      </div>
+      <button
+        class="button secondary"
+        type="button"
+        [disabled]="busy() || !!pending()"
+        (click)="closeRegistration()"
+      >
+        {{ text.closeRegistration }}
+      </button>
+    </div>
+    <form class="lookup" [formGroup]="lookup" (ngSubmit)="load()">
       <fieldset [disabled]="busy() || !!pending()">
-        <label class="d-field" for="return-quantity">{{ text.quantity }}<input class="d-input" id="return-quantity" type="number" min="1" [max]="item.quantity - item.quantity_returned" step="1" formControlName="quantity" required [attr.aria-invalid]="form.controls.quantity.touched && form.controls.quantity.invalid || !!actionState.error()?.fields?.['quantity']" aria-describedby="return-feedback"></label>
-        @for (field of fields; track field) {
-          <label class="d-field" [for]="'return-' + field">{{ text[field] }} @if (field !== 'returned_at') { ({{ currency() }}) }<input class="d-input" [id]="'return-' + field" [type]="field === 'returned_at' ? 'datetime-local' : 'text'" [attr.inputmode]="field === 'returned_at' ? null : 'decimal'" step="1" [formControlName]="field" required [attr.aria-invalid]="form.controls[field].touched && form.controls[field].invalid || !!actionState.error()?.fields?.[field]" aria-describedby="return-feedback"></label>
-        }
-        <label class="d-field" for="return-reason">{{ text.reason }}<textarea class="d-input" id="return-reason" formControlName="reason" required maxlength="1000" rows="3" [attr.aria-invalid]="form.controls.reason.touched && form.controls.reason.invalid || !!actionState.error()?.fields?.['reason']" aria-describedby="return-feedback"></textarea></label>
+        <label class="field" for="return-order"
+          >{{ text.order }} #
+          <input
+            id="return-order"
+            type="text"
+            inputmode="numeric"
+            formControlName="order"
+            required
+            [attr.aria-invalid]="lookup.touched && lookup.invalid"
+            aria-describedby="return-lookup-feedback"
+          />
+        </label>
+        <button class="button primary" type="submit" [disabled]="busy() || !!pending()">
+          {{ text.load }}
+        </button>
       </fieldset>
-      @if (form.invalid && form.touched) {<p class="d-field-error" role="alert">{{ text.invalid }}</p>}
-      <app-form-feedback id="return-feedback" [state]="actionState" [english]="locale === 'en'" />
-      @if (pending() && !busy()) {<p role="status">{{ text.uncertain }}</p>}
-      <div class="actions"><button dButton type="submit" [disabled]="busy()">{{ pending() ? text.retry : text.save }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || !!pending()" (click)="cancel()">{{ text.cancel }}</button></div>
+      <p *ngIf="lookup.invalid && lookup.touched" class="d-field-error" role="alert">
+        {{ text.invalidOrder }}
+      </p>
+      <p *ngIf="loadState.busy()" class="muted" role="status">{{ text.loading }}</p>
+      <app-form-feedback
+        id="return-lookup-feedback"
+        [state]="loadState"
+        [english]="locale === 'en'"
+      />
     </form>
-  }
+    <ng-container *ngIf="items() as rows">
+      <div class="items-heading">
+        <h2>{{ text.order }} #{{ orderId() }}</h2>
+        <p>{{ text.hint }}</p>
+      </div>
+      <div class="table-scroll" tabindex="0" [attr.aria-label]="text.title">
+        <table class="items-table">
+          <caption class="d-visually-hidden">
+            {{
+              text.title
+            }}
+            ·
+            {{
+              text.order
+            }}
+            #{{
+              orderId()
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ text.item }}</th>
+              <th scope="col">{{ text.price }}</th>
+              <th scope="col">{{ text.sold }}</th>
+              <th scope="col">{{ text.returned }}</th>
+              <th scope="col">{{ text.available }}</th>
+              <th scope="col">
+                <span class="d-visually-hidden">{{ text.choose }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of rows">
+              <th scope="row">
+                {{ item.menu_item?.name ?? '#' + item.menu_item_id
+                }}<small *ngIf="item.modifiers">{{ item.modifiers }}</small>
+              </th>
+              <td>{{ item.unit_price | currency: currency() : 'symbol' : '1.2-2' : locale }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.quantity_returned }}</td>
+              <td>{{ item.quantity - item.quantity_returned }}</td>
+              <td>
+                <button
+                  class="button secondary compact"
+                  type="button"
+                  [disabled]="busy() || !!pending() || item.quantity_returned >= item.quantity"
+                  [attr.aria-label]="text.choose + ' #' + item.id"
+                  (click)="choose(item)"
+                >
+                  {{ text.choose }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="!rows.length">
+              <td colspan="6" class="empty">{{ text.empty }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+  </section>
+
+  <section class="card history" [attr.aria-busy]="historyState.busy()">
+    <div class="section-header history-header">
+      <div>
+        <h2>{{ text.historyTitle }}</h2>
+        <p>{{ text.historyHint }}</p>
+      </div>
+      <div class="search-field">
+        <label class="d-visually-hidden" for="return-search">{{ text.search }}</label>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg>
+        <input
+          id="return-search"
+          type="search"
+          [formControl]="historySearch"
+          [placeholder]="text.searchPlaceholder"
+          maxlength="255"
+          aria-describedby="return-search-help"
+          [attr.aria-invalid]="historySearch.invalid"
+        />
+      </div>
+    </div>
+    <div class="history-help">
+      <p id="return-search-help">{{ text.searchHint }}</p>
+      <p>{{ timezone() }} · {{ currency() }}</p>
+      <p *ngIf="historySearch.invalid" class="d-field-error" role="alert">
+        {{ text.invalidSearch }}
+      </p>
+      <app-form-feedback [state]="historyState" [english]="locale === 'en'" />
+      <p *ngIf="historyLoaded() && historyState.error()" role="status">{{ text.staleHistory }}</p>
+      <p *ngIf="historyState.busy()" role="status">{{ text.loadingHistory }}</p>
+    </div>
+    <div class="table-scroll" tabindex="0" [attr.aria-label]="text.historyTitle">
+      <table class="history-table">
+        <caption class="d-visually-hidden">
+          {{
+            text.historyTitle
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ text.reference }}</th>
+            <th scope="col">{{ text.order }}</th>
+            <th scope="col">{{ text.item }}</th>
+            <th scope="col">{{ text.tableQuantity }}</th>
+            <th scope="col">{{ text.amount }} ({{ currency() }})</th>
+            <th scope="col">{{ text.tax_amount }} ({{ currency() }})</th>
+            <th scope="col">{{ text.effectiveDate }}</th>
+            <th scope="col">{{ text.recordedBy }}</th>
+            <th scope="col">{{ text.reason }}</th>
+            <th scope="col">
+              <span class="d-visually-hidden">{{ text.viewOrder }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let record of history()">
+            <th scope="row">#{{ record.id }}</th>
+            <td>
+              #{{ record.order_id
+              }}<small class="source">{{ record.source === 'pos' ? 'POS' : text.online }}</small>
+            </td>
+            <td class="item-cell">
+              {{ record.menu_item_name ?? '#' + record.menu_item_id
+              }}<small *ngIf="record.modifiers">{{ record.modifiers }}</small>
+            </td>
+            <td class="quantity">{{ record.quantity }}</td>
+            <td class="money">
+              {{ record.amount | currency: currency() : 'symbol' : '1.2-2' : locale }}
+            </td>
+            <td class="money">
+              {{ record.tax_amount | currency: currency() : 'symbol' : '1.2-2' : locale }}
+            </td>
+            <td class="date-cell">
+              {{ date(record.returned_at)
+              }}<small>{{ text.registeredOn }} {{ date(record.created_at) }}</small>
+            </td>
+            <td>{{ record.recorded_by_name ?? text.unknownEmployee }}</td>
+            <td class="reason-cell">{{ record.reason }}</td>
+            <td>
+              <button
+                class="button secondary compact"
+                type="button"
+                [disabled]="busy() || !!pending()"
+                (click)="useOrder(record.order_id)"
+              >
+                {{ text.viewOrder }}
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="!history().length">
+            <td colspan="10" class="empty">
+              {{
+                historyState.busy()
+                  ? text.loadingHistory
+                  : historyState.error()
+                    ? text.unavailable
+                    : text.noReturns
+              }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="pagination">
+      <p aria-live="polite">
+        {{ pagination().total }} {{ text.records }} · {{ text.page }}
+        {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}
+      </p>
+      <div>
+        <button
+          class="button secondary compact"
+          type="button"
+          [disabled]="historyState.busy() || pagination().current_page <= 1"
+          (click)="loadHistory(pagination().current_page - 1)"
+        >
+          {{ text.previous }}
+        </button>
+        <button
+          class="button secondary compact"
+          type="button"
+          [disabled]="historyState.busy() || pagination().current_page >= pagination().last_page"
+          (click)="loadHistory(pagination().current_page + 1)"
+        >
+          {{ text.next }}
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<app-dialog
+  #editor
+  class="returns-dialog"
+  kind="drawer"
+  [title]="text.newReturn"
+  [closeLabel]="text.cancel"
+  [busy]="busy() || !!pending()"
+  (closed)="cancel()"
+>
+  <ng-container *ngIf="selected() as item">
+    <div class="selected-item">
+      <p>{{ text.order }} #{{ orderId() }}</p>
+      <h2>{{ item.menu_item?.name ?? '#' + item.menu_item_id }}</h2>
+      <p *ngIf="item.modifiers">{{ item.modifiers }}</p>
+    </div>
+    <p class="editor-hint">{{ text.hint }}</p>
+    <form
+      class="editor"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      [attr.aria-busy]="actionState.busy()"
+    >
+      <fieldset [disabled]="busy() || !!pending()">
+        <label class="field" for="return-quantity"
+          >{{ text.quantity }}
+          <input
+            id="return-quantity"
+            type="number"
+            min="1"
+            [max]="item.quantity - item.quantity_returned"
+            step="1"
+            formControlName="quantity"
+            required
+            [attr.aria-invalid]="
+              (form.controls.quantity.touched && form.controls.quantity.invalid) ||
+              !!actionState.error()?.fields?.['quantity']
+            "
+            aria-describedby="return-feedback"
+          />
+        </label>
+        <label *ngFor="let field of fields" class="field" [for]="'return-' + field"
+          >{{ text[field] }} ({{ currency() }})
+          <input
+            #moneyInput
+            [id]="'return-' + field"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="99999999.99"
+            step="0.01"
+            [value]="form.controls[field].value"
+            (input)="form.controls[field].setValue(moneyInput.value)"
+            (blur)="form.controls[field].markAsTouched()"
+            required
+            [attr.aria-invalid]="
+              (form.controls[field].touched && form.controls[field].invalid) ||
+              !!actionState.error()?.fields?.[field]
+            "
+            aria-describedby="return-feedback"
+          />
+        </label>
+        <label class="field" for="return-returned_at"
+          >{{ text.returned_at }}
+          <input
+            id="return-returned_at"
+            type="datetime-local"
+            formControlName="returned_at"
+            step="1"
+            required
+            [attr.aria-invalid]="
+              (form.controls.returned_at.touched && form.controls.returned_at.invalid) ||
+              !!actionState.error()?.fields?.['returned_at']
+            "
+            aria-describedby="return-feedback"
+          />
+        </label>
+        <label class="field" for="return-reason"
+          >{{ text.reason }}
+          <textarea
+            id="return-reason"
+            formControlName="reason"
+            required
+            maxlength="1000"
+            rows="4"
+            [attr.aria-invalid]="
+              (form.controls.reason.touched && form.controls.reason.invalid) ||
+              !!actionState.error()?.fields?.['reason']
+            "
+            aria-describedby="return-feedback"
+          ></textarea>
+        </label>
+      </fieldset>
+      <p *ngIf="form.invalid && form.touched" class="d-field-error" role="alert">
+        {{ text.invalid }}
+      </p>
+      <app-form-feedback id="return-feedback" [state]="actionState" [english]="locale === 'en'" />
+      <p *ngIf="pending() && !busy()" class="notice recovery" role="status">{{ text.uncertain }}</p>
+      <div class="editor-actions">
+        <button class="button primary" type="submit" [disabled]="busy()">
+          {{ pending() ? text.retry : text.save }}
+        </button>
+        <button
+          class="button secondary"
+          type="button"
+          [disabled]="busy() || !!pending()"
+          (click)="cancel()"
+        >
+          {{ text.cancel }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
 </app-dialog>
