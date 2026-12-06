@@ -326,100 +326,118 @@
     </section>
 
     <!-- ============ DIRECTORIO DEL EQUIPO ============ -->
-    @if (!loadState.busy() && !loadState.error()) {
-      <section class="e-card e-card--list">
-        <div class="e-card__head e-card__head--list">
-          <h2 class="e-card__title">{{ text.directory }}</h2>
-          <p class="e-card__sub">{{ pagination().total }} {{ text.total }}</p>
+    <section class="e-card e-card--list" [attr.aria-busy]="loadState.busy()">
+      <div class="e-card__head e-card__head--list">
+        <h2 class="e-card__title">{{ text.directory }}</h2>
+        <p class="e-card__sub" aria-live="polite">{{ pagination().total }} {{ text.total }}</p>
+      </div>
+
+      <div class="e-search">
+        <label class="d-visually-hidden" for="employee-search">{{ text.search }}</label>
+        <div class="e-search__input">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input
+            id="employee-search"
+            class="e-input"
+            type="search"
+            [formControl]="search"
+            [placeholder]="text.searchPlaceholder"
+            maxlength="255"
+            [attr.aria-invalid]="search.invalid"
+            aria-describedby="employee-search-hint">
         </div>
+        <small id="employee-search-hint" class="e-search__hint">{{ search.invalid ? text.searchInvalid : text.searchHint }}</small>
+        @if (loadState.busy()) {
+          <p class="e-search__hint" role="status">{{ text.loading }}</p>
+        }
+      </div>
 
-        @if (employees().length) {
-          <ul class="e-list" tabindex="0" [attr.aria-label]="text.title">
-            @for (employee of employees(); track employee.user_id) {
-              <li class="e-row" [class.e-row--editing]="selected()?.user_id === employee.user_id">
+      @if (employees().length) {
+        <ul class="e-list" tabindex="0" [attr.aria-label]="text.title">
+          @for (employee of employees(); track employee.user_id) {
+            <li class="e-row" [class.e-row--editing]="selected()?.user_id === employee.user_id">
 
-                <div class="e-avatar" aria-hidden="true">
-                  {{ (employee.name.charAt(0) + (employee.name.trim().split(' ').pop() ?? '').charAt(0)).toUpperCase() }}
-                </div>
+              <div class="e-avatar" aria-hidden="true">
+                {{ (employee.name.charAt(0) + (employee.name.trim().split(' ').pop() ?? '').charAt(0)).toUpperCase() }}
+              </div>
 
-                <div class="e-row__info">
-                  <strong class="e-row__name">{{ employee.name }}</strong>
-                  <span class="e-row__meta">
-                    {{ text.roles[employee.role] }}{{ employee.station ? ' · ' + text.stations[employee.station] : '' }}
-                  </span>
-                  <span class="e-row__meta">{{ employee.email }}</span>
-                </div>
+              <div class="e-row__info">
+                <strong class="e-row__name">{{ employee.name }}</strong>
+                <span class="e-row__meta">
+                  {{ text.roles[employee.role] }}{{ employee.station ? ' · ' + text.stations[employee.station] : '' }}
+                </span>
+                <span class="e-row__meta">{{ employee.email }}</span>
+              </div>
 
-                <span class="e-rate">{{ +employee.hourly_rate | currency:'MXN':'symbol-narrow':'1.2-2':locale }}/h</span>
+              <span class="e-rate">{{ +employee.hourly_rate | currency:'MXN':'symbol-narrow':'1.2-2':locale }}/h</span>
+
+              <button
+                type="button"
+                class="e-status"
+                [class.e-status--on]="employee.active"
+                [class.e-status--off]="!employee.active"
+                [disabled]="busy()"
+                [attr.aria-pressed]="employee.active"
+                [attr.aria-label]="text.toggleStatus + ' — ' + employee.name"
+                [attr.title]="text.toggleStatus"
+                (click)="toggleActive(employee)">
+                {{ employee.active ? text.active : text.inactive }}
+              </button>
+
+              <div class="e-row__actions">
+                <button
+                  type="button"
+                  class="e-mini"
+                  [disabled]="busy()"
+                  [attr.aria-label]="text.edit + ' — ' + employee.name"
+                  (click)="openEditor(employee)">
+                  {{ text.editShort }}
+                </button>
 
                 <button
                   type="button"
-                  class="e-status"
-                  [class.e-status--on]="employee.active"
-                  [class.e-status--off]="!employee.active"
+                  class="e-mini e-mini--danger"
                   [disabled]="busy()"
-                  [attr.aria-pressed]="employee.active"
-                  [attr.aria-label]="text.toggleStatus + ' — ' + employee.name"
-                  [attr.title]="text.toggleStatus"
-                  (click)="toggleActive(employee)">
-                  {{ employee.active ? text.active : text.inactive }}
+                  [attr.aria-label]="text.delete + ' — ' + employee.name"
+                  (click)="prepareDelete(employee)">
+                  {{ text.delete }}
                 </button>
+              </div>
+            </li>
+          }
+        </ul>
 
-                <div class="e-row__actions">
-                  <button
-                    type="button"
-                    class="e-mini"
-                    [disabled]="busy()"
-                    [attr.aria-label]="text.edit + ' — ' + employee.name"
-                    (click)="openEditor(employee)">
-                    {{ text.editShort }}
-                  </button>
+        <footer class="e-footer">
+          <span>
+            {{ pagination().total }} {{ text.total }} ·
+            {{ text.page }} {{ pagination().current_page }}
+            {{ text.of }} {{ pagination().last_page }}
+          </span>
 
-                  <button
-                    type="button"
-                    class="e-mini e-mini--danger"
-                    [disabled]="busy()"
-                    [attr.aria-label]="text.delete + ' — ' + employee.name"
-                    (click)="prepareDelete(employee)">
-                    {{ text.delete }}
-                  </button>
-                </div>
-              </li>
-            }
-          </ul>
+          <div class="e-pager">
+            <button
+              type="button"
+              class="e-pager__btn"
+              [attr.aria-label]="text.previous"
+              [disabled]="busy() || pagination().current_page <= 1"
+              (click)="loadPage(pagination().current_page - 1)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
 
-          <footer class="e-footer">
-            <span>
-              {{ pagination().total }} {{ text.total }} ·
-              {{ text.page }} {{ pagination().current_page }}
-              {{ text.of }} {{ pagination().last_page }}
-            </span>
-
-            <div class="e-pager">
-              <button
-                type="button"
-                class="e-pager__btn"
-                [attr.aria-label]="text.previous"
-                [disabled]="busy() || pagination().current_page <= 1"
-                (click)="loadPage(pagination().current_page - 1)">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              </button>
-
-              <button
-                type="button"
-                class="e-pager__btn"
-                [attr.aria-label]="text.next"
-                [disabled]="busy() || pagination().current_page >= pagination().last_page"
-                (click)="loadPage(pagination().current_page + 1)">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-              </button>
-            </div>
-          </footer>
-        } @else {
-          <app-feedback [title]="text.empty" [message]="text.emptyHint" />
-        }
-      </section>
-    }
+            <button
+              type="button"
+              class="e-pager__btn"
+              [attr.aria-label]="text.next"
+              [disabled]="busy() || pagination().current_page >= pagination().last_page"
+              (click)="loadPage(pagination().current_page + 1)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </footer>
+      } @else if (!loadState.busy() && !loadState.error()) {
+        <app-feedback [title]="appliedSearch() ? text.noMatches : text.empty" [message]="appliedSearch() ? text.noMatchesHint : text.emptyHint" />
+      }
+    </section>
   </div>
 </div>
 

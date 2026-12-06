@@ -650,3 +650,30 @@ select.e-input {
     color: $ink;
   }
 }
+// Buscador del directorio
+.e-search {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid $border;
+}
+.e-search__input {
+  position: relative;
+  svg {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $gray-400;
+    pointer-events: none;
+  }
+  .e-input {
+    margin: 0;
+    padding-left: 2.75rem;
+  }
+}
+.e-search__hint {
+  display: block;
+  margin: .5rem 0 0;
+  color: $gray-400;
+  font-size: .6875rem;
+  line-height: 1.5;
+}

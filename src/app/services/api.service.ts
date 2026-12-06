@@ -133,7 +133,12 @@ export class ApiService {
   updateMenuItem(id: number, payload: Partial<MenuItemPayload>) { return this.client.put<{ data: MenuItem }>('/admin/menu-items/' + id, payload, this.auth()); }
   deleteMenuItem(id: number) { return this.client.delete<void>('/admin/menu-items/' + id, this.auth()); }
 
-  getEmployees(page = 1, excludeSelf = false) { return this.client.get<EmployeePage>('/admin/employees', { ...this.auth(), params: { page, ...(excludeSelf ? {exclude_self: 1} : {}) } }); }
+  getEmployees(page = 1, excludeSelf = false, search = '') {
+    return this.client.get<EmployeePage>('/admin/employees', {
+      ...this.auth(),
+      params: { page, ...(excludeSelf ? { exclude_self: 1 } : {}), ...(search ? { search } : {}) },
+    });
+  }
   getEmployee(id: number) { return this.client.get<{data:Employee}>('/admin/employees/' + id, this.auth()); }
   createEmployee(payload: EmployeeCreate) { return this.client.post<EmployeeCreated>('/admin/employees', payload, this.auth()); }
   updateEmployee(id: number, payload: EmployeeUpdate) { return this.client.put<{data:Employee}>('/admin/employees/' + id, payload, this.auth()); }

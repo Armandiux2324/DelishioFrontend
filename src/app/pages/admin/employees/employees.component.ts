@@ -1,6 +1,7 @@
 import {Component,computed,ElementRef,inject,OnDestroy,OnInit,signal,ViewChild} from '@angular/core';
 import {AbstractControl,NonNullableFormBuilder,Validators} from '@angular/forms';
 import {Router} from '@angular/router';
+import {debounceTime, Subscription} from 'rxjs';
 import {ApiService} from '../../../services/api.service';
 import {Employee,EmployeeCreate,EmployeeFields,EmployeeRole,EmployeeStation,EmployeeUpdate} from '../../../services/employee.models';
 import {SessionService} from '../../../services/session.service';
@@ -18,6 +19,11 @@ export class EmployeesComponent implements OnInit,OnDestroy {
  protected readonly loadState=new ApiFormState(()=>this.locale);protected readonly actionState=new ApiFormState(()=>this.locale);
  protected readonly busy=computed(()=>this.loadState.busy()||this.actionState.busy());
  protected readonly employees=signal<Employee[]>([]);
+ private destroyed = false;
+ private pendingSearch = false;
+ private searchSubscription?: Subscription;
+ protected readonly search = this.builder.control('', Validators.maxLength(255));
+ protected readonly appliedSearch = signal('');
  // selected = empleado que se está editando en el formulario (null = alta nueva)
  protected readonly selected=signal<Employee|null>(null);
  // target = empleado que se va a eliminar (confirmación)
@@ -33,9 +39,42 @@ export class EmployeesComponent implements OnInit,OnDestroy {
   password:['',Validators.minLength(8)],password_confirmation:'',pin:['',Validators.pattern(/^[0-9]{4,6}$/)],
  },{validators:matchingPasswords});
  @ViewChild('confirmation',{static:true})protected confirmation!:DialogComponent;@ViewChild('pinSheet',{static:true})protected pinSheet!:DialogComponent;@ViewChild('addButton',{static:true})private addButton!:ElementRef<HTMLButtonElement>;@ViewChild('formCard')private formCard?:ElementRef<HTMLElement>;
- ngOnInit():void{this.startCreate();void this.loadPage(1);}
- ngOnDestroy():void{this.clearSecrets();this.generatedPin.set(null);}
- protected async loadPage(page:number):Promise<void>{if(this.busy()||!Number.isSafeInteger(page)||page<1)return;await this.request(this.loadState,async token=>{let response=await this.api.getEmployees(page,true);if(response.data.meta.current_page>response.data.meta.last_page)response=await this.api.getEmployees(response.data.meta.last_page,true);if(this.session.token!==token)return;this.employees.set(response.data.data);this.pagination.set(response.data.meta);});}
+ ngOnInit(): void {
+  this.startCreate();
+  this.searchSubscription = this.search.valueChanges.pipe(debounceTime(300)).subscribe(() => void this.searchEmployees());
+  void this.loadPage(1);
+ }
+ ngOnDestroy(): void {
+  this.destroyed = true;
+  this.searchSubscription?.unsubscribe();
+  this.clearSecrets();
+  this.generatedPin.set(null);
+ }
+ protected async loadPage(page: number): Promise<void> {
+  if (this.destroyed || !Number.isSafeInteger(page) || page < 1) return;
+  if (this.loadState.busy()) { this.pendingSearch = true; return; }
+  const search = this.appliedSearch();
+  const ownerToken = this.session.token;
+  await this.request(this.loadState, async token => {
+   let response = search ? await this.api.getEmployees(page, true, search) : await this.api.getEmployees(page, true);
+   if (this.destroyed || this.session.token !== token || search !== this.appliedSearch()) return;
+   if (response.data.meta.current_page > response.data.meta.last_page) {
+    response = search ? await this.api.getEmployees(response.data.meta.last_page, true, search) : await this.api.getEmployees(response.data.meta.last_page, true);
+   }
+   if (this.destroyed || this.session.token !== token || search !== this.appliedSearch()) return;
+   this.employees.set(response.data.data);
+   this.pagination.set(response.data.meta);
+  });
+  if (this.pendingSearch && !this.destroyed && this.session.token === ownerToken) {
+   this.pendingSearch = false;
+   await this.loadPage(1);
+  }
+ }
+ protected async searchEmployees(): Promise<void> {
+  if (this.destroyed || this.search.invalid) return;
+  this.appliedSearch.set(this.search.value.trim());
+  await this.loadPage(1);
+ }
 
  // Modo alta: formulario vacío con valores por defecto
  protected startCreate():void{
