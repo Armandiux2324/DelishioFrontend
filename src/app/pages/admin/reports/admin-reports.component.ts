@@ -9,7 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { debounceTime, Subscription } from 'rxjs';
 import { ApiService } from '../../../services/api.service';
 import { SessionService } from '../../../services/session.service';
 import {
@@ -120,6 +120,8 @@ function seconds(value: string): string {
 export class AdminReportsComponent implements OnInit, OnDestroy {
   @ViewChild('orderDialog', { static: true }) private orderDialog!: ElementRef<HTMLDialogElement>;
   private subscription?: Subscription;
+  private filterSubscription?: Subscription;
+  private lastFilterRequest: string | null = null;
   private version: number = 0;
   private destroyed: boolean = false;
   private readonly pageSize: number = 8;
@@ -190,6 +192,16 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.filterSubscription = this.form.valueChanges.pipe(debounceTime(250)).subscribe(() => {
+      if (
+        this.hasDates() &&
+        this.form.valid &&
+        (this.lastFilterRequest !== JSON.stringify([this.kind, this.currentFilters()]) ||
+          this.state.error())
+      ) {
+        void this.load();
+      }
+    });
     this.subscription = this.route.data.subscribe((data) => {
       const requested: unknown = data['report'];
       this.kind = reportKinds.find((kind) => kind === requested) ?? 'payment-transactions';
@@ -198,6 +210,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
       this.version++;
       this.closeOrder();
       this.result = null;
+      this.lastFilterRequest = null;
       this.query = '';
       this.orderEmployee = 'all';
       this.employees = [];
@@ -211,9 +224,9 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
         this.hasDates() ? [Validators.required, validDate] : [],
       );
       this.form.controls.to.setValidators(this.hasDates() ? [Validators.required, validDate] : []);
-      this.form.reset();
-      this.form.controls.from.updateValueAndValidity();
-      this.form.controls.to.updateValueAndValidity();
+      this.form.reset(undefined, { emitEvent: false });
+      this.form.controls.from.updateValueAndValidity({ emitEvent: false });
+      this.form.controls.to.updateValueAndValidity({ emitEvent: false });
       void this.loadLookups();
       if (this.kind === 'tax-associations') void this.load();
     });
@@ -223,6 +236,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
     this.destroyed = true;
     this.version++;
     this.subscription?.unsubscribe();
+    this.filterSubscription?.unsubscribe();
     this.closeOrder();
   }
 
@@ -423,6 +437,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
 
   private async loadReport(filters: ReportFilters, page: number): Promise<void> {
     const kind = this.kind;
+    this.lastFilterRequest = JSON.stringify([kind, filters]);
     this.exportState.error.set(null);
     this.exportState.success.set('');
     await this.run(this.state, async (current) => {

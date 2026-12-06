@@ -310,6 +310,49 @@ describe('Unified reports center', () => {
     await choose(kind);
     if (kind !== 'tax-associations') await load();
   }
+  it('loads automatically only after both dates form a valid range', fakeAsync(() => {
+    const spy = api.getPaymentTransactionsReport;
+    component['form'].controls.from.setValue(dates.from);
+    tick(250);
+    expect(spy).not.toHaveBeenCalled();
+    component['form'].controls.to.setValue('2026-10-31');
+    tick(250);
+    expect(spy).not.toHaveBeenCalled();
+    component['form'].controls.to.setValue(dates.to);
+    tick(250);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalledOnceWith(dates);
+    expect(fixture.nativeElement.querySelector('.report-filters button[type="submit"]')).toBeNull();
+    expect(component['result']).not.toBeNull();
+  }));
+
+  it('groups quick date changes and reloads when another valid filter changes', fakeAsync(() => {
+    route.next({ report: 'orders' });
+    tick();
+    component['form'].patchValue(dates);
+    component['form'].controls.to.setValue('2026-11-18');
+    tick(249);
+    expect(api.getOrdersReport).not.toHaveBeenCalled();
+    tick(1);
+    expect(api.getOrdersReport).toHaveBeenCalledOnceWith(
+      { ...dates, to: '2026-11-18', type: 'paid' },
+      1,
+    );
+    component['form'].controls.type.setValue('online');
+    tick(250);
+    expect(api.getOrdersReport.calls.mostRecent().args).toEqual([
+      { ...dates, to: '2026-11-18', type: 'online' },
+      1,
+    ]);
+  }));
+
+  it('stops automatic requests after the component is destroyed', fakeAsync(() => {
+    component['form'].patchValue(dates);
+    fixture.destroy();
+    tick(250);
+    expect(api.getPaymentTransactionsReport).not.toHaveBeenCalled();
+  }));
+
   it('uses one native selector with 20 reports and no example data', () => {
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Centro de reportes');
     expect(fixture.nativeElement.querySelector('#report-kind').options.length).toBe(20);

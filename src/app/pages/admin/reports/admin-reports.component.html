@@ -274,15 +274,24 @@
           />
         </label>
       </ng-container>
-      <button class="primary-button" type="submit" [disabled]="busy()">
+      <button
+        class="primary-button"
+        type="submit"
+        [disabled]="busy()"
+        *ngIf="!hasDates() || state.error()"
+      >
         {{
           state.busy()
             ? english
               ? 'Generating…'
               : 'Generando…'
             : english
-              ? 'Generate report'
-              : 'Generar reporte'
+              ? hasDates()
+                ? 'Retry'
+                : 'Generate report'
+              : hasDates()
+                ? 'Reintentar'
+                : 'Generar reporte'
         }}
         <span aria-hidden="true">↗</span>
       </button>
@@ -368,8 +377,12 @@
               ? 'Generated result'
               : 'Resultado generado'
             : english
-              ? 'Run the report to view data'
-              : 'Genera el reporte para ver los datos'
+              ? hasDates()
+                ? 'Complete the dates to view data'
+                : 'Run the report to view data'
+              : hasDates()
+                ? 'Completa las fechas para ver los datos'
+                : 'Genera el reporte para ver los datos'
         }}
       </span>
     </article>
@@ -460,7 +473,11 @@
       </div>
       <div class="table-scroll" tabindex="0" [attr.aria-label]="label(table.title)">
         <table>
-          <caption class="visually-hidden">{{ label(table.title) }}</caption>
+          <caption class="visually-hidden">
+            {{
+              label(table.title)
+            }}
+          </caption>
           <thead>
             <tr>
               <th
@@ -569,8 +586,8 @@
               : 'Preparando reporte…'
             : hasDates()
               ? english
-                ? 'Choose a date range and generate the report.'
-                : 'Selecciona un rango de fechas y genera el reporte.'
+                ? 'Choose a valid start and end date. The report loads automatically.'
+                : 'Selecciona una fecha inicial y final válidas. El reporte se carga automáticamente.'
               : english
                 ? 'Generate the report to view current data.'
                 : 'Genera el reporte para consultar los datos actuales.'
