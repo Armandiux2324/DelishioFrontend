@@ -327,23 +327,6 @@ h3 {
 .product-row-copy .product-price {
   color: #55545a;
 }
-.workflow-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 20px;
-  box-sizing: border-box;
-  padding: 3px 8px;
-  border-radius: 20px;
-
-  white-space: nowrap;
-  color: #77767b;
-  background: #f1f0ef;
-}
-.workflow-badge.success {
-  color: #328b4e;
-  background: #eaf6ed;
-}
 
 .product-workspace .pagination {
   padding: 10px 14px;

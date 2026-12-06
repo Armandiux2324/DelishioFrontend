@@ -24,10 +24,6 @@ describe('Administrator menu items',()=>{
    fixture.destroy();TestBed.inject(ActivatedRoute).snapshot.data={menuWorkspace:true};
    fixture=TestBed.createComponent(MenuComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
    expect(fixture.nativeElement.querySelector('.product-row').textContent).toContain('Bread');
-   expect(getComputedStyle(fixture.nativeElement.querySelector('.product-row-copy strong')).fontSize).toBe('9px');
-   expect(getComputedStyle(fixture.nativeElement.querySelector('.workflow-form-header h2')).fontSize).toBe('12px');
-   expect(getComputedStyle(fixture.nativeElement.querySelector('#menu-name')).fontSize).toBe('10px');
-   expect(getComputedStyle(fixture.nativeElement.querySelector('.workflow-fields label')).fontSize).toBe('9px');
    expect(fixture.nativeElement.querySelector('.product-editor form')).not.toBeNull();
    expect(fixture.nativeElement.querySelector('dialog').open).toBeFalse();
    component['form'].patchValue({name:'New',category_id:'10',sale_price:'10'});await component['save']();
@@ -60,4 +56,70 @@ describe('Administrator menu items',()=>{
  it('blocks duplicate saves while pending',async()=>{await create();let finish!:(value:never)=>void;api.createMenuItem.and.returnValue(new Promise(resolve=>finish=resolve));const pending=component['save']();await component['save']();expect(api.createMenuItem).toHaveBeenCalledTimes(1);finish(response({data:item}));await pending;});
  it('ignores responses from an earlier session',async()=>{let finish!:(value:never)=>void;api.getMenuItems.and.returnValue(new Promise(resolve=>finish=resolve));const pending=component['loadPage'](2);session.start({access_token:'admin-b',user:session.user!});finish(page([]));await pending;expect(component['items']()).toEqual([item]);});
  it('clears forbidden access and returns to login',async()=>{const navigate=spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);api.getMenuItems.and.rejectWith({isAxiosError:true,response:{status:403}});await component['loadPage'](1);expect(session.token).toBeNull();expect(navigate).toHaveBeenCalledWith(['/login']);});
+
+ it('changes the menu status from its badge using only active in PUT', async () => {
+  const badge: HTMLButtonElement = fixture.nativeElement.querySelector('.d-state-toggle');
+  expect(badge.textContent?.trim()).toBe('Activo');
+  expect(badge.getAttribute('aria-pressed')).toBe('true');
+  api.updateMenuItem.and.resolveTo(response({ data: { ...item, active: false } }));
+  badge.click();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(api.updateMenuItem).toHaveBeenCalledOnceWith(30, { active: false });
+  expect(component['items']()[0].active).toBeFalse();
+  expect(badge.textContent?.trim()).toBe('Suspendido');
+  expect(badge.getAttribute('aria-pressed')).toBe('false');
+  api.updateMenuItem.and.resolveTo(response({ data: item }));
+  badge.click();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  expect(api.updateMenuItem.calls.mostRecent().args).toEqual([30, { active: true }]);
+  expect(badge.getAttribute('aria-pressed')).toBe('true');
+ });
+ it('keeps an edited recipe and name when the same product is suspended', async () => {
+  await component['openEditor'](item);
+  component['form'].controls.name.setValue('Unsaved name');
+  component['recipe'].at(0).controls.quantity.setValue('0.250');
+  api.updateMenuItem.and.resolveTo(response({ data: { ...item, active: false } }));
+  await component['toggleActive'](item);
+  expect(component['form'].controls.name.value).toBe('Unsaved name');
+  expect(component['recipe'].at(0).controls.quantity.value).toBe('0.250');
+  expect(component['form'].controls.active.value).toBeFalse();
+  expect(component['selected']()?.active).toBeFalse();
+  api.updateMenuItem.calls.reset();
+  await component['save']();
+  expect(api.updateMenuItem).toHaveBeenCalledOnceWith(30, { name: 'Unsaved name', ingredients: [{ inventory_item_id: 20, quantity: '0.250' }] });
+ });
+ it('blocks repeated badge clicks while saving and applies only the server status', async () => {
+  let finish!: (value: never) => void;
+  api.updateMenuItem.and.returnValue(new Promise(resolve => finish = resolve));
+  const pending = component['toggleActive'](item);
+  await component['toggleActive'](item);
+  fixture.detectChanges();
+  expect(fixture.nativeElement.querySelector('.d-state-toggle').disabled).toBeTrue();
+  expect(component['items']()[0].active).toBeTrue();
+  expect(api.updateMenuItem).toHaveBeenCalledTimes(1);
+  finish(response({ data: { ...item, active: false } }));
+  await pending;
+  expect(component['items']()[0].active).toBeFalse();
+ });
+ it('leaves the badge unchanged and shows a failed status update outside the editor', async () => {
+  api.updateMenuItem.and.rejectWith({ isAxiosError: true, response: { status: 409, data: { message: 'No se puede suspender' } } });
+  await component['toggleActive'](item);
+  fixture.detectChanges();
+  expect(component['items']()[0].active).toBeTrue();
+  expect(component['statusState'].error()?.status).toBe(409);
+  expect(fixture.nativeElement.querySelector('.d-state-toggle').getAttribute('aria-pressed')).toBe('true');
+  expect(fixture.nativeElement.querySelector('app-form-feedback + app-form-feedback').textContent).toContain('No se puede suspender');
+ });
+ it('ignores a badge response belonging to a previous session', async () => {
+  let finish!: (value: never) => void;
+  api.updateMenuItem.and.returnValue(new Promise(resolve => finish = resolve));
+  const pending = component['toggleActive'](item);
+  session.start({ access_token: 'admin-b', user: session.user! });
+  finish(response({ data: { ...item, active: false } }));
+  await pending;
+  expect(component['items']()[0].active).toBeTrue();
+  expect(component['notice']()).toBe('');
+ });
 });

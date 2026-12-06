@@ -324,7 +324,12 @@ input[type='file']::file-selector-button {
 }
 :where(td, .row-actions, .rs-actions, .i-actions, .e-row__actions, .p-item__actions)
   .d-action:not(.d-control-icon) {
-  font-size: 8px;
+  font-size: var(--d-type-table-heading);
+}
+.d-state-toggle {
+  font-size: 9px;
+  font-weight: 570;
+  line-height: normal;
 }
 app-root app-admin-dashboard .d-tab,
 app-root app-chef-queue .filters button {
@@ -488,13 +493,13 @@ input[type='file']::file-selector-button:hover {
   border-color: #d8d6d4;
 }
 .d-action.d-action--icon {
-  flex: 0 0 28px !important;
-  width: 28px !important;
-  min-width: 28px !important;
-  max-width: 28px !important;
-  height: 26px !important;
-  min-height: 26px;
-  padding: 6px 8px;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px;
+  padding: 7px;
   border: 0;
   border-radius: 7px;
   background: #f6f5f4;
@@ -517,8 +522,8 @@ input[type='file']::file-selector-button:hover {
   height: 14px !important;
 }
 .d-action--icon > svg {
-  width: 12px !important;
-  height: 12px !important;
+  width: 14px !important;
+  height: 14px !important;
 }
 // Editar y Eliminar permanecen juntos incluso si las otras acciones cambian de fila.
 app-root .d-record-actions {
@@ -559,25 +564,14 @@ app-root .d-record-actions {
 // Acciones compactas de las filas, como table-action en la guía.
 :where(td, .row-actions, .rs-actions, .i-actions, .e-row__actions, .p-item__actions)
   .d-action:not(.d-action--icon) {
-  height: 21px;
-  min-height: 21px;
-  padding: 6px 8px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 9px;
   border: 0;
   border-radius: 7px;
   background: #f6f5f4;
   color: #77767a;
   box-shadow: none;
-}
-.i-actions .d-action {
-  height: 24px !important;
-  min-height: 24px;
-  padding: 5px 6px;
-}
-.i-actions .d-action--icon {
-  flex-basis: 24px !important;
-  width: 24px !important;
-  min-width: 24px !important;
-  max-width: 24px !important;
 }
 :where(td, .row-actions, .rs-actions, .i-actions, .e-row__actions, .p-item__actions)
   .d-action:not(.d-action--icon):hover:not(:disabled) {
@@ -1015,15 +1009,34 @@ app-root :where(.d-secret-field, .e-password, .e-pin, .rs-password, .control) .d
 .d-action[hidden] {
   display: none !important;
 }
-app-root .e-status[aria-pressed='true'] {
-  background: var(--d-success-soft);
-  color: var(--d-success);
-  border-color: transparent;
+// Badges interactivos: el estado se confirma con la respuesta del backend.
+.d-state-toggle {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 21px;
+  min-height: 21px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  background: #f3f2f1;
+  color: #7e7d81;
 }
-app-root .e-status[aria-pressed='false'] {
-  background: var(--d-surface);
-  color: var(--d-muted);
-  border-color: var(--d-line);
+.d-state-toggle[aria-pressed='true'] {
+  background: #eaf6ed;
+  color: #329355;
+}
+.d-state-toggle:focus-visible {
+  outline: 3px solid var(--d-brand);
+  outline-offset: 3px;
+}
+.d-state-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 // Los tooltips de ventas por hora permanecen dentro del viewport en tablet y móvil.

@@ -29,6 +29,7 @@
 }
 @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
 <app-form-feedback [state]="listState" [english]="locale === 'en'" />
+<app-form-feedback [state]="statusState" [english]="locale === 'en'" />
 @if (!listState.busy() && !listState.error()) {
   <app-panel>
     @if (records().length) {
@@ -41,9 +42,18 @@
           </tr></thead>
           <tbody>@for(record of records();track record.id){<tr>
             @if(kind==='categories'){<td>{{ parentName(record) }}</td><td><strong>{{ record.name }}</strong></td><td>{{ description(record) || text.missing }}</td><td>{{ count(record) }}</td>}
-            @else {<td><strong>{{ record.name }}</strong></td><td>{{ kind==='tax-classes'?percentage(record)+' %':parentName(record) }}</td>@if(kind==='super-categories'){<td>{{ count(record) }}</td><td><span class="catalog-status" [class.active]="active(record)">{{ active(record)?(locale==='en'?'Active':'Activa'):(locale==='en'?'Suspended':'Suspendida') }}</span></td>}}
+            @else {<td><strong>{{ record.name }}</strong></td><td>{{ kind==='tax-classes'?percentage(record)+' %':parentName(record) }}</td>@if(kind==='super-categories'){<td>{{ count(record) }}</td><td><button
+                type="button"
+                class="d-state-toggle"
+                [disabled]="busy()"
+                [attr.aria-pressed]="active(record)"
+                [attr.aria-label]="(active(record) ? (locale === 'en' ? 'Suspend' : 'Suspender') : (locale === 'en' ? 'Activate' : 'Activar')) + ' — ' + record.name"
+                [attr.title]="active(record) ? (locale === 'en' ? 'Suspend' : 'Suspender') : (locale === 'en' ? 'Activate' : 'Activar')"
+                (click)="toggleActive(record)"
+              >
+                {{ active(record) ? (locale === 'en' ? 'Active' : 'Activa') : (locale === 'en' ? 'Suspended' : 'Suspendida') }}
+              </button></td>}}
               <td><div class="row-actions">
-                @if(kind==='super-categories'){<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="toggleActive(record)" [attr.aria-label]="(active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar'))+' — '+record.name" class="d-action d-action--secondary">{{ active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar') }}</button>}
                 <span class="d-record-actions">
 <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit" data-button-action="edit" class="d-action d-action--secondary d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete" data-button-action="delete" class="d-action d-action--danger d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>

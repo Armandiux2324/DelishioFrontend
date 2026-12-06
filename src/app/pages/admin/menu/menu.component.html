@@ -7,6 +7,7 @@
   {{ text.add }}</button></app-page-heading>
 @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
 <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+<app-form-feedback [state]="statusState" [english]="locale === 'en'" />
 <div [class.product-workspace]="embedded">
 @if (embedded) { <section class="product-editor"><header class="workflow-form-header"><div><h2>{{ selected() ? text.edit : (locale==='en'?'Add product':'Agregar producto') }}</h2><p>{{ locale==='en'?'Configure price, preparation and recipe.':'Configura precio, preparación y receta.' }}</p></div><svg lucideIcon="utensils" [size]="18" aria-hidden="true"></svg></header><ng-container *ngTemplateOutlet="menuEditor" /></section> }
 <section>
@@ -18,7 +19,17 @@
 <div class="product-list">@for (item of items(); track item.id) {
 <article class="product-card product-row"><div class="dish-art">@if (item.image_url) { <img [src]="item.image_url" alt="" loading="lazy"> } @else {<svg lucideIcon="utensils" [size]="20" aria-hidden="true"></svg>}</div>
 <div class="product-row-copy"><strong>{{ item.name }}</strong><span>{{ categoryName(item.category_id) }} · {{ text.stations[item.preparation_station] }}</span><span class="product-price">{{ item.sale_price }}</span></div>
-<span class="workflow-badge" [class.success]="item.active">{{ item.active ? text.active : text.inactive }}</span>
+<button
+  type="button"
+  class="d-state-toggle"
+  [disabled]="busy()"
+  [attr.aria-pressed]="item.active"
+  [attr.aria-label]="(item.active ? text.suspend : text.activate) + ' — ' + item.name"
+  [attr.title]="item.active ? text.suspend : text.activate"
+  (click)="toggleActive(item)"
+>
+  {{ item.active ? text.active : text.suspended }}
+</button>
 <span class="d-record-actions">
 <button class="table-action d-action d-action--secondary d-action--icon" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + item.name" (click)="openEditor(item)" data-button-action="edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 <button class="table-action danger-action d-action d-action--danger d-action--icon" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + item.name" (click)="prepareDelete(item)" data-button-action="delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
@@ -29,7 +40,17 @@
 } @else {
    <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table"><caption class="d-visually-hidden">{{ text.title }}</caption>
     <thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ text.category }}</th><th scope="col">{{ text.sale_price }}</th><th scope="col">{{ text.preparation_station }}</th><th scope="col">{{ text.status }}</th><th scope="col"><span class="d-visually-hidden">{{ text.edit }} / {{ text.delete }}</span></th></tr></thead>
-    <tbody>@for (item of items(); track item.id) { <tr><td>{{ item.name }}</td><td>{{ categoryName(item.category_id) }}</td><td>{{ item.sale_price }}</td><td>{{ text.stations[item.preparation_station] }}</td><td><span class="d-badge" [attr.data-status]="item.active ? 'active' : 'suspended'">{{ item.active ? text.active : text.inactive }}</span></td><td><div class="row-actions"><span class="d-record-actions">
+    <tbody>@for (item of items(); track item.id) { <tr><td>{{ item.name }}</td><td>{{ categoryName(item.category_id) }}</td><td>{{ item.sale_price }}</td><td>{{ text.stations[item.preparation_station] }}</td><td><button
+  type="button"
+  class="d-state-toggle"
+  [disabled]="busy()"
+  [attr.aria-pressed]="item.active"
+  [attr.aria-label]="(item.active ? text.suspend : text.activate) + ' — ' + item.name"
+  [attr.title]="item.active ? text.suspend : text.activate"
+  (click)="toggleActive(item)"
+>
+  {{ item.active ? text.active : text.suspended }}
+</button></td><td><div class="row-actions"><span class="d-record-actions">
 <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + item.name" (click)="openEditor(item)" [attr.title]="text.edit" data-button-action="edit" class="d-action d-action--secondary d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + item.name" (click)="prepareDelete(item)" [attr.title]="text.delete" data-button-action="delete" class="d-action d-action--danger d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
 </span></div></td></tr> }</tbody>

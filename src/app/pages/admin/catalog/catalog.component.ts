@@ -25,7 +25,8 @@ export class CatalogComponent implements OnInit {
   protected readonly listState = new ApiFormState(() => this.locale);
   protected readonly editorState = new ApiFormState(() => this.locale);
   protected readonly deleteState = new ApiFormState(() => this.locale);
-  protected readonly busy = computed(() => this.listState.busy() || this.editorState.busy() || this.deleteState.busy());
+  protected readonly statusState = new ApiFormState(() => this.locale);
+  protected readonly busy = computed(() => this.listState.busy() || this.editorState.busy() || this.deleteState.busy() || this.statusState.busy());
   protected readonly records = signal<CatalogRecord[]>([]);
   protected readonly parents = signal<CatalogRecord[]>([]);
   protected readonly pagination = signal({ current_page: 1, last_page: 1, total: 0 });
@@ -101,13 +102,18 @@ export class CatalogComponent implements OnInit {
   protected active(record: CatalogRecord): boolean { return !('active' in record) || record.active !== false; }
   protected count(record: CatalogRecord): number | string { return 'categories_count' in record ? record.categories_count ?? this.text.missing : 'menu_items_count' in record ? record.menu_items_count ?? this.text.missing : this.text.missing; }
   protected async toggleActive(record: CatalogRecord): Promise<void> {
-    if(this.busy() || !('tax_class_id' in record))return;
-    let saved=false;
-    await this.request(this.editorState,async token=>{
-      await this.api.updateCatalog('super-categories',record.id,{name:record.name,tax_class_id:record.tax_class_id,active:!this.active(record)});
-      if(this.session.token===token){saved=true;this.notice.set(this.text.updated);}
+    if (this.busy() || this.kind !== 'super-categories' || !('tax_class_id' in record)) return;
+    this.notice.set('');
+    await this.request(this.statusState, async token => {
+      const { data } = await this.api.updateCatalog('super-categories', record.id, {
+        name: record.name,
+        tax_class_id: record.tax_class_id,
+        active: !this.active(record),
+      });
+      if (this.session.token !== token) return;
+      this.records.update(records => records.map(row => row.id === record.id ? { ...row, active: this.active(data.data) } : row));
+      this.notice.set(this.text.updated);
     });
-    if(saved)await this.loadPage(this.pagination().current_page);
   }
 
   protected async save(): Promise<void> {

@@ -32,7 +32,8 @@ export class MenuComponent implements OnInit {
  protected readonly stations: PreparationStation[] = ['none','kitchen','bar'];
  protected readonly loadState = new ApiFormState(() => this.locale);
  protected readonly actionState = new ApiFormState(() => this.locale);
- protected readonly busy = computed(() => this.loadState.busy() || this.actionState.busy());
+ protected readonly statusState = new ApiFormState(() => this.locale);
+ protected readonly busy = computed(() => this.loadState.busy() || this.actionState.busy() || this.statusState.busy());
  protected readonly items = signal<MenuItem[]>([]);
  protected readonly categories = signal<Category[]>([]);
  protected readonly inventory = signal<InventoryItem[]>([]);
@@ -105,6 +106,21 @@ export class MenuComponent implements OnInit {
    this.editor.close();this.notice.set(selected?this.text.updated:this.text.created);saved=true;
   });
   if(saved){await this.reload();if(this.embedded){await this.openEditor();this.notice.set(selected?this.text.updated:this.text.created);}}
+ }
+ protected async toggleActive(item: MenuItem): Promise<void> {
+  if (this.busy()) return;
+  this.notice.set('');
+  await this.request(this.statusState, async token => {
+   const { data } = await this.api.updateMenuItem(item.id, { active: !item.active });
+   if (this.session.token !== token) return;
+   this.items.update(items => items.map(row => row.id === item.id ? { ...row, active: data.data.active } : row));
+   const selected = this.selected();
+   if (selected?.id === item.id) {
+    this.selected.set({ ...selected, active: data.data.active });
+    this.form.controls.active.setValue(data.data.active);
+   }
+   this.notice.set(this.text.updated);
+  });
  }
  protected prepareDelete(item:MenuItem):void {if(this.busy())return;this.deleteTarget.set(item);this.notice.set('');this.actionState.error.set(null);this.confirmation.open();}
  protected async remove():Promise<void>{

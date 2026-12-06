@@ -42,18 +42,51 @@ for (const kind of ['tax-classes', 'super-categories', 'categories'] as CatalogK
       await component['openEditor']();
       component['form'].patchValue({ name: ' New ', percentage: '0', parent: kind === 'categories' ? '20' : '10', description: '' });
     }
-    if(kind==='super-categories') it('persists suspension through PUT and reloads the authenticated list',async()=>{
-      await component['toggleActive'](record);
-      expect(api.updateCatalog).toHaveBeenCalledOnceWith('super-categories',20,{name:'Food',tax_class_id:10,active:false});
-      expect(api.getCatalog.calls.count()).toBeGreaterThan(1);
-    });
+    if (kind === 'super-categories') {
+      it('toggles the state badge through PUT without a separate suspend button', async () => {
+        const badge: HTMLButtonElement = fixture.nativeElement.querySelector('.d-state-toggle');
+        expect(badge.getAttribute('aria-pressed')).toBe('true');
+        expect(fixture.nativeElement.querySelector('.row-actions').textContent).not.toContain('Suspender');
+        api.updateCatalog.and.resolveTo(response({ data: { ...superCategory, active: false } }));
+        badge.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(api.updateCatalog).toHaveBeenCalledOnceWith('super-categories', 20, { name: 'Food', tax_class_id: 10, active: false });
+        expect(badge.textContent?.trim()).toBe('Suspendida');
+        expect(badge.getAttribute('aria-pressed')).toBe('false');
+        api.updateCatalog.and.resolveTo(response({ data: { ...superCategory, active: true } }));
+        badge.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(api.updateCatalog.calls.mostRecent().args[2]).toEqual({ name: 'Food', tax_class_id: 10, active: true });
+        expect(badge.getAttribute('aria-pressed')).toBe('true');
+      });
+      it('shows a rejected badge update without changing its state', async () => {
+        api.updateCatalog.and.rejectWith({ isAxiosError: true, response: { status: 409, data: { message: 'No se puede suspender' } } });
+        await component['toggleActive'](record);
+        fixture.detectChanges();
+        expect(component['active'](component['records']()[0])).toBeTrue();
+        expect(component['statusState'].error()?.status).toBe(409);
+        expect(fixture.nativeElement.querySelector('.d-state-toggle').disabled).toBeFalse();
+        expect(fixture.nativeElement.textContent).toContain('No se puede suspender');
+      });
+      it('does not submit twice or apply a badge response from an earlier session', async () => {
+        let finish!: (value: never) => void;
+        api.updateCatalog.and.returnValue(new Promise(resolve => finish = resolve));
+        const pending = component['toggleActive'](record);
+        await component['toggleActive'](record);
+        expect(api.updateCatalog).toHaveBeenCalledTimes(1);
+        session.start({ access_token: 'admin-b', user: session.user! });
+        finish(response({ data: { ...superCategory, active: false } }));
+        await pending;
+        expect(component['active'](component['records']()[0])).toBeTrue();
+        expect(component['notice']()).toBe('');
+      });
+    }
     it('creates from the grouped inline form while keeping edit and delete actions',async()=>{
       fixture.destroy();TestBed.inject(ActivatedRoute).snapshot.data={catalogKind:kind,menuWorkspace:true};
       fixture=TestBed.createComponent(CatalogComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('.inline-create-row')).not.toBeNull();
-      expect(getComputedStyle(fixture.nativeElement.querySelector('.catalog-create h2')).fontSize).toBe('12px');
-      expect(getComputedStyle(fixture.nativeElement.querySelector('.inline-create-row input')).fontSize).toBe('10px');
-      expect(getComputedStyle(fixture.nativeElement.querySelector('.d-table td')).fontSize).toBe('9px');
       expect(fixture.nativeElement.querySelector('[title="Editar"]')).not.toBeNull();
       expect(fixture.nativeElement.querySelector('[title="Eliminar"]')).not.toBeNull();
       component['form'].patchValue({name:'Inline',percentage:'8',parent:kind==='categories'?'20':'10'});

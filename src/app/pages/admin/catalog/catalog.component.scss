@@ -117,19 +117,6 @@ nav[hidden] {
   border: 1px solid #e9e8e6;
   border-radius: 9px;
 }
-.catalog-status {
-  display: inline-flex;
-  min-height: 20px;
-  padding: 3px 8px;
-  border-radius: 20px;
-
-  background: #f1f0ee;
-  color: #85858a;
-}
-.catalog-status.active {
-  color: #328b4e;
-  background: #eaf6ed;
-}
 
 .catalog-workspace {
   margin-top: 13px;
