@@ -6,7 +6,7 @@
     </p>
     <h1>{{ english ? 'Reports center' : 'Centro de reportes' }}</h1>
   </div>
-  <button class="outline-button" type="button" [disabled]="busy() || !result" (click)="download()">
+  <button class="outline-button d-action d-action--secondary" type="button" [disabled]="busy() || !result" (click)="download()">
     <svg
       viewBox="0 0 24 24"
       width="15"
@@ -64,7 +64,7 @@
       </p>
     </div>
     <button
-      class="outline-button"
+      class="outline-button d-action d-action--secondary"
       type="button"
       [disabled]="busy() || !result"
       (click)="download()"
@@ -275,7 +275,7 @@
         </label>
       </ng-container>
       <button
-        class="primary-button"
+        class="primary-button d-action d-action--primary"
         type="submit"
         [disabled]="busy()"
         *ngIf="!hasDates() || state.error()"
@@ -293,7 +293,7 @@
                 ? 'Reintentar'
                 : 'Generar reporte'
         }}
-        <span aria-hidden="true">↗</span>
+
       </button>
     </fieldset>
     <p class="filter-hint" id="report-time-hint" *ngIf="kind === 'sales-summary'">
@@ -346,7 +346,7 @@
     </p>
     <div class="workflow-warning" role="alert" *ngIf="lookupState.error() as error">
       <p>{{ error.message }}</p>
-      <button class="outline-button" type="button" [disabled]="busy()" (click)="loadLookups()">
+      <button class="outline-button d-action d-action--secondary" type="button" [disabled]="busy()" (click)="loadLookups()">
         {{ english ? 'Retry loading options' : 'Reintentar carga de opciones' }}
       </button>
     </div>
@@ -503,7 +503,7 @@
               </td>
               <td *ngIf="kind === 'orders'">
                 <button
-                  class="text-button"
+                  class="text-button d-action d-action--secondary"
                   type="button"
                   [disabled]="busy()"
                   (click)="showOrder(row)"
@@ -551,7 +551,7 @@
             [disabled]="busy() || table.page <= 1"
             (click)="page(table, table.page - 1)"
             [attr.aria-label]="english ? 'Previous page' : 'Página anterior'"
-          >
+           class="d-action d-action--secondary d-action--icon d-control-icon">
             ‹
           </button>
           <button
@@ -559,7 +559,7 @@
             [disabled]="busy() || table.page >= lastPage(table)"
             (click)="page(table, table.page + 1)"
             [attr.aria-label]="english ? 'Next page' : 'Página siguiente'"
-          >
+           class="d-action d-action--secondary d-action--icon d-control-icon">
             ›
           </button>
         </div>
@@ -631,7 +631,7 @@
       <h2 id="order-detail-title">{{ english ? 'Order' : 'Orden' }} #{{ selectedOrder?.id }}</h2>
     </div>
     <button
-      class="dialog-close"
+      class="dialog-close d-action d-action--secondary d-action--icon d-control-icon"
       type="button"
       (click)="closeOrder()"
       [attr.aria-label]="english ? 'Close' : 'Cerrar'"
@@ -646,14 +646,14 @@
     </div>
   </dl>
   <a
-    class="outline-button"
+    class="outline-button d-action d-action--primary"
     *ngIf="canReturnOrder()"
     routerLink="/admin/returns"
     [queryParams]="{ order: selectedOrder?.id }"
   >
     {{ english ? 'Record line item return' : 'Registrar devolución por partida' }}
   </a>
-  <button class="primary-button" type="button" (click)="closeOrder()">
+  <button class="primary-button d-action d-action--secondary" type="button" (click)="closeOrder()">
     {{ english ? 'Close' : 'Cerrar' }}
   </button>
 </dialog>

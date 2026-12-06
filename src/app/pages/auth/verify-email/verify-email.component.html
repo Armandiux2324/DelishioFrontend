@@ -25,8 +25,8 @@
           aria-describedby="account-feedback" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code">
       </label>
       @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalidForm }}</p> }
-        <button dButton type="submit" [disabled]="state.busy()">{{ text.verify }}</button>
-        <button dButton variant="secondary" type="button" [disabled]="state.busy()" (click)="resend()">{{ text.resend }}</button>
+        <button dButton type="submit" [disabled]="state.busy()" class="d-action d-action--primary">{{ text.verify }}</button>
+        <button dButton variant="secondary" type="button" [disabled]="state.busy()" (click)="resend()" class="d-action d-action--primary">{{ text.resend }}</button>
       </form>
     }
   </div></app-panel>

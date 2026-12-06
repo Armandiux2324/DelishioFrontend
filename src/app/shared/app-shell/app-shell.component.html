@@ -14,7 +14,7 @@
   <div class="workspace">
     <div class="topbar">
       @if (mode === 'admin') {
-        <button dButton variant="ghost" class="menu-toggle" #menuToggle type="button"
+        <button dButton variant="ghost" class="menu-toggle d-action d-action--secondary d-action--icon d-control-icon" #menuToggle type="button"
           [attr.aria-label]="menuOpen() ? (english ? 'Close navigation' : 'Cerrar navegación') : (english ? 'Open navigation' : 'Abrir navegación')"
           aria-controls="workspace-navigation" [attr.aria-expanded]="menuOpen()"
           (click)="menuOpen.set(!menuOpen())">

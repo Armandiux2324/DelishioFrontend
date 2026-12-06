@@ -18,11 +18,19 @@ $ok-fg: #1d9a56;
 $bad-bg: #fdece8;
 $bad-bg-hover: #fadbd3;
 $bad-fg: #d95338;
-$shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+$shadow-sm:
+  0 1px 2px rgb(16 24 40 / 0.05),
+  0 1px 3px rgb(16 24 40 / 0.04);
 
 :host {
   display: block;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    'Inter',
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   color: $ink;
 }
 
@@ -86,102 +94,9 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 }
 
 // ===== Botones =====
-.e-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 0;
-  border-radius: 9999px;
-  padding: 0.625rem 1.25rem;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s, opacity 0.15s;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  &--primary {
-    background: $accent;
-    color: #fff;
-    box-shadow: $shadow-sm;
-
-    &:hover:not(:disabled) {
-      background: $accent-hover;
-    }
-  }
-  &--ghost {
-    background: $surface;
-    border: 1px solid $line;
-    color: $gray-700;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-  }
-  &--danger {
-    background: $bad-fg;
-    color: #fff;
-
-    &:hover:not(:disabled) {
-      background: #c4472e;
-    }
-  }
-  &--sm {
-    padding: 0.625rem 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    border-radius: 0.875rem;
-  }
-}
 
 .e-icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid $line;
-  border-radius: 0.875rem;
-  background: $surface;
-  color: $gray-500;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: #f9fafb;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  &--accent {
-    border-color: transparent;
-    background: transparent;
-    color: $accent;
-
-    &:hover:not(:disabled) {
-      background: $accent-soft;
-    }
-  }
-}
-
-.e-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 0.75rem;
-  color: $gray-400;
-  cursor: pointer;
-
-  &:hover {
-    color: $gray-600;
-  }
 }
 
 // ===== Rejilla de 2 columnas =====
@@ -324,18 +239,6 @@ select.e-input {
   top: 0.5rem;
   right: 0;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  border: 0;
-  background: transparent;
-  color: $gray-400;
-  cursor: pointer;
-
-  &:hover {
-    color: $gray-600;
-  }
 }
 
 .e-pin {
@@ -350,10 +253,6 @@ select.e-input {
   .e-btn,
   .e-icon-btn {
     margin-top: 0.5rem;
-    height: 2.875rem;
-  }
-  .e-icon-btn {
-    width: 2.875rem;
   }
 }
 
@@ -484,75 +383,6 @@ select.e-input {
 }
 
 // Estado: es un botón que alterna activo / inactivo
-.e-status {
-  padding: 0.5rem 0.875rem;
-  border: 0;
-  border-radius: 9999px;
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s, transform 0.1s;
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-  &:focus-visible {
-    outline: 2px solid #3b82f6;
-    outline-offset: 2px;
-  }
-
-  &--on {
-    background: $ok-bg;
-    color: $ok-fg;
-
-    &:hover:not(:disabled) {
-      background: #d4f1df;
-    }
-  }
-  &--off {
-    background: #f3f4f6;
-    color: $gray-500;
-
-    &:hover:not(:disabled) {
-      background: #e5e7eb;
-    }
-  }
-}
-
-.e-mini {
-  padding: 0.5rem 0.875rem;
-  border: 0;
-  border-radius: 0.75rem;
-  background: #f3f4f6;
-  font: inherit;
-  font-size: 0.75rem;
-  color: $gray-500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s;
-
-  &:hover:not(:disabled) {
-    background: #e5e7eb;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  &--danger {
-    background: $bad-bg;
-    color: $bad-fg;
-
-    &:hover:not(:disabled) {
-      background: $bad-bg-hover;
-    }
-  }
-}
 
 .e-footer {
   display: flex;
@@ -568,27 +398,6 @@ select.e-input {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-
-  &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid $line;
-    border-radius: 0.5rem;
-    background: $surface;
-    color: $gray-400;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  }
 }
 
 // ===== Diálogos (confirmación / PIN) =====
@@ -672,8 +481,8 @@ select.e-input {
 }
 .e-search__hint {
   display: block;
-  margin: .5rem 0 0;
+  margin: 0.5rem 0 0;
   color: $gray-400;
-  font-size: .6875rem;
+  font-size: 0.6875rem;
   line-height: 1.5;
 }

@@ -3,7 +3,7 @@
   <div class="body">
     <header>
       <h2 [id]="id + '-title'">{{ title }}</h2>
-      <button dButton variant="ghost" type="button" [disabled]="busy" [attr.aria-label]="closeLabel" (click)="close()">
+      <button dButton variant="ghost" type="button" [disabled]="busy" [attr.aria-label]="closeLabel" (click)="close()" class="d-action d-action--secondary d-action--icon d-control-icon">
         <svg lucideIcon="x" [size]="20" aria-hidden="true" ></svg>
       </button>
     </header>

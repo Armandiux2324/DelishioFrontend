@@ -7,9 +7,7 @@
       <h1 class="c-title">{{ english ? 'Customers' : 'Clientes' }}</h1>
     </div>
     <div class="c-header__actions">
-      <button type="button" class="c-btn c-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
-        {{ english ? 'Refresh' : 'Actualizar' }}
-      </button>
+      <button type="button" class="c-btn c-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="english ? 'Refresh' : 'Actualizar'" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
     </div>
   </header>
 
@@ -52,7 +50,7 @@
                     <div class="c-actions">
                       <button
                         type="button"
-                        class="c-mini"
+                        class="c-mini d-action d-action--secondary"
                         [disabled]="busy()"
                         [attr.aria-label]="(english ? 'View record — ' : 'Ver ficha — ') + customer.name"
                         (click)="show(customer)">
@@ -76,7 +74,7 @@
           <div class="c-pager">
             <button
               type="button"
-              class="c-pager__btn"
+              class="c-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
               [attr.aria-label]="english ? 'Previous' : 'Anterior'"
               [disabled]="busy() || pagination().current_page <= 1"
               (click)="loadPage(pagination().current_page - 1)">
@@ -85,7 +83,7 @@
 
             <button
               type="button"
-              class="c-pager__btn"
+              class="c-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
               [attr.aria-label]="english ? 'Next' : 'Siguiente'"
               [disabled]="busy() || pagination().current_page >= pagination().last_page"
               (click)="loadPage(pagination().current_page + 1)">

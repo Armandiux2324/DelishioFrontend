@@ -7,11 +7,9 @@
       <h1 class="p-title">{{ text.title }}</h1>
     </div>
     <div class="p-header__actions">
-      <button type="button" class="p-btn p-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
-        {{ text.refresh }}
-      </button>
-      <button #addButton type="button" class="p-btn p-btn--primary" [disabled]="busy()" (click)="openEditor()">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <button type="button" class="p-btn p-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+      <button #addButton type="button" class="p-btn p-btn--primary d-action d-action--primary" [disabled]="busy()" (click)="openEditor()">
+
         {{ text.add }}
       </button>
     </div>
@@ -63,23 +61,19 @@
             <div class="p-item__actions">
               <button
                 type="button"
-                class="p-btn p-btn--outline"
+                class="p-btn p-btn--outline d-action d-action--secondary d-action--icon"
                 [disabled]="busy()"
                 [attr.aria-label]="text.edit + ' — ' + promotion.name"
                 (click)="openEditor(promotion)"
-                [attr.title]="text.edit">
-                {{ text.edit }}
-              </button>
+                [attr.title]="text.edit" data-button-action="edit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 
               <button
                 type="button"
-                class="p-mini p-mini--danger"
+                class="p-mini p-mini--danger d-action d-action--danger d-action--icon"
                 [disabled]="busy()"
                 [attr.aria-label]="text.delete + ' — ' + promotion.name"
                 (click)="prepareDelete(promotion)"
-                [attr.title]="text.delete">
-                {{ text.delete }}
-              </button>
+                [attr.title]="text.delete" data-button-action="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
             </div>
           </li>
         }
@@ -95,7 +89,7 @@
         <div class="p-pager">
           <button
             type="button"
-            class="p-pager__btn"
+            class="p-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
             [attr.aria-label]="text.previous"
             [disabled]="busy() || pagination().current_page <= 1"
             (click)="loadPage(pagination().current_page - 1)">
@@ -104,7 +98,7 @@
 
           <button
             type="button"
-            class="p-pager__btn"
+            class="p-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
             [attr.aria-label]="text.next"
             [disabled]="busy() || pagination().current_page >= pagination().last_page"
             (click)="loadPage(pagination().current_page + 1)">
@@ -147,7 +141,7 @@
         </label>
         <small id="promotion-image-help" class="p-help">{{ locale==='en'?'PNG or JPG, up to 2 MB. The current image is kept unless you choose another.':'PNG o JPG, hasta 2 MB. Se conserva la imagen actual si no eliges otra.' }}</small>
         @if(imageError()){<p id="promotion-image-error" class="p-error" role="alert">{{ imageError() }}</p>}
-        @if(imagePreview() || selected()?.image_url){<div class="p-image-preview"><img [src]="imagePreview() || selected()?.image_url" [alt]="locale==='en'?'Promotion preview':'Vista previa de la promoción'">@if(imageFile()){<button type="button" class="p-mini" (click)="clearImage()">{{ locale==='en'?'Discard selected image':'Descartar imagen seleccionada' }}</button>}</div>}
+        @if(imagePreview() || selected()?.image_url){<div class="p-image-preview"><img [src]="imagePreview() || selected()?.image_url" [alt]="locale==='en'?'Promotion preview':'Vista previa de la promoción'">@if(imageFile()){<button type="button" class="p-mini d-action d-action--secondary" (click)="clearImage()">{{ locale==='en'?'Discard selected image':'Descartar imagen seleccionada' }}</button>}</div>}
         </section>
         <label class="p-field" for="promotion-condition_type">
           {{ text.condition_type }}
@@ -354,12 +348,12 @@
       }
 
       <div class="p-form__actions">
-        <button type="submit" class="p-btn p-btn--primary p-btn--block" [disabled]="actionState.busy()">
+        <button type="submit" class="p-btn p-btn--primary p-btn--block d-action d-action--primary" [disabled]="actionState.busy()">
           {{ selected() ? text.save : text.create }}
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+
         </button>
 
-        <button type="button" class="p-link" [disabled]="actionState.busy()" (click)="editor.close()">
+        <button type="button" class="p-link d-action d-action--secondary" [disabled]="actionState.busy()" (click)="editor.close()">
           {{ text.cancel }}
         </button>
       </div>
@@ -375,12 +369,10 @@
   <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
 
   <div class="p-confirm__actions">
-    <button type="button" class="p-btn p-btn--ghost" [disabled]="actionState.busy()" (click)="confirmation.close()">
+    <button type="button" class="p-btn p-btn--ghost d-action d-action--secondary" [disabled]="actionState.busy()" (click)="confirmation.close()">
       {{ text.cancel }}
     </button>
 
-    <button type="button" class="p-btn p-btn--danger" [disabled]="actionState.busy()" (click)="remove()">
-      {{ text.confirmDelete }}
-    </button>
+    <button type="button" class="p-btn p-btn--danger d-action d-action--danger d-action--icon" [disabled]="actionState.busy()" (click)="remove()" data-button-action="delete" [attr.aria-label]="text.confirmDelete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
   </div>
 </app-dialog>

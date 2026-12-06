@@ -8,13 +8,9 @@
       <p class="rs-subtitle">{{ ui.headingSub }}</p>
     </div>
     <div class="rs-header__actions">
-      <button type="button" class="rs-btn rs-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
-        {{ text.refresh }}
-      </button>
-      <button #newRestaurant type="button" class="rs-btn rs-btn--primary" [disabled]="busy()" (click)="openEditor()">
-        <span class="rs-plus" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </span>
+      <button type="button" class="rs-btn rs-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+      <button #newRestaurant type="button" class="rs-btn rs-btn--primary d-action d-action--primary" [disabled]="busy()" (click)="openEditor()">
+
         {{ text.create }}
       </button>
     </div>
@@ -128,18 +124,18 @@
                     <td class="rs-text rs-text--soft">{{ createdAt(restaurant.created_at) }}</td>
                     <td>
                       <div class="rs-actions">
-                        <button type="button" class="rs-mini" [disabled]="busy()" (click)="showDetails(restaurant)"
+                        <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="busy()" (click)="showDetails(restaurant)"
                           [attr.aria-label]="text.view + ' — ' + restaurant.name">{{ text.view }}</button>
-                        <button type="button" class="rs-mini" [disabled]="busy()" (click)="openEditor(restaurant)"
-                          [attr.aria-label]="text.edit + ' — ' + restaurant.name">{{ text.edit }}</button>
-                        <button type="button" class="rs-mini" [disabled]="busy()"
+                        <button type="button" class="rs-mini d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="openEditor(restaurant)"
+                          [attr.aria-label]="text.edit + ' — ' + restaurant.name" data-button-action="edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+                        <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="busy()"
                           (click)="rowAction(restaurant, restaurant.status === 'active' ? 'suspend' : 'activate')"
                           [attr.aria-label]="(restaurant.status === 'active' ? text.suspend : text.activate) + ' — ' + restaurant.name">
                           {{ restaurant.status === 'active' ? text.suspend : text.activate }}
                         </button>
-                        <button type="button" class="rs-mini rs-mini--danger" [disabled]="busy()"
+                        <button type="button" class="rs-mini rs-mini--danger d-action d-action--danger d-action--icon" [disabled]="busy()"
                           (click)="rowAction(restaurant, 'delete')"
-                          [attr.aria-label]="text.delete + ' — ' + restaurant.name">{{ text.delete }}</button>
+                          [attr.aria-label]="text.delete + ' — ' + restaurant.name" data-button-action="delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
                       </div>
                     </td>
                   </tr>
@@ -151,12 +147,12 @@
           <footer class="rs-footer">
             <span>{{ ui.showing }} {{ range().start }}–{{ range().end }} {{ ui.of }} {{ pagination().total }} {{ ui.restaurants }}</span>
             <nav class="rs-pager" [attr.aria-label]="text.page">
-              <button type="button" class="rs-pager__btn" [attr.aria-label]="ui.previous"
+              <button type="button" class="rs-pager__btn d-action d-action--secondary d-action--icon d-control-icon" [attr.aria-label]="ui.previous"
                 [disabled]="busy() || pagination().current_page <= 1"
                 (click)="loadPage(pagination().current_page - 1)">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
               </button>
-              <button type="button" class="rs-pager__btn" [attr.aria-label]="ui.next"
+              <button type="button" class="rs-pager__btn d-action d-action--secondary d-action--icon d-control-icon" [attr.aria-label]="ui.next"
                 [disabled]="busy() || pagination().current_page >= pagination().last_page"
                 (click)="loadPage(pagination().current_page + 1)">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -227,14 +223,12 @@
       </dl>
 
       <div class="rs-detail__actions">
-        <button type="button" class="rs-mini" [disabled]="busy()" (click)="openEditor(restaurant)">{{ text.edit }}</button>
-        <button type="button" class="rs-mini" [disabled]="busy()"
+        <button type="button" class="rs-mini d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="openEditor(restaurant)" data-button-action="edit" [attr.aria-label]="text.edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+        <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="busy()"
           (click)="prepareAction(restaurant.status === 'active' ? 'suspend' : 'activate')">
           {{ restaurant.status === 'active' ? text.suspend : text.activate }}
         </button>
-        <button type="button" class="rs-mini rs-mini--danger" [disabled]="busy()" (click)="prepareAction('delete')">
-          {{ text.delete }}
-        </button>
+        <button type="button" class="rs-mini rs-mini--danger d-action d-action--danger d-action--icon" [disabled]="busy()" (click)="prepareAction('delete')" data-button-action="delete" [attr.aria-label]="text.delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
       </div>
     </section>
   }
@@ -326,7 +320,7 @@
                 formControlName="admin_password" required minlength="8" autocomplete="new-password"
                 [attr.aria-invalid]="(form.controls.admin_password.invalid && form.controls.admin_password.touched) || !!formState.error()?.fields?.['admin_password']"
                 aria-describedby="restaurant-form-feedback">
-              <button type="button" class="rs-eye" [disabled]="busy()" aria-controls="restaurant-admin_password"
+              <button type="button" class="rs-eye d-action d-action--secondary d-action--icon d-control-icon" [disabled]="busy()" aria-controls="restaurant-admin_password"
                 [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password']"
                 [attr.aria-label]="(secretVisible()['restaurant-admin_password'] ? text.hideSecret : text.showSecret) + ' ' + text.adminPassword"
                 (click)="toggleSecret('restaurant-admin_password')">
@@ -343,7 +337,7 @@
                 formControlName="admin_password_confirmation" required autocomplete="new-password"
                 [attr.aria-invalid]="(form.controls.admin_password_confirmation.invalid && form.controls.admin_password_confirmation.touched) || !!formState.error()?.fields?.['admin_password_confirmation']"
                 aria-describedby="restaurant-form-feedback">
-              <button type="button" class="rs-eye" [disabled]="busy()" aria-controls="restaurant-admin_password_confirmation"
+              <button type="button" class="rs-eye d-action d-action--secondary d-action--icon d-control-icon" [disabled]="busy()" aria-controls="restaurant-admin_password_confirmation"
                 [attr.aria-pressed]="!!secretVisible()['restaurant-admin_password_confirmation']"
                 [attr.aria-label]="(secretVisible()['restaurant-admin_password_confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword"
                 (click)="toggleSecret('restaurant-admin_password_confirmation')">
@@ -366,10 +360,10 @@
     }
 
     <div class="rs-form__footer">
-      <button type="button" class="rs-link" [disabled]="formState.busy()" (click)="editor.close()">{{ text.cancel }}</button>
-      <button type="submit" class="rs-btn rs-btn--primary" [disabled]="formState.busy()">
+      <button type="button" class="rs-link d-action d-action--secondary" [disabled]="formState.busy()" (click)="editor.close()">{{ text.cancel }}</button>
+      <button type="submit" class="rs-btn rs-btn--primary d-action d-action--primary" [disabled]="formState.busy()">
         {{ editing() ? text.save : text.createAction }}
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+
       </button>
     </div>
   </form>
@@ -389,8 +383,8 @@
   <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
 
   <div class="rs-confirm__actions">
-    <button type="button" class="rs-mini" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button>
-    <button type="button" class="rs-btn rs-btn--primary rs-btn--sm" [disabled]="actionState.busy()" (click)="confirmAction()">
+    <button type="button" class="rs-mini d-action d-action--secondary" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button>
+    <button type="button" class="rs-btn rs-btn--primary rs-btn--sm d-action d-action--primary" [disabled]="actionState.busy()" (click)="confirmAction()">
       {{ text.confirm }}
     </button>
   </div>

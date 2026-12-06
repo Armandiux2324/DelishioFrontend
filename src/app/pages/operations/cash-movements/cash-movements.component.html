@@ -13,24 +13,19 @@
   </div>
   <div class="header-actions">
     <button
-      class="outline-button"
+      class="outline-button d-action d-action--secondary d-action--icon"
       type="button"
       [disabled]="busy()"
       (click)="loadPage(pagination().current_page)"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20 7v5h-5M4 17v-5h5M6.1 8a7 7 0 0 1 11.6-2L20 9M4 15l2.3 3A7 7 0 0 0 17.9 16" />
-      </svg>
-      {{ text.refresh }}
-    </button>
+     data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
     <button
-      class="primary-button"
+      class="primary-button d-action d-action--primary"
       type="button"
       *ngIf="session.role !== 'admin'"
       [disabled]="busy()"
       (click)="openRegisterEditor()"
     >
-      <span aria-hidden="true">+</span>
+
       {{ text.openCash }}
     </button>
   </div>
@@ -117,7 +112,7 @@
             />
           </label>
           <button
-            class="outline-button"
+            class="outline-button d-action d-action--primary"
             type="submit"
             [disabled]="busy() || overview.pending_order_count > 0"
           >
@@ -169,7 +164,7 @@
           <b>+{{ money(register.opening_amount) }}</b>
         </div>
         <p class="empty-state" *ngIf="!overview.register">{{ text.noCash }}</p>
-        <a class="outline-button view-movements" routerLink="/admin/cash/movements">
+        <a class="outline-button view-movements d-action d-action--secondary" routerLink="/admin/cash/movements">
           {{ text.viewMovements }}
         </a>
       </section>
@@ -216,7 +211,7 @@
             </td>
             <td class="row-actions">
               <button
-                class="text-button"
+                class="text-button d-action d-action--secondary"
                 type="button"
                 [disabled]="busy()"
                 [attr.aria-label]="text.detail + ' #' + register.id"
@@ -242,7 +237,7 @@
       </span>
       <div>
         <button
-          class="pagination-button"
+          class="pagination-button d-action d-action--secondary d-action--icon d-control-icon"
           type="button"
           [disabled]="busy() || pagination().current_page <= 1"
           [attr.aria-label]="text.previous"
@@ -251,7 +246,7 @@
           ‹
         </button>
         <button
-          class="pagination-button"
+          class="pagination-button d-action d-action--secondary d-action--icon d-control-icon"
           type="button"
           [disabled]="busy() || pagination().current_page >= pagination().last_page"
           [attr.aria-label]="text.next"
@@ -277,12 +272,12 @@
         <p>{{ text.movementHint }}</p>
       </div>
       <button
-        class="primary-button"
+        class="primary-button d-action d-action--primary"
         type="button"
         [disabled]="busy()"
         (click)="openMovementEditor()"
       >
-        <span aria-hidden="true">+</span>
+
         {{ text.register }}
       </button>
     </header>
@@ -321,7 +316,7 @@
             <td>{{ date(movement.created_at, locale) }}</td>
             <td class="row-actions">
               <button
-                class="text-button"
+                class="text-button d-action d-action--secondary"
                 type="button"
                 [disabled]="busy()"
                 [attr.aria-label]="text.detail + ' #' + movement.id"
@@ -347,7 +342,7 @@
       </span>
       <div>
         <button
-          class="pagination-button"
+          class="pagination-button d-action d-action--secondary d-action--icon d-control-icon"
           type="button"
           [disabled]="busy() || pagination().current_page <= 1"
           [attr.aria-label]="text.previous"
@@ -356,7 +351,7 @@
           ‹
         </button>
         <button
-          class="pagination-button"
+          class="pagination-button d-action d-action--secondary d-action--icon d-control-icon"
           type="button"
           [disabled]="busy() || pagination().current_page >= pagination().last_page"
           [attr.aria-label]="text.next"
@@ -415,7 +410,7 @@
             <td class="numeric-cell">{{ money(order.total) }}</td>
             <td>
               <button
-                class="text-button"
+                class="text-button d-action d-action--secondary"
                 type="button"
                 (click)="selectedPrebill.set(order)"
                 [attr.aria-label]="text.detail + ' #' + order.id"
@@ -437,7 +432,7 @@
       </span>
       <div>
         <button
-          class="pagination-button"
+          class="pagination-button d-action d-action--secondary d-action--icon d-control-icon"
           type="button"
           [disabled]="pagination().current_page <= 1"
           (click)="loadPage(pagination().current_page - 1)"
@@ -446,7 +441,7 @@
           ‹
         </button>
         <button
-          class="pagination-button"
+          class="pagination-button d-action d-action--secondary d-action--icon d-control-icon"
           type="button"
           [disabled]="pagination().current_page >= pagination().last_page"
           (click)="loadPage(pagination().current_page + 1)"
@@ -460,10 +455,10 @@
 
   <ng-container *ngIf="selectedPrebill() as bill">
     <div class="receipt-actions screen-only">
-      <button class="outline-button" type="button" (click)="selectedPrebill.set(null)">
+      <button class="outline-button d-action d-action--secondary" type="button" (click)="selectedPrebill.set(null)">
         {{ text.back }}
       </button>
-      <button class="primary-button" type="button" (click)="printPrebill()">
+      <button class="primary-button d-action d-action--secondary" type="button" (click)="printPrebill()">
         {{ text.printPrebill }}
       </button>
     </div>
@@ -567,7 +562,7 @@
       *ngIf="(session.role === 'admin' || session.role === 'waiter') && register.closed_at === null"
     >
       <button
-        class="primary-button"
+        class="primary-button d-action d-action--primary"
         type="button"
         [disabled]="busy()"
         (click)="openRegisterEditor(true)"
@@ -629,14 +624,14 @@
     </p>
     <div class="form-actions">
       <button
-        class="outline-button"
+        class="outline-button d-action d-action--secondary"
         type="button"
         [disabled]="actionState.busy()"
         (click)="registerEditor.close()"
       >
         {{ text.cancel }}
       </button>
-      <button class="primary-button" type="submit" [disabled]="actionState.busy()">
+      <button class="primary-button d-action d-action--primary" type="submit" [disabled]="actionState.busy()">
         {{ closing() ? text.closeCash : text.openCash }}
       </button>
     </div>
@@ -819,7 +814,7 @@
       </p>
       <div class="form-actions">
         <button
-          class="outline-button"
+          class="outline-button d-action d-action--secondary"
           type="button"
           [disabled]="actionState.busy()"
           (click)="movementEditor.close()"
@@ -827,7 +822,7 @@
           {{ text.cancel }}
         </button>
         <button
-          class="primary-button"
+          class="primary-button d-action d-action--primary"
           type="submit"
           [disabled]="actionState.busy() || !registers().length"
         >

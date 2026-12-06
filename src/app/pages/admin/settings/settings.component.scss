@@ -17,11 +17,19 @@ $switch-on: #1db954;
 $switch-off: #e5e7eb;
 $tabs-bg: #f1efea;
 $bad: #d95338;
-$shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+$shadow-sm:
+  0 1px 2px rgb(16 24 40 / 0.05),
+  0 1px 3px rgb(16 24 40 / 0.04);
 
 :host {
   display: block;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    'Inter',
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   color: $ink;
 }
 
@@ -56,42 +64,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 }
 
 // ===== Botones =====
-.s-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 0;
-  border-radius: 9999px;
-  padding: 0.625rem 1.5rem;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s, opacity 0.15s;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  &--primary {
-    background: $accent;
-    color: #fff;
-    box-shadow: $shadow-sm;
-
-    &:hover:not(:disabled) {
-      background: $accent-hover;
-    }
-  }
-  &--ghost {
-    background: $surface;
-    border: 1px solid $line;
-    color: $gray-600;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-  }
-}
 
 // ===== Pestañas =====
 .s-tabs {
@@ -122,7 +94,9 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   color: $gray-500;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.15s, background-color 0.15s;
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 
   &:hover {
     color: $gray-800;
@@ -138,7 +112,9 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 
 .s-tabs__input:focus-visible + .s-tab {
   outline: 0;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #3b82f6;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #3b82f6;
 }
 
 // ===== Tarjeta + paneles =====
@@ -295,15 +271,6 @@ input[type='number'].s-input {
 
   &::file-selector-button {
     margin-right: 0.75rem;
-    padding: 0.375rem 0.75rem;
-    border: 0;
-    border-radius: 0.5rem;
-    background: $accent-soft;
-    color: $accent;
-    font: inherit;
-    font-size: 0.75rem;
-    font-weight: 500;
-    cursor: pointer;
   }
 }
 
@@ -459,25 +426,6 @@ input[type='number'].s-input {
       font-size: 0.6875rem;
       color: $gray-400;
     }
-    button {
-      padding: 0.5rem 1.25rem;
-      border: 0;
-      border-radius: 9999px;
-      background: $accent;
-      color: #fff;
-      font: inherit;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      cursor: pointer;
-
-      &:hover:not(:disabled) {
-        background: $accent-hover;
-      }
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
   }
 }
 
@@ -509,4 +457,6 @@ input[type='number'].s-input {
   background: rgb(0 0 0 / 0.2);
   backdrop-filter: blur(4px);
 }
-.s-card[hidden] { display: none; }
+.s-card[hidden] {
+  display: none;
+}

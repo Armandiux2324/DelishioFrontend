@@ -33,69 +33,23 @@
   gap: 8px;
   margin-inline-start: auto;
 }
-button,
+
 input,
 select {
   font-family: inherit;
 }
-button {
-  cursor: pointer;
-}
-button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-button:focus-visible,
+
 a:focus-visible,
 .table-scroll:focus-visible {
   outline: 2px solid #f17849;
   outline-offset: 3px;
 }
-.primary-button,
-.outline-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 35px;
-  padding: 0 13px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  transition:
-    background-color 0.16s,
-    border-color 0.16s;
-}
-.primary-button {
-  border: 1px solid #f36531;
-  background: #f36837;
-  color: #fff;
-  box-shadow: 0 3px 7px #ed6a3c2c;
-}
-.primary-button:hover:not(:disabled) {
-  background: #e65c2c;
-}
+
 .primary-button > span[aria-hidden] {
   font-size: 17px;
   font-weight: 400;
 }
-.outline-button {
-  border: 1px solid #e8e7e5;
-  background: #fff;
-  color: #57565b;
-}
-.outline-button:hover:not(:disabled) {
-  background: #faf9f7;
-}
-.header-actions svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+
 .workflow-tabs {
   display: flex;
   gap: 5px;
@@ -195,19 +149,7 @@ tbody tr:hover {
 .row-actions {
   text-align: right;
 }
-.text-button {
-  border: 0;
-  background: #f6f5f4;
-  color: #77767a;
-  border-radius: 7px;
-  padding: 6px 9px;
-  min-height: 28px;
-  font-size: 9px;
-}
-.text-button:hover:not(:disabled) {
-  background: #fdf2ed;
-  color: #d96135;
-}
+
 .status-badge {
   display: inline-flex;
   padding: 5px 8px;
@@ -239,17 +181,7 @@ tbody tr:hover {
   display: flex;
   gap: 5px;
 }
-.pagination-button {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border: 1px solid #eceae8;
-  border-radius: 7px;
-  background: #fff;
-  color: #76757a;
-  font-size: 17px;
-}
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -367,11 +299,7 @@ fieldset {
   padding-top: 18px;
   border-top: 1px solid #f1f0ef;
 }
-.form-actions button {
-  min-height: 40px;
-  font-size: 12px;
-  padding-inline: 16px;
-}
+
 .validation {
   margin: 0;
   color: #d95338;
@@ -425,16 +353,7 @@ fieldset {
   font-weight: 650;
   letter-spacing: -0.4px;
 }
-:host ::ng-deep app-dialog.cash-dialog header > button {
-  min-height: 32px;
-  width: 32px;
-  padding: 0;
-  border: 1px solid #e8e7e5;
-  border-radius: 9px;
-  background: #fff;
-  color: #929196;
-  box-shadow: none;
-}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -484,7 +403,6 @@ fieldset {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  button,
   .form-input {
     transition: none;
   }
@@ -548,9 +466,7 @@ fieldset {
   flex: 1 1 200px;
   min-width: 0;
 }
-.inline-cash-form button {
-  min-height: 40px;
-}
+
 .movement-row {
   display: flex;
   align-items: center;
@@ -595,7 +511,6 @@ fieldset {
 }
 .view-movements {
   margin-top: 10px;
-  text-decoration: none;
 }
 .movement-heading {
   display: flex;

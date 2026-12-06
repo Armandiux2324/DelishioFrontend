@@ -5,16 +5,11 @@
     <p class="heading-hint">{{ text.shiftHint }}</p>
   </div>
   <button
-    class="outline-button"
+    class="outline-button d-action d-action--secondary d-action--icon"
     type="button"
     [disabled]="busy()"
     (click)="loadPage(pagination().current_page)"
-  >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20 7v5h-5M4 17v-5h5M6.1 8a7 7 0 0 1 11.6-2L20 9M4 15l2.3 3A7 7 0 0 0 17.9 16" />
-    </svg>
-    {{ text.refresh }}
-  </button>
+   data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 </header>
 
 <p class="notice" role="status" *ngIf="notice()">{{ notice() }}</p>
@@ -72,7 +67,7 @@
           </div>
         </dl>
         <button
-          class="personal-action"
+          class="personal-action d-action d-action--primary"
           [class.outline-button]="overview.personal.active"
           [class.primary-button]="!overview.personal.active"
           type="button"
@@ -161,7 +156,7 @@
           />
         </label>
         <button
-          class="outline-button"
+          class="outline-button d-action d-action--secondary"
           type="button"
           *ngIf="search.value || appliedSearch()"
           (click)="clearSearch()"
@@ -192,7 +187,7 @@
               <td class="clock-cell">{{ shift.clock_out ? date(shift.clock_out) : text.open }}</td>
               <td class="row-actions">
                 <button
-                  class="table-action"
+                  class="table-action d-action d-action--primary"
                   type="button"
                   *ngIf="shift.employee_id === session.user?.id && shift.clock_out === null"
                   [disabled]="busy() || !summary()"
@@ -211,7 +206,7 @@
           {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}
         </span>
         <button
-          class="outline-button"
+          class="outline-button d-action d-action--secondary"
           type="button"
           [disabled]="busy() || pagination().current_page <= 1"
           (click)="loadPage(pagination().current_page - 1)"
@@ -219,7 +214,7 @@
           {{ text.previous }}
         </button>
         <button
-          class="outline-button"
+          class="outline-button d-action d-action--secondary"
           type="button"
           [disabled]="busy() || pagination().current_page >= pagination().last_page"
           (click)="loadPage(pagination().current_page + 1)"
@@ -248,10 +243,10 @@
       type="button"
       [disabled]="actionState.busy()"
       (click)="confirmation.close()"
-    >
+     class="d-action d-action--secondary">
       {{ text.cancel }}
     </button>
-    <button dButton type="button" [disabled]="actionState.busy()" (click)="confirm()">
+    <button dButton type="button" [disabled]="actionState.busy()" (click)="confirm()" class="d-action d-action--primary">
       {{ text.confirm }}
     </button>
   </div>

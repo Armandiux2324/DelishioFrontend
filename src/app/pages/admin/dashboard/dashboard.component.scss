@@ -21,11 +21,19 @@ $purple: #8b5cf6;
 $purple-soft: #f3effe;
 $bad: #d95338;
 $bad-soft: #fdece8;
-$shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+$shadow-sm:
+  0 1px 2px rgb(16 24 40 / 0.05),
+  0 1px 3px rgb(16 24 40 / 0.04);
 
 :host {
   display: block;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    'Inter',
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   color: $ink;
 }
 
@@ -118,32 +126,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   font-size: 0.75rem;
 }
 
-.d-tab {
-  padding: 0.25rem 0.75rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: transparent;
-  font: inherit;
-  font-size: 0.75rem;
-  color: $gray-500;
-  white-space: nowrap;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    color: $gray-800;
-  }
-  &--active {
-    background: $surface;
-    color: $ink;
-    font-weight: 500;
-    box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
-  }
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
 .d-custom {
   display: flex;
   flex-wrap: wrap;
@@ -174,27 +156,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
     &[aria-invalid='true'] {
       border-color: $bad;
     }
-  }
-}
-
-.d-apply {
-  padding: 0.5625rem 1.25rem;
-  border: 0;
-  border-radius: 9999px;
-  background: $accent;
-  color: #fff;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  box-shadow: $shadow-sm;
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: $accent-hover;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
   }
 }
 
@@ -733,10 +694,32 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
     color: $ink;
   }
 }
-.d-hours { container: hourly-sales / inline-size; }
-.d-axis span { display: none; }
-.d-axis span:first-child { display: block; }
-@container hourly-sales (min-width: 120px) { .d-axis span:last-child { display: block; } }
-@container hourly-sales (min-width: 240px) { .d-axis span.d-axis-major { display: block; } }
-@container hourly-sales (min-width: 360px) { .d-axis span.d-axis-six { display: block; } }
-@container hourly-sales (min-width: 800px) { .d-axis span.d-axis-three { display: block; } }
+.d-hours {
+  container: hourly-sales / inline-size;
+}
+.d-axis span {
+  display: none;
+}
+.d-axis span:first-child {
+  display: block;
+}
+@container hourly-sales (min-width: 120px) {
+  .d-axis span:last-child {
+    display: block;
+  }
+}
+@container hourly-sales (min-width: 240px) {
+  .d-axis span.d-axis-major {
+    display: block;
+  }
+}
+@container hourly-sales (min-width: 360px) {
+  .d-axis span.d-axis-six {
+    display: block;
+  }
+}
+@container hourly-sales (min-width: 800px) {
+  .d-axis span.d-axis-three {
+    display: block;
+  }
+}

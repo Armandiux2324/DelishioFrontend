@@ -1,9 +1,9 @@
 <app-page-heading [hidden]="embedded" [title]="text[kind]" [subtitle]="text.subtitle">
-  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)">{{ text.refresh }}</button>
-  <button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()">{{ text.create }}</button>
+  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+  <button #addButton dButton type="button" [disabled]="busy()" (click)="openEditor()" class="d-action d-action--primary">{{ text.create }}</button>
 </app-page-heading>
 <nav [hidden]="embedded" class="tabs" [attr.aria-label]="text.title">
-  @for (section of kinds; track section) { <a dButton variant="secondary" [routerLink]="['/admin/catalog', section]" routerLinkActive="active" ariaCurrentWhenActive="page">{{ text[section] }}</a> }
+  @for (section of kinds; track section) { <a dButton variant="secondary" [routerLink]="['/admin/catalog', section]" routerLinkActive="active" ariaCurrentWhenActive="page" class="d-action d-action--secondary">{{ text[section] }}</a> }
 </nav>
 <div [class.catalog-workspace]="embedded">
 @if(embedded){
@@ -15,7 +15,7 @@
         @if(kind==='tax-classes'){<label>{{ text.percentage }}<input class="d-input" formControlName="percentage" required inputmode="decimal"></label>}
         @else {<label>{{ kind==='super-categories'?text.taxClass:text.superCategory }}<select class="d-select" formControlName="parent" required><option value="">{{ text.select }}</option>@for(parent of parents();track parent.id){<option [value]="parent.id">{{ parent.name }}</option>}</select></label>}
         @if(kind==='categories'){<label>{{ text.name }}<input class="d-input" formControlName="name" required maxlength="255"></label><label>{{ text.description }}<input class="d-input" formControlName="description"></label>}
-        <button dButton type="submit" [disabled]="busy()"><span aria-hidden="true">+</span> {{ locale==='en'?'Create':'Crear' }} {{ kind==='categories'?(locale==='en'?'category':'categoría'):text[kind] }}</button>
+        <button dButton type="submit" [disabled]="busy()" class="d-action d-action--primary"> {{ locale==='en'?'Create':'Crear' }} {{ kind==='categories'?(locale==='en'?'category':'categoría'):text[kind] }}</button>
       </fieldset>
     </form>
     @if(form.invalid && form.touched){<p class="d-field-error" role="alert">{{ text.invalid }}</p>}
@@ -38,16 +38,16 @@
             @if(kind==='categories'){<td>{{ parentName(record) }}</td><td><strong>{{ record.name }}</strong></td><td>{{ description(record) || text.missing }}</td><td>{{ count(record) }}</td>}
             @else {<td><strong>{{ record.name }}</strong></td><td>{{ kind==='tax-classes'?percentage(record)+' %':parentName(record) }}</td>@if(kind==='super-categories'){<td>{{ count(record) }}</td><td><span class="catalog-status" [class.active]="active(record)">{{ active(record)?(locale==='en'?'Active':'Activa'):(locale==='en'?'Suspended':'Suspendida') }}</span></td>}}
               <td><div class="row-actions">
-                @if(kind==='super-categories'){<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="toggleActive(record)" [attr.aria-label]="(active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar'))+' — '+record.name">{{ active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar') }}</button>}
-                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit"><svg lucideIcon="pencil" [size]="18" aria-hidden="true"></svg></button>
-                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete"><svg lucideIcon="trash-2" [size]="18" aria-hidden="true"></svg></button>
+                @if(kind==='super-categories'){<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="toggleActive(record)" [attr.aria-label]="(active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar'))+' — '+record.name" class="d-action d-action--secondary">{{ active(record)?(locale==='en'?'Suspend':'Suspender'):(locale==='en'?'Activate':'Activar') }}</button>}
+                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.edit + ' — ' + record.name" (click)="openEditor(record)" [attr.title]="text.edit" data-button-action="edit" class="d-action d-action--secondary d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+                <button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.delete + ' — ' + record.name" (click)="prepareDelete(record)" [attr.title]="text.delete" data-button-action="delete" class="d-action d-action--danger d-action--icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
               </div></td></tr>
           }</tbody>
         </table>
       </div>
       <footer class="pagination"><span>{{ pagination().total }} {{ text.total }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span>
-        <button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)">{{ text.previous }}</button>
-        <button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)">{{ text.next }}</button>
+        <button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)" class="d-action d-action--secondary">{{ text.previous }}</button>
+        <button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)" class="d-action d-action--secondary">{{ text.next }}</button>
       </footer>
     } @else { <app-feedback [title]="text.empty" [message]="text.emptyHint" /> }
   </app-panel>
@@ -81,12 +81,12 @@
         }
       </fieldset>
       @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalid }}</p> }
-      <div class="actions"><button dButton variant="secondary" type="button" [disabled]="editorState.busy()" (click)="editor.close()">{{ text.cancel }}</button><button dButton type="submit" [disabled]="editorState.busy()">{{ text.save }}</button></div>
+      <div class="actions"><button dButton variant="secondary" type="button" [disabled]="editorState.busy()" (click)="editor.close()" class="d-action d-action--secondary">{{ text.cancel }}</button><button dButton type="submit" [disabled]="editorState.busy()" class="d-action d-action--primary">{{ text.save }}</button></div>
     </form>
   }
 </app-dialog>
 <app-dialog #confirmation [title]="text.deleteQuestion" [closeLabel]="text.close" [busy]="deleteState.busy()">
   <p class="record-name">{{ selected()?.name }}</p><p class="hint">{{ text.deleteHint }}</p>
   <app-form-feedback [state]="deleteState" [english]="locale === 'en'" />
-  <div class="actions"><button dButton variant="secondary" type="button" [disabled]="deleteState.busy()" (click)="confirmation.close()">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="deleteState.busy()" (click)="remove()">{{ text.confirm }}</button></div>
+  <div class="actions"><button dButton variant="secondary" type="button" [disabled]="deleteState.busy()" (click)="confirmation.close()" class="d-action d-action--secondary">{{ text.cancel }}</button><button dButton variant="danger" type="button" [disabled]="deleteState.busy()" (click)="remove()" data-button-action="delete" class="d-action d-action--danger d-action--icon" [attr.aria-label]="text.confirm" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button></div>
 </app-dialog>

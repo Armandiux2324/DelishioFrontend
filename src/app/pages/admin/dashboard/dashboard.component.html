@@ -38,7 +38,7 @@
                 aria-describedby="dashboard-feedback"
                 [attr.aria-invalid]="form.controls.to.touched && (form.controls.to.invalid || form.hasError('range')) || !!state.error()?.fields?.['to']">
             </label>
-            <button type="submit" class="d-apply" [disabled]="state.busy()">{{ text.apply }}</button>
+            <button type="submit" class="d-apply d-action d-action--primary" [disabled]="state.busy()">{{ text.apply }}</button>
           </div>
         }
       </fieldset>

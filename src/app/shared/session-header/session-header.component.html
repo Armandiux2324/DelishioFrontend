@@ -19,7 +19,7 @@
 }
 
 <ng-template #logoutButton>
-    <button dButton variant="ghost" type="button" [disabled]="busy()" (click)="logout()" [attr.aria-busy]="busy()" [attr.aria-label]="english ? 'Sign out' : 'Cerrar sesión'">
+    <button dButton variant="ghost" type="button" [disabled]="busy()" (click)="logout()" [attr.aria-busy]="busy()" [attr.aria-label]="english ? 'Sign out' : 'Cerrar sesión'" class="d-action d-action--secondary">
       <svg lucideIcon="log-out" [size]="18" aria-hidden="true"></svg>
       <span>{{ english ? 'Sign out' : 'Cerrar sesión' }}</span>
     </button>

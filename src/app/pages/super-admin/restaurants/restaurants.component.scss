@@ -19,11 +19,19 @@ $bad-bg-hover: #fadbd3;
 $bad-fg: #d95338;
 $indigo: #5b5fc7;
 
-$shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+$shadow-sm:
+  0 1px 2px rgb(16 24 40 / 0.05),
+  0 1px 3px rgb(16 24 40 / 0.04);
 
 :host {
   display: block;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    'Inter',
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   color: $ink;
 }
 
@@ -95,49 +103,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 }
 
 // ===== Botones =====
-.rs-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border: 0;
-  border-radius: 9999px;
-  padding: 0.625rem 1.25rem;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s, opacity 0.15s;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  &--primary {
-    background: $accent;
-    color: #fff;
-    box-shadow: $shadow-sm;
-
-    &:hover:not(:disabled) {
-      background: $accent-hover;
-    }
-  }
-
-  &--ghost {
-    background: $surface;
-    color: $gray-600;
-    border: 1px solid $border-input;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-  }
-
-  &--sm {
-    padding: 0.5rem 1.25rem;
-    font-size: 0.75rem;
-  }
-}
 
 .rs-plus {
   display: inline-flex;
@@ -201,7 +166,10 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 }
 
 // ===== Tarjeta del directorio =====
-.rs-directory { display: block; margin-top: 1.5rem; }
+.rs-directory {
+  display: block;
+  margin-top: 1.5rem;
+}
 .rs-card {
   margin-top: 0;
   overflow: hidden;
@@ -428,38 +396,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   gap: 0.375rem;
 }
 
-.rs-mini {
-  padding: 0.25rem 0.625rem;
-  border: 1px solid $border-input;
-  border-radius: 0.5rem;
-  background: $surface;
-  font: inherit;
-  font-size: 0.75rem;
-  color: $gray-600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s;
-
-  &:hover:not(:disabled) {
-    background: #f9fafb;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  &--danger {
-    border-color: transparent;
-    background: $bad-bg;
-    color: $bad-fg;
-    font-weight: 500;
-
-    &:hover:not(:disabled) {
-      background: $bad-bg-hover;
-    }
-  }
-}
-
 // ===== Pie / paginación =====
 .rs-footer {
   display: flex;
@@ -474,27 +410,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   display: flex;
   align-items: center;
   gap: 0.5rem;
-
-  &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid $border-input;
-    border-radius: 0.5rem;
-    background: $surface;
-    color: $gray-400;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  }
 }
 
 // ===== Drawer: detalle =====
@@ -667,15 +582,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 
     &::file-selector-button {
       margin-right: 0.75rem;
-      padding: 0.375rem 0.75rem;
-      border: 0;
-      border-radius: 0.5rem;
-      background: $accent-soft;
-      color: $accent;
-      font: inherit;
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
     }
   }
 }
@@ -693,18 +599,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   top: 0.375rem;
   right: 0;
   bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  border: 0;
-  background: transparent;
-  color: $gray-400;
-  cursor: pointer;
-
-  &:hover {
-    color: $gray-600;
-  }
 }
 
 .rs-hint {
@@ -733,20 +627,6 @@ small.rs-hint {
   border: 1px solid $border;
   border-radius: 0.75rem;
   object-fit: cover;
-}
-
-.rs-link {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 0.75rem;
-  color: $gray-400;
-  cursor: pointer;
-
-  &:hover {
-    color: $gray-600;
-  }
 }
 
 .rs-stripe-connect {

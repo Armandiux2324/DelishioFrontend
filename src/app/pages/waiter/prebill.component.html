@@ -22,14 +22,14 @@
       </dl>
     </article>
     <nav class="actions screen-only">
-      <button type="button" (click)="print()" [disabled]="busy()">{{ text.print }}</button>
-      <button type="button" class="secondary" (click)="backToOrders()" [disabled]="busy()">{{ text.backToOrders }}</button>
+      <button type="button" (click)="print()" [disabled]="busy()" class="d-action d-action--secondary">{{ text.print }}</button>
+      <button type="button" class="secondary d-action d-action--secondary" (click)="backToOrders()" [disabled]="busy()">{{ text.backToOrders }}</button>
     </nav>
   } @else {
     <section class="card screen-only" aria-labelledby="orders-title">
       <div class="section-header">
         <h1 id="orders-title">{{ text.orders }}</h1>
-        <button type="button" class="secondary" (click)="showPage(page())" [disabled]="busy()">{{ text.refresh }}</button>
+        <button type="button" class="secondary d-action d-action--secondary d-action--icon" (click)="showPage(page())" [disabled]="busy()" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
       </div>
       <ul class="orders">
         @for (order of orders(); track order.id) {
@@ -39,7 +39,7 @@
                 @if (order.table_number) { · {{ text.table }} {{ order.table_number }} }
               </span>
             </div>
-            <button type="button" (click)="generate(order)" [disabled]="busy()">{{ text.generate }}</button>
+            <button type="button" (click)="generate(order)" [disabled]="busy()" class="d-action d-action--primary">{{ text.generate }}</button>
           </li>
         } @empty {
           @if (!busy() && !error()) { <li>{{ text.empty }}</li> }
@@ -47,9 +47,9 @@
       </ul>
       @if (lastPage() > 1) {
         <nav class="pager">
-          <button type="button" class="secondary" (click)="showPage(page() - 1)" [disabled]="busy() || page() <= 1">{{ text.previous }}</button>
+          <button type="button" class="secondary d-action d-action--secondary" (click)="showPage(page() - 1)" [disabled]="busy() || page() <= 1">{{ text.previous }}</button>
           <span>{{ text.page }} {{ page() }} / {{ lastPage() }}</span>
-          <button type="button" class="secondary" (click)="showPage(page() + 1)" [disabled]="busy() || page() >= lastPage()">{{ text.next }}</button>
+          <button type="button" class="secondary d-action d-action--secondary" (click)="showPage(page() + 1)" [disabled]="busy() || page() >= lastPage()">{{ text.next }}</button>
         </nav>
       }
     </section>

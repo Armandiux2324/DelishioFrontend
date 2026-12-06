@@ -1,19 +1,71 @@
-:host { display: block; color: var(--d-ink); font-family: var(--d-font); }
-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem; }
-header.compact { padding: .5rem 0; }
-strong { display: block; font-size: 1.125rem; letter-spacing: -.025em; }
-.area, .name { color: var(--d-muted); font-size: .8125rem; overflow-wrap: anywhere; }
-.account { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 1rem; min-width: 0; }
-.compact .area { color: var(--d-ink); font-weight: 500; }
-@media (max-width: 40rem) {
-  .compact .name { display: none; }
-  .compact .account { margin-inline-start: auto; }
-  .compact .d-button { padding-inline: .5rem; font-size: .8125rem; }
+:host {
+  display: block;
+  color: var(--d-ink);
+  font-family: var(--d-font);
 }
-@media print { :host { display: none; } }
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem;
+}
 
-.profile-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; color: var(--d-brand); text-decoration: none; }
-.profile-link:focus-visible { outline: 3px solid var(--d-brand); outline-offset: 3px; border-radius: .5rem; }
+strong {
+  display: block;
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
+}
+.area,
+.name {
+  color: var(--d-muted);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-width: 0;
+}
+.compact .area {
+  color: var(--d-ink);
+  font-weight: 500;
+}
+@media (max-width: 40rem) {
+  .compact .name {
+    display: none;
+  }
+  .compact .account {
+    margin-inline-start: auto;
+  }
+}
+@media print {
+  :host {
+    display: none;
+  }
+}
 
-.sidebar-logout { padding-block: .75rem; }
-.sidebar-logout button { width:100%; justify-content:flex-start; }
+.profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--d-brand);
+  text-decoration: none;
+}
+.profile-link:focus-visible {
+  outline: 3px solid var(--d-brand);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+.sidebar-logout {
+  padding-block: 0.75rem;
+}
+.sidebar-logout button {
+  width: 100%;
+}

@@ -57,48 +57,11 @@ h2 {
   margin: 10px 0 18px;
 }
 
-button {
-  font: inherit;
-  cursor: pointer;
-}
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-button:focus-visible,
 .table-scroll:focus-visible {
   outline: 2px solid #f17849;
   outline-offset: 3px;
 }
-.outline-button,
-.primary-button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 13px;
-  border-radius: 10px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.outline-button {
-  background: #fff;
-  border: 1px solid #e8e7e5;
-  color: #57565b;
-}
-.outline-button:hover:not(:disabled) {
-  background: #faf9f7;
-}
-.primary-button {
-  border: 1px solid #f36531;
-  background: #f36837;
-  color: #fff;
-  box-shadow: 0 3px 7px #ed6a3c2c;
-}
-.primary-button:hover:not(:disabled) {
-  background: #e65c2c;
-}
+
 svg {
   width: 18px;
   height: 18px;
@@ -310,17 +273,7 @@ tbody tr:last-child td {
 .row-actions {
   text-align: right;
 }
-.table-action {
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: #f7f7f6;
-  color: #77767a;
-  font-size: 12px;
-}
-.table-action:hover:not(:disabled) {
-  background: #efeeec;
-}
+
 .pagination {
   display: flex;
   align-items: center;

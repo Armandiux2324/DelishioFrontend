@@ -14,11 +14,19 @@ $ok-bg: #e8f8ee;
 $ok-fg: #1d9a56;
 $amber-bg: #fdf3e1;
 $amber-fg: #b7791f;
-$shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
+$shadow-sm:
+  0 1px 2px rgb(16 24 40 / 0.05),
+  0 1px 3px rgb(16 24 40 / 0.04);
 
 :host {
   display: block;
-  font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family:
+    'Inter',
+    'Plus Jakarta Sans',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   color: $ink;
 }
 
@@ -72,33 +80,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: $ink;
-}
-
-.c-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  padding: 0.625rem 1.25rem;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s, opacity 0.15s;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-  &--ghost {
-    background: $surface;
-    border: 1px solid $line;
-    color: $gray-700;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-  }
 }
 
 // ===== Tarjeta + tabla =====
@@ -206,28 +187,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
 }
 
 // Botón "Ver ficha" compacto
-.c-mini {
-  padding: 0.1875rem 0.5rem;
-  border: 0;
-  border-radius: 0.375rem;
-  background: #f3f4f6;
-  font: inherit;
-  font-size: 0.6875rem;
-  line-height: 1.25rem;
-  color: $gray-500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-
-  &:hover:not(:disabled) {
-    background: #e5e7eb;
-    color: $gray-700;
-  }
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
 
 .c-footer {
   display: flex;
@@ -243,27 +202,6 @@ $shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.04);
   display: flex;
   align-items: center;
   gap: 0.5rem;
-
-  &__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid $line;
-    border-radius: 0.5rem;
-    background: $surface;
-    color: $gray-400;
-    cursor: pointer;
-
-    &:hover:not(:disabled) {
-      background: #f9fafb;
-    }
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-  }
 }
 
 // ===== Ficha del cliente =====

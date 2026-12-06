@@ -37,7 +37,7 @@
         <div class="d-secret-field"><input class="d-input" id="password" name="password" [type]="secretVisible()['password'] ? 'text' : 'password'" formControlName="password"
           [attr.aria-invalid]="(form.controls.password.invalid && form.controls.password.touched) || !!state.error()?.fields?.['password']"
           aria-describedby="account-feedback" required minlength="8" autocomplete="new-password">
-          <button dButton variant="ghost" type="button" [disabled]="state.busy()" aria-controls="password" [attr.aria-pressed]="!!secretVisible()['password']" [attr.aria-label]="(secretVisible()['password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggleSecret('password')">
+          <button dButton variant="ghost" type="button" [disabled]="state.busy()" aria-controls="password" [attr.aria-pressed]="!!secretVisible()['password']" [attr.aria-label]="(secretVisible()['password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggleSecret('password')" class="d-action d-action--secondary d-action--icon d-control-icon">
             <svg [lucideIcon]="secretVisible()['password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
           </button>
         </div>
@@ -47,7 +47,7 @@
         <div class="d-secret-field"><input class="d-input" id="password_confirmation" name="password_confirmation" [type]="secretVisible()['password_confirmation'] ? 'text' : 'password'" formControlName="password_confirmation"
           [attr.aria-invalid]="(form.controls.password_confirmation.invalid && form.controls.password_confirmation.touched) || !!state.error()?.fields?.['password_confirmation']"
           aria-describedby="account-feedback" required autocomplete="new-password">
-          <button dButton variant="ghost" type="button" [disabled]="state.busy()" aria-controls="password_confirmation" [attr.aria-pressed]="!!secretVisible()['password_confirmation']" [attr.aria-label]="(secretVisible()['password_confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggleSecret('password_confirmation')">
+          <button dButton variant="ghost" type="button" [disabled]="state.busy()" aria-controls="password_confirmation" [attr.aria-pressed]="!!secretVisible()['password_confirmation']" [attr.aria-label]="(secretVisible()['password_confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggleSecret('password_confirmation')" class="d-action d-action--secondary d-action--icon d-control-icon">
             <svg [lucideIcon]="secretVisible()['password_confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
           </button>
         </div>
@@ -56,7 +56,7 @@
         <p class="d-field-error" role="alert">{{ text.mismatch }}</p>
       }
       @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalidForm }}</p> }
-      <button dButton type="submit" [disabled]="state.busy()">{{ text.registerAction }}</button>
+      <button dButton type="submit" [disabled]="state.busy()" class="d-action d-action--primary">{{ text.registerAction }}</button>
     </form>
   </div></app-panel>
   <nav><a routerLink="/login" [state]="{ locale: language() }">{{ text.backToLogin }}</a></nav>

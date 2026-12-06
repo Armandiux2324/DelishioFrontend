@@ -8,7 +8,7 @@
   <app-form-feedback id="settings-load" [state]="loadState" [english]="locale === 'en'" />
 
   @if (loadState.error()) {
-    <button type="button" class="s-btn s-btn--ghost" [disabled]="busy()" (click)="load()">
+    <button type="button" class="s-btn s-btn--ghost d-action d-action--secondary" [disabled]="busy()" (click)="load()">
       {{ text.retry }}
     </button>
   }
@@ -228,7 +228,7 @@
           <div class="s-footer">
             <button
               type="button"
-              class="s-btn s-btn--ghost"
+              class="s-btn s-btn--ghost d-action d-action--secondary"
               [disabled]="busy() || (form.pristine && hours.pristine && !logoFile())"
               (click)="reset()">
               {{ text.reset }}
@@ -236,10 +236,10 @@
 
             <button
               type="submit"
-              class="s-btn s-btn--primary"
+              class="s-btn s-btn--primary d-action d-action--primary"
               [disabled]="busy() || (form.pristine && hours.pristine && !logoFile())">
               {{ text.save }}
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+
             </button>
           </div>
         </form>
@@ -271,11 +271,11 @@
   <p class="s-confirm__text">{{ text.redemptionWarning }}</p>
 
   <div class="s-confirm__actions">
-    <button type="button" class="s-btn s-btn--ghost" (click)="loyaltyConfirmation.close()">
+    <button type="button" class="s-btn s-btn--ghost d-action d-action--secondary" (click)="loyaltyConfirmation.close()">
       {{ text.cancel }}
     </button>
 
-    <button type="button" class="s-btn s-btn--primary" (click)="save(true)">
+    <button type="button" class="s-btn s-btn--primary d-action d-action--primary" (click)="save(true)">
       {{ text.save }}
     </button>
   </div>

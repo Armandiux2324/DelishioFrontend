@@ -17,9 +17,9 @@
       </select></label><small class="hint">{{ text.countryHint }}</small>
     }
     <div class="actions">
-      @if (account.platform_configured && !account.ready) { <button dButton type="button" [disabled]="state.busy() || !account.connected && !country()" (click)="start()">{{ account.connected ? text.continue : text.start }}</button> }
-      @if (account.dashboard_url) { <a dButton variant="secondary" [href]="account.dashboard_url" target="_blank" rel="noopener noreferrer">{{ text.dashboard }}</a> }
-      <button dButton variant="secondary" type="button" [disabled]="state.busy()" (click)="load()">{{ text.refresh }}</button>
+      @if (account.platform_configured && !account.ready) { <button dButton type="button" [disabled]="state.busy() || !account.connected && !country()" (click)="start()" class="d-action d-action--primary">{{ account.connected ? text.continue : text.start }}</button> }
+      @if (account.dashboard_url) { <a dButton variant="secondary" [href]="account.dashboard_url" target="_blank" rel="noopener noreferrer" class="d-action d-action--secondary">{{ text.dashboard }}</a> }
+      <button dButton variant="secondary" type="button" [disabled]="state.busy()" (click)="load()" data-button-action="refresh" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
     </div>
-  } @else if (!state.busy()) { <button dButton variant="secondary" type="button" (click)="load()">{{ text.refresh }}</button> }
+  } @else if (!state.busy()) { <button dButton variant="secondary" type="button" (click)="load()" data-button-action="refresh" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button> }
 </section></app-panel>

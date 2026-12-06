@@ -8,9 +8,7 @@
       <p class="e-subtitle">{{ text.subtitle }}</p>
     </div>
 
-    <button type="button" class="e-btn e-btn--ghost" [disabled]="busy()" (click)="loadPage(pagination().current_page)">
-      {{ text.refresh }}
-    </button>
+    <button type="button" class="e-btn e-btn--ghost d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
   </header>
 
   @if (notice()) {
@@ -35,13 +33,11 @@
         <button
           #addButton
           type="button"
-          class="e-icon-btn e-icon-btn--accent"
+          class="e-icon-btn e-icon-btn--accent d-action d-action--primary"
           [disabled]="busy()"
           [attr.aria-label]="text.newEmployee"
           [attr.title]="text.newEmployee"
-          (click)="openEditor()">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>
-        </button>
+          (click)="openEditor()">{{ text.newEmployee }}</button>
       </div>
 
       <app-form-feedback
@@ -201,7 +197,7 @@
 
               <button
                 type="button"
-                class="e-eye"
+                class="e-eye d-action d-action--secondary d-action--icon d-control-icon"
                 [disabled]="busy()"
                 aria-controls="employee-password"
                 [attr.aria-pressed]="!!secretVisible()['employee-password']"
@@ -232,7 +228,7 @@
 
               <button
                 type="button"
-                class="e-eye"
+                class="e-eye d-action d-action--secondary d-action--icon d-control-icon"
                 [disabled]="busy()"
                 aria-controls="employee-confirmation"
                 [attr.aria-pressed]="!!secretVisible()['employee-confirmation']"
@@ -269,14 +265,14 @@
                 aria-describedby="pin-hint employee-feedback"
                 [attr.aria-invalid]="form.controls.pin.invalid && form.controls.pin.touched || !!actionState.error()?.fields?.['pin']">
 
-              <button type="button" class="e-btn e-btn--ghost e-btn--sm" [disabled]="busy()" (click)="generatePin()">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M16 7l3 3M14 9l2 2"/></svg>
+              <button type="button" class="e-btn e-btn--ghost e-btn--sm d-action d-action--primary" [disabled]="busy()" (click)="generatePin()">
+
                 {{ text.generatePin }}
               </button>
 
               <button
                 type="button"
-                class="e-icon-btn"
+                class="e-icon-btn d-action d-action--secondary d-action--icon d-control-icon"
                 [disabled]="busy()"
                 aria-controls="employee-pin"
                 [attr.aria-pressed]="!!secretVisible()['employee-pin']"
@@ -310,16 +306,16 @@
 
         <div class="e-form__footer">
           @if (selected()) {
-            <button type="button" class="e-link" [disabled]="actionState.busy()" (click)="openEditor()">
+            <button type="button" class="e-link d-action d-action--secondary" [disabled]="actionState.busy()" (click)="openEditor()">
               {{ text.cancelEdit }}
             </button>
           } @else {
             <span></span>
           }
 
-          <button type="submit" class="e-btn e-btn--primary" [disabled]="actionState.busy() || !ready()">
+          <button type="submit" class="e-btn e-btn--primary d-action d-action--primary" [disabled]="actionState.busy() || !ready()">
             {{ selected() ? text.save : text.create }}
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+
           </button>
         </div>
       </form>
@@ -373,7 +369,7 @@
 
               <button
                 type="button"
-                class="e-status"
+                class="e-status d-action d-action--secondary"
                 [class.e-status--on]="employee.active"
                 [class.e-status--off]="!employee.active"
                 [disabled]="busy()"
@@ -387,21 +383,17 @@
               <div class="e-row__actions">
                 <button
                   type="button"
-                  class="e-mini"
+                  class="e-mini d-action d-action--secondary d-action--icon"
                   [disabled]="busy()"
                   [attr.aria-label]="text.edit + ' — ' + employee.name"
-                  (click)="openEditor(employee)">
-                  {{ text.editShort }}
-                </button>
+                  (click)="openEditor(employee)" data-button-action="edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 
                 <button
                   type="button"
-                  class="e-mini e-mini--danger"
+                  class="e-mini e-mini--danger d-action d-action--danger d-action--icon"
                   [disabled]="busy()"
                   [attr.aria-label]="text.delete + ' — ' + employee.name"
-                  (click)="prepareDelete(employee)">
-                  {{ text.delete }}
-                </button>
+                  (click)="prepareDelete(employee)" data-button-action="delete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
               </div>
             </li>
           }
@@ -417,7 +409,7 @@
           <div class="e-pager">
             <button
               type="button"
-              class="e-pager__btn"
+              class="e-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
               [attr.aria-label]="text.previous"
               [disabled]="busy() || pagination().current_page <= 1"
               (click)="loadPage(pagination().current_page - 1)">
@@ -426,7 +418,7 @@
 
             <button
               type="button"
-              class="e-pager__btn"
+              class="e-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
               [attr.aria-label]="text.next"
               [disabled]="busy() || pagination().current_page >= pagination().last_page"
               (click)="loadPage(pagination().current_page + 1)">
@@ -455,13 +447,11 @@
   <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
 
   <div class="e-confirm__actions">
-    <button type="button" class="e-btn e-btn--ghost" [disabled]="actionState.busy()" (click)="confirmation.close()">
+    <button type="button" class="e-btn e-btn--ghost d-action d-action--secondary" [disabled]="actionState.busy()" (click)="confirmation.close()">
       {{ text.cancel }}
     </button>
 
-    <button type="button" class="e-btn e-btn--danger" [disabled]="actionState.busy()" (click)="remove()">
-      {{ text.confirmDelete }}
-    </button>
+    <button type="button" class="e-btn e-btn--danger d-action d-action--danger d-action--icon" [disabled]="actionState.busy()" (click)="remove()" data-button-action="delete" [attr.aria-label]="text.confirmDelete" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
   </div>
 </app-dialog>
 
@@ -478,7 +468,7 @@
     <code class="e-code">{{ pin }}</code>
 
     <div class="e-confirm__actions">
-      <button type="button" class="e-btn e-btn--primary" (click)="pinSheet.close()">
+      <button type="button" class="e-btn e-btn--primary d-action d-action--primary" (click)="pinSheet.close()">
         {{ text.done }}
       </button>
     </div>

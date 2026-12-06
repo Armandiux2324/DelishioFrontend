@@ -7,20 +7,18 @@
     </div>
     <div class="header-actions">
       <button
-        class="button secondary"
+        class="button secondary d-action d-action--secondary d-action--icon"
         type="button"
         [disabled]="historyState.busy()"
         (click)="loadHistory()"
-      >
-        {{ text.refresh }}
-      </button>
+       data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
       <button
-        class="button primary"
+        class="button primary d-action d-action--primary"
         type="button"
         [disabled]="busy() || !!pending()"
         (click)="startRegistration()"
       >
-        <span aria-hidden="true">＋</span> {{ text.newReturn }}
+         {{ text.newReturn }}
       </button>
     </div>
   </header>
@@ -41,7 +39,7 @@
       </p>
       <p>{{ attempt.payload.reason }} · {{ attempt.payload.returned_at }} UTC</p>
       <p>{{ text.uncertain }}</p>
-      <button class="button primary" type="button" [disabled]="busy()" (click)="save()">
+      <button class="button primary d-action d-action--primary" type="button" [disabled]="busy()" (click)="save()">
         {{ text.retry }}
       </button>
       <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
@@ -55,7 +53,7 @@
         <p>{{ text.orderHint }}</p>
       </div>
       <button
-        class="button secondary"
+        class="button secondary d-action d-action--secondary"
         type="button"
         [disabled]="busy() || !!pending()"
         (click)="closeRegistration()"
@@ -77,7 +75,7 @@
             aria-describedby="return-lookup-feedback"
           />
         </label>
-        <button class="button primary" type="submit" [disabled]="busy() || !!pending()">
+        <button class="button primary d-action d-action--secondary" type="submit" [disabled]="busy() || !!pending()">
           {{ text.load }}
         </button>
       </fieldset>
@@ -134,7 +132,7 @@
               <td>{{ item.quantity - item.quantity_returned }}</td>
               <td>
                 <button
-                  class="button secondary compact"
+                  class="button secondary compact d-action d-action--secondary"
                   type="button"
                   [disabled]="busy() || !!pending() || item.quantity_returned >= item.quantity"
                   [attr.aria-label]="text.choose + ' #' + item.id"
@@ -241,7 +239,7 @@
             <td class="reason-cell">{{ record.reason }}</td>
             <td>
               <button
-                class="button secondary compact"
+                class="button secondary compact d-action d-action--secondary"
                 type="button"
                 [disabled]="busy() || !!pending()"
                 (click)="useOrder(record.order_id)"
@@ -271,7 +269,7 @@
       </p>
       <div>
         <button
-          class="button secondary compact"
+          class="button secondary compact d-action d-action--secondary"
           type="button"
           [disabled]="historyState.busy() || pagination().current_page <= 1"
           (click)="loadHistory(pagination().current_page - 1)"
@@ -279,7 +277,7 @@
           {{ text.previous }}
         </button>
         <button
-          class="button secondary compact"
+          class="button secondary compact d-action d-action--secondary"
           type="button"
           [disabled]="historyState.busy() || pagination().current_page >= pagination().last_page"
           (click)="loadHistory(pagination().current_page + 1)"
@@ -389,11 +387,11 @@
       <app-form-feedback id="return-feedback" [state]="actionState" [english]="locale === 'en'" />
       <p *ngIf="pending() && !busy()" class="notice recovery" role="status">{{ text.uncertain }}</p>
       <div class="editor-actions">
-        <button class="button primary" type="submit" [disabled]="busy()">
+        <button class="button primary d-action d-action--primary" type="submit" [disabled]="busy()">
           {{ pending() ? text.retry : text.save }}
         </button>
         <button
-          class="button secondary"
+          class="button secondary d-action d-action--secondary"
           type="button"
           [disabled]="busy() || !!pending()"
           (click)="cancel()"

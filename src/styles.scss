@@ -1,6 +1,8 @@
 // Colores, tipografía, radios y espaciado.
 :root {
-  --d-font: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --d-font:
+    "Inter", "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
   --d-type-title: 1.875rem;
   --d-type-section: 1rem;
   --d-type-body: 0.875rem;
@@ -68,61 +70,180 @@
   }
 }
 
-// Controles compartidos.
-.d-button {
+// Botones: una sola base para las acciones de todos los roles.
+.d-button,
+.d-action,
+input[type="file"]::file-selector-button {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--d-space-2);
-  min-height: 2.75rem;
-  padding: 0.625rem 1rem;
-  border: 1px solid transparent;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3rem;
+  padding: var(--d-space-3) var(--d-space-6);
+  border: 1px solid var(--d-line);
   border-radius: 9999px;
-  background: var(--d-brand);
-  color: var(--d-on-brand);
-  font: 600 0.875rem/1.35 var(--d-font);
-  text-decoration: none;
+  background: var(--d-panel);
+  color: var(--d-ink);
+  font: 600 var(--d-type-control) / 1.35 var(--d-font);
+  font-size: var(--d-type-control) !important;
+  line-height: 1.35 !important;
   text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  appearance: none;
   transition:
     background-color 0.15s,
     border-color 0.15s,
+    color 0.15s,
     box-shadow 0.15s;
+  box-shadow: none;
+}
+.d-button:hover:not(:disabled),
+.d-action:hover:not(:disabled),
+input[type="file"]::file-selector-button:hover {
+  background: var(--d-surface);
+}
+.d-button[data-variant="ghost"] {
+  background: transparent;
+  color: var(--d-muted);
+  border-color: transparent;
+}
+.d-button:not([data-variant]),
+.d-button[data-variant="primary"],
+.d-action.d-action--primary {
+  background: var(--d-brand);
+  border-color: var(--d-brand);
+  color: var(--d-on-brand);
   box-shadow: var(--d-shadow);
 }
-.d-button:hover:not(:disabled) {
+.d-button[data-variant="primary"]:hover:not(:disabled),
+.d-action.d-action--primary:hover:not(:disabled) {
   background: var(--d-brand-hover);
+  border-color: var(--d-brand-hover);
 }
-.d-button[data-variant='secondary'] {
+.d-action.d-action--secondary {
   background: var(--d-panel);
   color: var(--d-ink);
   border-color: var(--d-line);
-}
-.d-button[data-variant='ghost'] {
-  color: var(--d-muted);
-  background: transparent;
   box-shadow: none;
+}
+.d-action.d-action--secondary:hover:not(:disabled) {
+  background: var(--d-surface);
+}
+.d-action.d-action--icon {
+  flex: 0 0 3rem !important;
+  width: 3rem !important;
+  min-width: 3rem !important;
+  max-width: 3rem !important;
+  height: 3rem !important;
+  padding: var(--d-space-3);
+  border-color: transparent;
   border-radius: var(--d-radius-sm);
+  background: transparent;
+  color: var(--d-muted);
+  box-shadow: none;
 }
-.d-button[data-variant='secondary']:hover:not(:disabled),
-.d-button[data-variant='ghost']:hover:not(:disabled) {
-  background: var(--d-neutral-soft);
+.d-action.d-action--icon:hover:not(:disabled) {
+  background: var(--d-surface);
+  color: var(--d-ink);
 }
-.d-button[data-variant='danger'] {
-  background: var(--d-danger);
-  color: var(--d-on-danger);
+.d-action.d-action--danger {
+  color: var(--d-danger);
 }
-.d-button[data-variant='danger']:hover:not(:disabled) {
-  background: var(--d-danger-hover);
+.d-action.d-action--danger:hover:not(:disabled) {
+  color: var(--d-danger-hover);
 }
-.d-button:disabled {
-  opacity: 0.55;
+.d-action--icon > svg {
+  flex: 0 0 auto;
+  width: 20px !important;
+  height: 20px !important;
+}
+.d-action.d-control-icon {
+  flex-basis: 2.75rem !important;
+  width: 2.75rem !important;
+  min-width: 2.75rem !important;
+  max-width: 2.75rem !important;
+  height: 2.75rem !important;
+  min-height: 2.75rem;
+}
+.d-button:disabled,
+.d-action:disabled,
+.d-action[aria-disabled="true"] {
+  opacity: 0.45;
   cursor: not-allowed;
+  box-shadow: none;
 }
 .d-button:focus-visible,
+.d-action:focus-visible,
 .d-input:focus-visible,
-.d-select:focus-visible {
+.d-select:focus-visible,
+input[type="file"]:focus-visible::file-selector-button {
+  outline: 3px solid var(--d-brand);
+  outline-offset: 3px;
+}
+input[type="file"]::file-selector-button {
+  margin-inline-end: var(--d-space-3);
+}
+// Los controles de navegación y selección conservan su estado independiente.
+app-navigation button {
+  display: flex;
+  align-items: center;
+  gap: var(--d-space-3);
+  min-height: 3rem;
+  padding: var(--d-space-3);
+  text-align: start;
+  border: 0;
+  border-radius: var(--d-radius-sm);
+  color: var(--d-muted);
+  background: transparent;
+  font: 500 var(--d-type-body) / 1.4 var(--d-font);
+}
+app-navigation button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+app-admin-dashboard .d-tab {
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--d-muted);
+  font: 500 var(--d-type-control) / 1.35 var(--d-font);
+  min-height: 3rem;
+  padding: var(--d-space-3) var(--d-space-4);
+  cursor: pointer;
+}
+app-admin-dashboard .d-tab--active {
+  background: var(--d-panel);
+  border-color: var(--d-line);
+  color: var(--d-ink);
+  box-shadow: var(--d-shadow);
+}
+app-chef-queue .filters button {
+  min-height: 3rem;
+  padding: var(--d-space-3) var(--d-space-4);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--d-muted);
+  font: 600 var(--d-type-control) / 1.35 var(--d-font);
+  cursor: pointer;
+}
+app-chef-queue .filters button[aria-pressed="true"] {
+  background: var(--d-panel);
+  border-color: var(--d-line);
+  color: var(--d-ink);
+}
+app-chef-queue .filters button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+app-chef-queue .filters button:focus-visible,
+app-admin-dashboard .d-tab:focus-visible {
   outline: 3px solid var(--d-brand);
   outline-offset: 3px;
 }
@@ -180,8 +301,8 @@ textarea.d-input {
   color: var(--d-muted);
   opacity: 1;
 }
-.d-input[aria-invalid='true'],
-.d-select[aria-invalid='true'] {
+.d-input[aria-invalid="true"],
+.d-select[aria-invalid="true"] {
   border-color: var(--d-danger);
 }
 .d-field-hint {
@@ -240,25 +361,25 @@ textarea.d-input {
   line-height: 1.4;
   font-weight: 600;
 }
-.d-badge[data-status='pending'] {
+.d-badge[data-status="pending"] {
   color: var(--d-warning);
   background: var(--d-warning-soft);
 }
-.d-badge[data-status='in_preparation'] {
+.d-badge[data-status="in_preparation"] {
   color: var(--d-info);
   background: var(--d-info-soft);
 }
-.d-badge[data-status='ready'],
-.d-badge[data-status='active'] {
+.d-badge[data-status="ready"],
+.d-badge[data-status="active"] {
   color: var(--d-success);
   background: var(--d-success-soft);
 }
-.d-badge[data-status='cancelled'],
-.d-badge[data-status='error'] {
+.d-badge[data-status="cancelled"],
+.d-badge[data-status="error"] {
   color: var(--d-danger);
   background: var(--d-danger-soft);
 }
-.d-badge[data-status='suspended'] {
+.d-badge[data-status="suspended"] {
   color: var(--d-muted);
   background: var(--d-neutral-soft);
 }
@@ -275,6 +396,7 @@ textarea.d-input {
 
 @media (prefers-reduced-motion: reduce) {
   .d-button,
+  .d-action,
   .d-input,
   .d-select {
     transition: none;
@@ -350,7 +472,7 @@ app-root :where(*) {
       legend,
       dt,
       .eyebrow,
-      [class$='-kicker'],
+      [class$="-kicker"],
       .d-kicker,
       .menu-heading > p,
       .nav-caption,
@@ -407,10 +529,10 @@ app-root :where(*) {
       .prebill-note,
       .pagination,
       .workflow-pagination,
-      [class$='-footer'],
-      [class*='__sub'],
-      [class*='__meta'],
-      [class*='__hint'],
+      [class$="-footer"],
+      [class*="__sub"],
+      [class*="__meta"],
+      [class*="__hint"],
       .table-heading p,
       .workflow-table-top p,
       .workflow-form-header p,
@@ -445,7 +567,14 @@ app-root :where(*) {
   }
 
   app-root
-    :where(button, .d-button, .primary-button, .outline-button, .text-button, .table-action) {
+    :where(
+      button,
+      .d-button,
+      .primary-button,
+      .outline-button,
+      .text-button,
+      .table-action
+    ) {
     font-size: var(--d-type-control) !important;
     line-height: 1.35 !important;
   }
@@ -460,7 +589,15 @@ app-root :where(*) {
     font-size: var(--d-type-control) !important;
   }
 
-  app-root :where(.workflow-tabs a, .workflow-tabs button, .d-tab, .i-tabs a, .p-tabs a, .s-tab) {
+  app-root
+    :where(
+      .workflow-tabs a,
+      .workflow-tabs button,
+      .d-tab,
+      .i-tabs a,
+      .p-tabs a,
+      .s-tab
+    ) {
     font-size: var(--d-type-secondary) !important;
   }
 
@@ -473,7 +610,14 @@ app-root :where(*) {
   }
 
   app-root
-    :where([class$='__value'], .stat-value, .i-stat > strong, .d-sum strong, .glass b, .generated) {
+    :where(
+      [class$="__value"],
+      .stat-value,
+      .i-stat > strong,
+      .d-sum strong,
+      .glass b,
+      .generated
+    ) {
     font-size: var(--d-type-metric) !important;
     line-height: 1.3334 !important;
   }
@@ -573,5 +717,250 @@ app-root :where(*) {
     left: 0;
     width: 100%;
     box-sizing: border-box;
+  }
+}
+
+// Ajustes de espacio: el escritorio conserva la composición de cada pantalla.
+app-root
+  :where(
+    main,
+    section,
+    article,
+    aside,
+    form,
+    fieldset,
+    app-panel,
+    app-dialog,
+    .table-scroll,
+    .d-table-wrap
+  ) {
+  box-sizing: border-box;
+  min-width: 0;
+}
+app-root
+  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+app-root
+  :where(
+    .actions,
+    .row-actions,
+    .header-actions,
+    .editor-actions,
+    .form-actions,
+    .receipt-actions,
+    .tools,
+    .pagination,
+    [class$="__actions"],
+    [class$="-actions"],
+    .workflow-footer
+  ) {
+  flex-wrap: wrap;
+  gap: var(--d-space-2);
+}
+app-root
+  :where(
+    .table-scroll,
+    .d-table-wrap,
+    .workflow-table-scroll,
+    .c-table-wrap,
+    .i-table-wrap,
+    .rs-table-wrap
+  ) {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+app-root :where(table) {
+  width: 100%;
+}
+app-root :where(td, th) {
+  overflow-wrap: anywhere;
+}
+app-root :where(td:has(.d-action), th:has(.d-action)) {
+  white-space: nowrap;
+}
+app-root
+  :where(.d-secret-field, .e-password, .e-pin, .rs-password, .control)
+  .d-control-icon {
+  flex-shrink: 0;
+}
+@media (max-width: 64rem) {
+  app-root
+    :where(
+      .header-actions,
+      .page-actions,
+      .e-header,
+      .i-header__actions,
+      .p-header__actions,
+      .rs-header__actions
+    ) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 40rem) {
+  app-root
+    :where(
+      main,
+      .workspace,
+      .e-page,
+      .i-page,
+      .p-page,
+      .c-page,
+      .rs-page,
+      .report-workspace,
+      .cash-workspace,
+      .product-workspace
+    ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  app-root
+    :where(
+      fieldset,
+      .workflow-fields,
+      .form-grid,
+      .field-grid,
+      .e-fieldset,
+      .rs-fieldset,
+      .p-fieldset,
+      .i-fieldset,
+      .report-filters,
+      .s-grid,
+      .s-fields,
+      .date-fields
+    ) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  app-root
+    :where(form, fieldset)
+    :where(
+      label,
+      .field,
+      .form-field,
+      .e-field,
+      .rs-field,
+      .p-field,
+      .i-field,
+      .s-field
+    ) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  app-root
+    :where(form, fieldset)
+    :where(.span-two, .full-width, [class$="--full"]) {
+    grid-column: 1 / -1;
+  }
+  app-root
+    :where(
+      .actions,
+      .header-actions,
+      .form-actions,
+      .editor-actions,
+      .workflow-footer,
+      [class$="__actions"]
+    )
+    > .d-action--primary:not(.d-action--icon) {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  app-root :where(.d-action--icon) {
+    flex: 0 0 auto;
+  }
+  app-root :where(.d-action:not(.d-action--icon)) {
+    min-height: 3rem;
+  }
+  app-root
+    :where(
+      .e-card__head,
+      .i-card__head,
+      .p-card__head,
+      .rs-card__head,
+      .section-header,
+      .workflow-form-header
+    ) {
+    flex-wrap: wrap;
+    gap: var(--d-space-3);
+  }
+  app-root
+    :where(
+      .pagination,
+      .e-footer,
+      .i-footer,
+      .c-footer,
+      .p-footer,
+      .rs-footer
+    ) {
+    flex-wrap: wrap;
+    gap: var(--d-space-3);
+  }
+  app-root :where(dialog) {
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+  app-root
+    :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    font-size: 1rem !important;
+  }
+}
+
+.d-action[hidden] {
+  display: none !important;
+}
+app-root .e-status[aria-pressed="true"] {
+  background: var(--d-success-soft);
+  color: var(--d-success);
+  border-color: transparent;
+}
+app-root .e-status[aria-pressed="false"] {
+  background: var(--d-surface);
+  color: var(--d-muted);
+  border-color: var(--d-line);
+}
+
+// Los tooltips de ventas por hora permanecen dentro del viewport en tablet y móvil.
+@media (max-width: 64rem) {
+  app-root app-admin-dashboard .d-zone:nth-child(n + 13) .d-tip {
+    left: auto;
+    right: calc(50% + var(--d-space-3));
+  }
+}
+@media (max-width: 40rem) {
+  app-root app-admin-dashboard .d-tip {
+    box-sizing: border-box;
+    min-width: 0;
+    width: calc(50vw - var(--d-space-6));
+    max-width: 9rem;
+    padding: var(--d-space-2);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+app-root app-chef-layout {
+  --d-brand: inherit !important;
+  --d-brand-soft: inherit !important;
+}
+
+@media (max-width: 40rem) {
+  app-root :where(.e-pin, .e-form__footer, .p-form__footer, .rs-form__footer) {
+    flex-wrap: wrap !important;
+    gap: var(--d-space-2);
+  }
+  app-root .e-pin .e-input {
+    flex: 1 1 100% !important;
+  }
+  app-root
+    :where(.e-form__footer, .p-form__footer, .rs-form__footer)
+    > .d-action--primary {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  app-root h1 {
+    overflow-wrap: anywhere;
   }
 }

@@ -91,11 +91,11 @@
               }
             </span>
           </label>
-          <button dButton type="submit" [disabled]="busy() || verification.invalid">
-            @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
+          <button dButton type="submit" [disabled]="busy() || verification.invalid" class="d-action d-action--primary">
+            @if (busy()) {  }
             {{ text.verify }}
           </button>
-          <button dButton type="button" variant="secondary" [disabled]="busy()" (click)="cancelVerification()">{{ text.back }}</button>
+          <button dButton type="button" variant="secondary" [disabled]="busy()" (click)="cancelVerification()" class="d-action d-action--secondary">{{ text.back }}</button>
         </form>
         } @else {
         <form #credentials="ngForm" (ngSubmit)="signIn(login.value, password)">
@@ -114,7 +114,7 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M7 11V7a5 5 0 0 1 10 0v4" /></svg>
               <input class="d-input" id="login-password" #passwordState="ngModel" [type]="passwordVisible() ? 'text' : 'password'" name="password" [(ngModel)]="password"
                 required autocomplete="current-password" [placeholder]="en ? 'Enter your password' : 'Ingresa tu contraseña'">
-              <button class="reveal" type="button" aria-controls="login-password" [attr.aria-pressed]="passwordVisible()"
+              <button class="reveal d-action d-action--secondary d-action--icon d-control-icon" type="button" aria-controls="login-password" [attr.aria-pressed]="passwordVisible()"
                 [attr.aria-label]="passwordVisible() ? text.hidePassword : text.showPassword"
                 (click)="passwordVisible.set(!passwordVisible())">
                 <svg class="icon eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0" /></svg>
@@ -125,8 +125,8 @@
             <small class="field-error">{{ en ? 'Enter your password.' : 'Ingresa tu contraseña.' }}</small>
             }
           </label>
-          <button dButton type="submit" [disabled]="busy() || googleBusy() || credentials.invalid">
-            @if (busy()) { <span class="spinner" aria-hidden="true"></span> }
+          <button dButton type="submit" [disabled]="busy() || googleBusy() || credentials.invalid" class="d-action d-action--primary">
+            @if (busy()) {  }
             {{ en ? 'Sign in' : 'Iniciar sesión' }}
           </button>
         </form>

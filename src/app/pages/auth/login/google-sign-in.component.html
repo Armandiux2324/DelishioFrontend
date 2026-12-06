@@ -17,21 +17,21 @@
         }
         <div class="d-field"><label for="google-password">{{ account.google_action === 'link' ? text.currentPassword : text.password }}</label>
           <div class="d-secret-field"><input class="d-input" id="google-password" [type]="visible()['password'] ? 'text' : 'password'" formControlName="password" required [attr.autocomplete]="account.google_action === 'link' ? 'current-password' : 'new-password'" aria-describedby="google-feedback" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid || !!state.error()?.fields?.['password']">
-            <button dButton variant="ghost" type="button" aria-controls="google-password" [attr.aria-pressed]="!!visible()['password']" [attr.aria-label]="(visible()['password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggle('password')"><svg [lucideIcon]="visible()['password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg></button>
+            <button dButton variant="ghost" type="button" aria-controls="google-password" [attr.aria-pressed]="!!visible()['password']" [attr.aria-label]="(visible()['password'] ? text.hideSecret : text.showSecret) + ' ' + text.password" (click)="toggle('password')" class="d-action d-action--secondary d-action--icon d-control-icon"><svg [lucideIcon]="visible()['password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg></button>
           </div>
         </div>
         @if (account.google_action === 'register') {
           <div class="d-field"><label for="google-confirmation">{{ text.confirmPassword }}</label>
             <div class="d-secret-field"><input class="d-input" id="google-confirmation" [type]="visible()['confirmation'] ? 'text' : 'password'" formControlName="password_confirmation" required autocomplete="new-password" aria-describedby="google-feedback" [attr.aria-invalid]="form.controls.password_confirmation.touched && (form.controls.password_confirmation.invalid || form.hasError('passwordMismatch')) || !!state.error()?.fields?.['password_confirmation']">
-              <button dButton variant="ghost" type="button" aria-controls="google-confirmation" [attr.aria-pressed]="!!visible()['confirmation']" [attr.aria-label]="(visible()['confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggle('confirmation')"><svg [lucideIcon]="visible()['confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg></button>
+              <button dButton variant="ghost" type="button" aria-controls="google-confirmation" [attr.aria-pressed]="!!visible()['confirmation']" [attr.aria-label]="(visible()['confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPassword" (click)="toggle('confirmation')" class="d-action d-action--secondary d-action--icon d-control-icon"><svg [lucideIcon]="visible()['confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg></button>
             </div>
           </div>
           <small class="d-field-hint">{{ text.passwordHint }}</small>
         }
         @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ form.hasError('passwordMismatch') ? text.mismatch : text.invalidForm }}</p> }
-        <button dButton type="submit">{{ account.google_action === 'link' ? text.googleLinkAction : text.registerAction }}</button>
+        <button dButton type="submit" class="d-action d-action--primary">{{ account.google_action === 'link' ? text.googleLinkAction : text.registerAction }}</button>
       </fieldset>
     </form>
   }
-  @if (unavailable() || pending()) { <button dButton variant="secondary" type="button" [disabled]="disabled || state.busy() || loading()" (click)="load()">{{ text.googleRetry }}</button> }
+  @if (unavailable() || pending()) { <button dButton variant="secondary" type="button" [disabled]="disabled || state.busy() || loading()" (click)="load()" class="d-action d-action--secondary">{{ text.googleRetry }}</button> }
 </section>

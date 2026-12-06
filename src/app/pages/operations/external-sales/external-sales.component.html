@@ -2,14 +2,12 @@
   [title]="viewingId() ? text.sale + ' #' + viewingId() : text.title"
   [subtitle]="text.subtitle"
 >
-  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="refresh()">
-    {{ text.refresh }}
-  </button>
-  <button dButton type="button" [disabled]="busy()" (click)="open()">{{ text.create }}</button>
+  <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="refresh()" data-button-action="refresh" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.refresh" title="Actualizar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+  <button dButton type="button" [disabled]="busy()" (click)="open()" class="d-action d-action--primary">{{ text.create }}</button>
 </app-page-heading>
 @if (viewingId()) {
   <div class="actions">
-    <button dButton variant="secondary" [disabled]="busy()" (click)="back()">
+    <button dButton variant="secondary" [disabled]="busy()" (click)="back()" class="d-action d-action--secondary">
       {{ text.back }}
     </button>
   </div>
@@ -54,7 +52,7 @@
                     [disabled]="busy()"
                     [attr.aria-label]="text.detail + ' #' + sale.id"
                     (click)="show(sale.id)"
-                  >
+                   class="d-action d-action--secondary">
                     {{ text.detail }}
                   </button>
                 </td>
@@ -72,7 +70,7 @@
           variant="secondary"
           [disabled]="busy() || pagination().current_page <= 1"
           (click)="load(pagination().current_page - 1)"
-        >
+         class="d-action d-action--secondary">
           {{ text.previous }}
         </button>
         <button
@@ -80,7 +78,7 @@
           variant="secondary"
           [disabled]="busy() || pagination().current_page >= pagination().last_page"
           (click)="load(pagination().current_page + 1)"
-        >
+         class="d-action d-action--secondary">
           {{ text.next }}
         </button>
       </footer>
@@ -126,7 +124,7 @@
   />
   @if (uncertain()) {
     <p role="alert">{{ text.uncertain }}</p>
-    <button dButton variant="secondary" [disabled]="busy()" (click)="review()">
+    <button dButton variant="secondary" [disabled]="busy()" (click)="review()" class="d-action d-action--secondary">
       {{ text.review }}
     </button>
   }
@@ -273,9 +271,7 @@
               type="button"
               [disabled]="actionState.busy() || uncertain() || form.controls.items.length <= 1"
               (click)="remove(index)"
-            >
-              {{ text.remove }}
-            </button>
+             data-button-action="delete" class="d-action d-action--danger d-action--icon" [attr.aria-label]="text.remove" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
           </section>
         }
       </div>
@@ -285,7 +281,7 @@
         type="button"
         [disabled]="actionState.busy() || uncertain() || form.controls.items.length >= 100"
         (click)="add()"
-      >
+       class="d-action d-action--primary">
         {{ text.add }}
       </button>
     </fieldset>
@@ -299,10 +295,10 @@
         type="button"
         [disabled]="actionState.busy()"
         (click)="creator.close()"
-      >
+       class="d-action d-action--secondary">
         {{ text.close }}
       </button>
-      <button dButton type="submit" [disabled]="actionState.busy() || !ready() || uncertain()">
+      <button dButton type="submit" [disabled]="actionState.busy() || !ready() || uncertain()" class="d-action d-action--primary">
         {{ text.save }}
       </button>
     </div>
