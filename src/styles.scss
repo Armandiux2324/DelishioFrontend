@@ -834,8 +834,9 @@ app-root
 app-root :where(table) {
   width: 100%;
 }
+// Los cortes de palabras no deben reducir el ancho mínimo de las columnas.
 app-root :where(td, th) {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 app-root :where(td:has(.d-action), th:has(.d-action)) {
   white-space: nowrap;

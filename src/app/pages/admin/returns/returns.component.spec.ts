@@ -341,6 +341,12 @@ describe('Administrator line item returns', () => {
     expect(text).toContain('Producto frío');
     expect(text).toContain('#99');
     expect(text).toContain('#7');
+    const table: HTMLTableElement = fixture.nativeElement.querySelector('.history-table');
+    const header: HTMLTableCellElement = table.querySelector('thead th')!;
+    const action: HTMLButtonElement = table.querySelector('tbody button')!;
+    expect(getComputedStyle(header).overflowWrap).toBe('normal');
+    expect(getComputedStyle(action).whiteSpace).toBe('nowrap');
+    expect(action.getBoundingClientRect().height).toBe(48);
     expect(fixture.nativeElement.querySelector('a[href*="reports"]')).toBeNull();
     expect(api.getOrderItemReturns.calls.first().args).toEqual([1, '']);
   });

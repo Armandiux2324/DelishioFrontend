@@ -53,6 +53,8 @@ Los enlaces de Mesero conservan la precuenta existente y añaden Turnos/Caja. Ch
 
 **Promociones**, en `/admin/promotions`, permite listar, crear, editar, activar/desactivar y dar de baja con confirmación. Integra las condiciones `min_amount`, `product_quantity` y `category_discount`, y descuentos `percentage` o `fixed_amount`.
 
+Las imágenes de promociones se sirven desde el backend. Su `APP_URL` debe incluir el mismo puerto donde ejecutas Laravel (por ejemplo, `APP_URL=http://localhost:8000`) y debe existir el enlace `php artisan storage:link`. El proxy del frontend solo reenvía las peticiones a `/api`; las imágenes usan la URL pública que devuelve Laravel. Si cambias `APP_URL`, ejecuta `php artisan config:clear`, reinicia Laravel y vuelve a cargar las promociones. No es necesario volver a subir las imágenes existentes.
+
 Las cantidades de productos deben ser enteras y positivas. El descuento por categoría requiere al menos una categoría y no usa valor de condición. Los descuentos porcentuales admiten hasta 100 y los montos hasta 99999999.99, con hasta dos decimales.
 
 Las fechas mantienen el formato `YYYY-MM-DD`. Los días se envían como abreviaciones `Mon` a `Sun` separadas por comas; no seleccionar días elimina la restricción. El horario requiere ambas horas diferentes o ninguna y admite cruzar medianoche. Las horas conservan sus segundos y se envían sin conversión de zona horaria.

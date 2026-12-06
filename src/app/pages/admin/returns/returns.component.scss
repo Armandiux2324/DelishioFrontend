@@ -176,6 +176,12 @@ small {
 .history-table td {
   padding: 17px 16px;
 }
+.history-table th {
+  overflow-wrap: normal;
+}
+.history-table td:last-child .d-action {
+  white-space: nowrap;
+}
 .quantity {
   text-align: center;
 }
