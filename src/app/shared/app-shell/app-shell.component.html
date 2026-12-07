@@ -1,6 +1,6 @@
 @let english = session.user?.locale === 'en';
 <a class="skip-link" href="#main-content">{{ english ? 'Skip to content' : 'Saltar al contenido' }}</a>
-<div class="shell" [class.menu-open]="menuOpen()" (keydown.escape)="closeMenu()">
+<div class="shell" [class.menu-open]="menuOpen()" [class.customer-shell]="mode === 'customer'" (keydown.escape)="closeMenu()">
   @if (mode === 'admin') {
     <aside id="workspace-navigation" class="sidebar" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
       <a class="brand" [routerLink]="session.home" aria-label="Delishio">
@@ -10,6 +10,9 @@
       <app-navigation appearance="drawer" [items]="navigation" [english]="english" [label]="english ? 'Main navigation' : 'Navegación principal'" />
       <app-session-header [area]="area" [sidebar]="true" />
     </aside>
+  }
+  @if(mode === 'customer') {
+    <aside class="customer-sidebar"><a class="brand" [routerLink]="session.home" aria-label="Delishio"><span class="brand-symbol" aria-hidden="true">D</span><span class="brand-name">Delishio</span></a><p class="nav-caption">{{ english ? 'YOUR SPACE' : 'TU ESPACIO' }}</p><app-navigation appearance="sidebar" [items]="navigation" [english]="english" [label]="english ? 'Customer navigation' : 'Navegación del cliente'" /></aside>
   }
   <div class="workspace">
     <div class="topbar">

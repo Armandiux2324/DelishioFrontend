@@ -1100,3 +1100,19 @@ app-root app-dialog.d-side-panel dialog::backdrop {
   background: rgb(0 0 0 / 0.2);
   backdrop-filter: blur(4px);
 }
+
+// Perfil del cliente accesible desde el avatar sin agregar otra sección principal.
+app-shell[data-mode='customer'] app-session-header .profile-link {
+  border-radius: 999px;
+  background: var(--d-brand-soft);
+  color: var(--d-brand);
+  padding: .5rem .75rem;
+}
+
+app-shell[data-mode='customer'] app-session-header header.compact { padding: 0; justify-content: flex-end; }
+app-shell[data-mode='customer'] app-session-header header.compact .brand { display: none; }
+app-shell[data-mode='customer'] app-session-header .account { gap: .5rem; flex-wrap: nowrap; }
+@media(max-width:40rem) {
+  app-shell[data-mode='customer'] app-session-header .account button span { display: none; }
+  app-shell[data-mode='customer'] app-session-header .profile-link { min-height: 2rem; padding: .375rem; }
+}

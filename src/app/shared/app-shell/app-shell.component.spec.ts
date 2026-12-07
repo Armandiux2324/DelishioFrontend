@@ -36,6 +36,6 @@ describe('Collapsible workspace navigation',()=>{
   });
   it('keeps customer navigation without an admin menu',()=>{
     fixture.componentRef.setInput('mode','customer');fixture.detectChanges();
-    expect(view.querySelector('.menu-toggle')).toBeNull();expect(view.querySelector('aside')).toBeNull();expect(view.querySelector('.bottom-navigation')).not.toBeNull();
+    expect(view.querySelector('.menu-toggle')).toBeNull();expect(view.querySelector('aside.sidebar')).toBeNull();expect(view.querySelector('.customer-sidebar app-navigation')).not.toBeNull();expect(view.querySelector('.bottom-navigation')).not.toBeNull();
   });
 });

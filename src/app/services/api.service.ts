@@ -177,12 +177,12 @@ export class ApiService {
   closeWaiterOrder(id:number,payload:CheckoutInput) { return this.client.post<{data:WaiterOrder}>('/waiter/orders/'+id+'/close',payload,this.auth()); }
   getChefQueue(page=1,status?:PreparationStatus) { return this.client.get<ChefQueuePage>('/chef/queue',{...this.auth(),params:{page,...(status?{status}:{})}}); }
   updateChefQueueItem(id:number,status:'in_preparation'|'ready') { return this.client.patch<{data:ChefQueueItem}>('/chef/queue/'+id,{status},this.auth()); }
-  getCustomerRestaurants(page=1){return this.client.get<CustomerPage<CustomerRestaurant>>('/customer/restaurants',{...this.auth(),params:{page}});}
+  getCustomerRestaurants(page=1,filters:Record<string,string|number>={}){return this.client.get<CustomerPage<CustomerRestaurant>>('/customer/restaurants',{...this.auth(),params:{page,...filters}});}
   getCustomerRestaurant(id:number){return this.client.get<{data:CustomerRestaurant}>('/customer/restaurants/'+id,this.auth());}
-  getCustomerMenu(id:number,page=1){return this.client.get<CustomerPage<CustomerMenuItem>>('/customer/restaurants/'+id+'/menu',{...this.auth(),params:{page}});}
+  getCustomerMenu(id:number,page=1,filters:Record<string,string|number>={}){return this.client.get<CustomerPage<CustomerMenuItem>>('/customer/restaurants/'+id+'/menu',{...this.auth(),params:{page,...filters}});}
   getCustomerPromotions(id:number,page=1){return this.client.get<CustomerPage<CustomerPromotion>>('/customer/restaurants/'+id+'/promotions',{...this.auth(),params:{page}});}
   createCustomerOrder(id:number,payload:CustomerOrderInput,key:string){return this.client.post<{data:CustomerOrder}>('/customer/restaurants/'+id+'/orders',payload,{headers:{...this.auth().headers,'Idempotency-Key':key}});}
-  getCustomerOrders(page=1){return this.client.get<CustomerPage<CustomerOrder>>('/customer/orders',{...this.auth(),params:{page}});}
+  getCustomerOrders(page=1,filters:Record<string,string|number>={}){return this.client.get<CustomerPage<CustomerOrder>>('/customer/orders',{...this.auth(),params:{page,...filters}});}
   getCustomerOrder(id:number){return this.client.get<{data:CustomerOrder}>('/customer/orders/'+id,this.auth());}
   getCustomerPayment(id:number){return this.client.post<{data:CustomerPayment}>('/customer/orders/'+id+'/payment',{},this.auth());}
   getCustomerBalances(page=1){return this.client.get<CustomerBalancesPage>('/customer/loyalty-balances',{...this.auth(),params:{page}});}
