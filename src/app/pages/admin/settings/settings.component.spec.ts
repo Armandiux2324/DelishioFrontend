@@ -41,6 +41,11 @@ describe('Administrator restaurant settings', () => {
   });
   afterEach(() => session.clear());
 
+  it('updates only changed platform links and rejects unsafe destinations',async()=>{
+    component['form'].controls.rappi_url.setValue('https://www.rappi.com.mx/restaurantes/123-bistro');
+    await component['save']();expect(api.updateRestaurantSettings).toHaveBeenCalledWith({rappi_url:'https://www.rappi.com.mx/restaurantes/123-bistro'});
+    component['form'].controls.rappi_url.setValue('http://www.rappi.com.mx/restaurantes/123');api.updateRestaurantSettings.calls.reset();await component['save']();expect(api.updateRestaurantSettings).not.toHaveBeenCalled();
+  });
   it('loads Stripe only in its own tab and preserves unsaved settings',async()=>{
     const view=fixture.nativeElement as HTMLElement;
     expect(view.querySelector('app-stripe-connect')).toBeNull();expect(api.getStripeConnection).not.toHaveBeenCalled();
@@ -67,7 +72,7 @@ describe('Administrator restaurant settings', () => {
     expect(component['form'].controls.loyalty_factor.disabled).toBeTrue();
     expect(fixture.nativeElement.querySelector('[name=restaurant_id]')).toBeNull();
     expect(fixture.nativeElement.querySelector('[name=stripe_account_id]')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('form.s-card input,form.s-card textarea,form.s-card select').length).toBe(19);
+    expect(fixture.nativeElement.querySelectorAll('form.s-card input,form.s-card textarea,form.s-card select').length).toBe(23);
   });
 
   it('sends only changed editable fields and preserves exact decimal strings', async () => {

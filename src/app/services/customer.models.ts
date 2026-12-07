@@ -1,7 +1,8 @@
+import {DeliveryLinks} from './external-platform-sale.models';
 
 import {Promotion} from './customer-promotion.models';
 export interface CustomerPage<T>{data:T[];meta:{current_page:number;last_page:number;total:number};categories?:{id:number;name:string}[];restaurants?:{id:number;name:string}[]}
-export interface CustomerRestaurant{is_affiliated?:boolean;id:number;name:string;description:string|null;address:string|null;phone:string|null;logo_url:string|null;schedule:string|null;currency:'USD'|'MXN';loyalty_enabled:boolean;loyalty_factor:string|null;loyalty_redeem_value:string|null;dual_pricing_enabled:boolean;dual_pricing_percentage:string|null}
+export interface CustomerRestaurant extends DeliveryLinks{is_affiliated?:boolean;id:number;name:string;description:string|null;address:string|null;phone:string|null;logo_url:string|null;schedule:string|null;currency:'USD'|'MXN';loyalty_enabled:boolean;loyalty_factor:string|null;loyalty_redeem_value:string|null;dual_pricing_enabled:boolean;dual_pricing_percentage:string|null}
 export interface CustomerMenuItem{id:number;category_id:number;name:string;sale_price:string;description:string|null;image_url:string|null;legal_age_required:boolean;category:{id:number;name:string;super_category_id:number}|null;tax_percentage:string|null}
 export interface CustomerCartItem{menu_item_id:number;quantity:number;modifiers:string|null;kitchen_notes:string|null}
 export interface CustomerOrderInput{service_type:'takeout';items:CustomerCartItem[]}

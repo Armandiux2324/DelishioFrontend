@@ -1,3 +1,4 @@
+import {deliveryPlatforms, validDeliveryUrl} from '../../../services/external-platform-sale.models';
 import { Component, computed, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -49,9 +50,15 @@ export class SettingsComponent implements OnInit, OnDestroy {
     discount_limit_per_shift:{min:0,max:999999.99,step:'.01'}, courtesy_percentage:{min:0,max:100,step:'.01'},
     courtesy_daily_limit:{min:0,max:4294967295,step:'1'}, overtime_weekly_hours:{min:0,max:168,step:'.01'}, overtime_multiplier:{min:1,max:99.99,step:'.01'},
   };
+  protected deliveryLink(field:string):string|null { const platform=deliveryPlatforms.find(p=>p.field===field); if(!platform)return null;const value=this.form.controls[platform.field].value;return value&&validDeliveryUrl(value,platform.field)?value:null; }
   protected timezoneOptions(): string[] { return [...new Set([...restaurantTimezones, ...(this.baseline?.timezone ? [this.baseline.timezone] : [])])].sort(); }
   protected readonly hours = this.builder.group({opens_at:['',Validators.pattern(/^(?:[01]\d|2[0-3]):[0-5]\d$|^$/)],closes_at:['',Validators.pattern(/^(?:[01]\d|2[0-3]):[0-5]\d$|^$/)]}, {validators: control => Boolean(control.get('opens_at')?.value) === Boolean(control.get('closes_at')?.value) ? null : {pair:true}});
+  protected readonly deliveryPlatforms = deliveryPlatforms;
   protected readonly form = this.builder.group({
+    ubereats_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'ubereats_url') ? null : {deliveryUrl:true}]],
+    didi_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'didi_url') ? null : {deliveryUrl:true}]],
+    rappi_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'rappi_url') ? null : {deliveryUrl:true}]],
+    doordash_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'doordash_url') ? null : {deliveryUrl:true}]],
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)]],
     description: ['', descriptionBytes], address: ['', Validators.maxLength(255)],
     phone: ['', Validators.maxLength(20)], logo_url: ['', [httpUrl, Validators.maxLength(255)]],
@@ -78,6 +85,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     { title: 'financial', hint: 'financialHint', fields: ['currency', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'] },
     { title: 'loyalty', hint: 'loyaltyHint', fields: ['loyalty_enabled', 'loyalty_factor', 'loyalty_redeem_value'] },
     { title: 'dual', hint: 'dualHint', fields: ['dual_pricing_enabled', 'dual_pricing_percentage'] },
+    { title: 'delivery', hint: 'deliveryHint', fields: ['ubereats_url', 'didi_url', 'rappi_url', 'doordash_url'] },
     { title: 'payroll', hint: 'payrollHint', fields: ['timezone', 'overtime_weekly_hours', 'overtime_multiplier'] },
   ] as const;
 

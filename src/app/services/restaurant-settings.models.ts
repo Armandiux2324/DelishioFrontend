@@ -1,4 +1,5 @@
-export interface RestaurantSettingsValues {
+import {DeliveryLinks} from './external-platform-sale.models';
+export interface RestaurantSettingsValues extends DeliveryLinks {
   name: string;
   description: string | null;
   address: string | null;

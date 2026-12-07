@@ -257,7 +257,7 @@ export class ApiService {
     return this.client.post<{url:string}>(restaurantId === undefined ? '/admin/stripe-connect/onboarding' : '/auth/super-admin/restaurants/'+restaurantId+'/stripe-connect/onboarding',payload,this.auth());
   }
   updateRestaurant(id: number, payload: UpdateRestaurantPayload, logo?:File) {
-    if(logo){const body=new FormData();body.append('_method','PUT');body.append('logo',logo);for(const [key,value] of Object.entries(payload))body.append(key,String(value));return this.client.post<{data:Restaurant}>('/auth/super-admin/restaurants/'+id,body,this.auth());}
+    if(logo){const body=new FormData();body.append('_method','PUT');body.append('logo',logo);for(const [key,value] of Object.entries(payload))body.append(key,value===null?'':String(value));return this.client.post<{data:Restaurant}>('/auth/super-admin/restaurants/'+id,body,this.auth());}
     return this.client.put<{ data: Restaurant }>('/auth/super-admin/restaurants/' + id, payload, this.auth());
   }
 

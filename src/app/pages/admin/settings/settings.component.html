@@ -62,7 +62,7 @@
                       <div class="s-field">
                         <label class="s-label" [for]="field === 'schedule' ? 'setting-opens' : 'setting-' + field">
                           {{ text[field] }}
-                          @if (['description', 'address', 'phone', 'logo_url', 'schedule', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'].includes(field)) {
+                          @if (group.title === 'delivery' || ['description', 'address', 'phone', 'logo_url', 'schedule', 'discount_limit_per_shift', 'courtesy_percentage', 'courtesy_daily_limit'].includes(field)) {
                             <small class="s-opt">· {{ text.optional }}</small>
                           }
                         </label>
@@ -176,13 +176,15 @@
                             [name]="field"
                             [formControlName]="field"
                             [attr.aria-required]="['name', 'timezone', 'overtime_weekly_hours', 'overtime_multiplier', 'loyalty_factor', 'loyalty_redeem_value', 'dual_pricing_percentage'].includes(field) && control.enabled"
-                            [type]="field === 'phone' ? 'tel' : 'text'"
+                            [type]="group.title === 'delivery' ? 'url' : field === 'phone' ? 'tel' : 'text'"
+                            [attr.maxlength]="group.title === 'delivery' ? 2048 : null"
                             [attr.inputmode]="['loyalty_factor', 'loyalty_redeem_value', 'discount_limit_per_shift', 'courtesy_percentage', 'dual_pricing_percentage', 'overtime_weekly_hours', 'overtime_multiplier'].includes(field) ? 'decimal' : null"
                             [attr.aria-invalid]="control.invalid && control.touched || !!saveState.error()?.fields?.[field]"
                             [attr.aria-describedby]="'error-' + field + ' hint-' + group.title"
                             autocomplete="off">
                         }
 
+                        @if(deliveryLink(field);as link){<a class="d-action d-action--secondary" [href]="link" target="_blank" rel="noopener noreferrer">{{ locale==='en'?'Open link':'Abrir enlace' }}</a>}
                         <span class="s-error" [id]="'error-' + field">
                           @if (control.invalid && control.touched) {
                             @if (control.getError('decimal'); as range) {

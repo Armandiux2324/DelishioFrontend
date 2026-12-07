@@ -301,6 +301,15 @@
       }
     </div>
 
+    <fieldset class="rs-fieldset" [disabled]="busy()">
+      <legend class="rs-section-title">{{ locale==='en'?'Delivery platforms':'Plataformas de entrega' }}</legend>
+      <p class="rs-hint">{{ locale==='en'?'Optional HTTPS links to this location. Leave blank to remove a platform.':'Enlaces HTTPS de esta sucursal, opcionales. Deja vacío para retirar una plataforma.' }}</p>
+      <div class="rs-grid">@for(platform of deliveryPlatforms;track platform.field){<label class="rs-field" [for]="'restaurant-'+platform.field">{{ platform.name }} · {{ text.optional }}
+        <input [id]="'restaurant-'+platform.field" type="url" [formControlName]="platform.field" maxlength="2048" placeholder="https://" [attr.aria-invalid]="(form.controls[platform.field].touched && form.controls[platform.field].invalid) || !!formState.error()?.fields?.[platform.field]" [attr.aria-describedby]="'error-'+platform.field">
+        <span class="rs-error" [id]="'error-'+platform.field">@if(form.controls[platform.field].touched && form.controls[platform.field].invalid){ {{ locale==='en'?'Use an HTTPS link from the corresponding platform.':'Usa un enlace HTTPS de la plataforma correspondiente.' }} }@for(message of formState.error()?.fields?.[platform.field] ?? [];track $index){ {{ message }} }</span>
+        @if(form.controls[platform.field].value && form.controls[platform.field].valid){<a class="d-action d-action--secondary" [href]="form.controls[platform.field].value" target="_blank" rel="noopener noreferrer">{{ locale==='en'?'Open link':'Abrir enlace' }}</a>}
+      </label>}</div>
+    </fieldset>
     @if (!editing()) {
       <fieldset class="rs-fieldset">
         <legend class="rs-section-title">{{ text.administrator }}</legend>

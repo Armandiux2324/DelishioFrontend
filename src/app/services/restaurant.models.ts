@@ -1,4 +1,5 @@
-export interface Restaurant {
+import {DeliveryLinks} from './external-platform-sale.models';
+export interface Restaurant extends DeliveryLinks {
   id: number;
   name: string;
   description: string | null;
@@ -17,7 +18,7 @@ export interface RestaurantPage {
   meta: { current_page: number; last_page: number; total: number };
 }
 
-export interface CreateRestaurantPayload {
+export interface CreateRestaurantPayload extends DeliveryLinks {
   name: string;
   address: string;
   phone: string;
@@ -27,7 +28,7 @@ export interface CreateRestaurantPayload {
   admin_password_confirmation: string;
 }
 
-export interface UpdateRestaurantPayload {
+export interface UpdateRestaurantPayload extends DeliveryLinks {
   name: string;
   address: string;
   phone: string;

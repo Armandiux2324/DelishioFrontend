@@ -90,6 +90,13 @@ describe('Super Admin restaurants', () => {
     expect(component['createdAt'](null)).toBe('Sin información');
   });
 
+  it('saves and removes optional delivery links with the restaurant',async()=>{
+    component['openEditor']({...restaurant,ubereats_url:'https://www.ubereats.com/store/old/1'});
+    component['form'].patchValue({ubereats_url:'',doordash_url:'https://www.doordash.com/store/new-1/'});
+    await component['save']();expect(api.updateRestaurant.calls.mostRecent().args[1]).toEqual(jasmine.objectContaining({ubereats_url:null,doordash_url:'https://www.doordash.com/store/new-1/'}));
+    component['openEditor'](restaurant);component['form'].controls.ubereats_url.setValue('https://evil.test/store/1');
+    api.updateRestaurant.calls.reset();await component['save']();expect(api.updateRestaurant).not.toHaveBeenCalled();
+  });
   it('creates the restaurant and administrator with only the supported payload', async () => {
     createForm();
     await component['save']();

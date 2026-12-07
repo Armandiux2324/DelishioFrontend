@@ -1,5 +1,7 @@
 export const settingsCopy = {
   es: {
+    delivery: 'Plataformas de entrega', deliveryHint: 'Enlaces HTTPS de esta sucursal. Son opcionales: deja vacío para retirar una plataforma. Los pedidos se realizan fuera de Delishio.',
+    ubereats_url: 'Uber Eats', didi_url: 'DiDi Food', rappi_url: 'Rappi', doordash_url: 'DoorDash',
     logoHelp: 'PNG o JPG, máximo 2 MB.',
     logoInvalid: 'Selecciona una imagen PNG o JPG de hasta 2 MB.',
     opens: 'Hora de apertura',
@@ -64,6 +66,8 @@ export const settingsCopy = {
     required: 'Campo obligatorio.',
   },
   en: {
+    delivery: 'Delivery platforms', deliveryHint: 'HTTPS links to this location. Optional: leave blank to remove a platform. Orders are placed outside Delishio.',
+    ubereats_url: 'Uber Eats', didi_url: 'DiDi Food', rappi_url: 'Rappi', doordash_url: 'DoorDash',
     logoHelp: 'PNG or JPG, up to 2 MB.',
     logoInvalid: 'Choose a PNG or JPG image up to 2 MB.',
     opens: 'Opening time',

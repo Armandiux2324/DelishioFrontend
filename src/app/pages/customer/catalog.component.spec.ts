@@ -15,6 +15,13 @@ it('filters menu categories and search without losing the cart',async()=>{
  component['openItem'](menuItem);component['saveItem']();component['menuFilters'].patchValue({q:'Salmon',category_id:3});await component['load'](1);
  expect(api.getCustomerMenu).toHaveBeenCalledWith(2,1,{q:'Salmon',category_id:3});expect(component['cart']().length).toBe(1);
 });
+it('shows only configured safe delivery links and keeps pickup cart without creating an order',async()=>{
+ component['restaurant'].set({...restaurant,ubereats_url:'https://www.ubereats.com/store/bistro/1',rappi_url:null,didi_url:'https://evil.test/store/1'});
+ component['openItem'](menuItem);component['saveItem']();api.getCustomerPromotions.calls.reset();await component['selectTab']('delivery');fixture.detectChanges();
+ const links=fixture.nativeElement.querySelectorAll('a[target="_blank"]');expect(links.length).toBe(1);expect(links[0].href).toContain('ubereats.com/store/bistro/1');expect(links[0].rel).toContain('noopener');
+ expect(component['cart']().length).toBe(1);expect(api.createCustomerOrder).not.toHaveBeenCalled();expect(api.getCustomerPromotions).not.toHaveBeenCalled();
+ component['restaurant'].set({...restaurant});fixture.detectChanges();expect(fixture.nativeElement.textContent).toContain('no tiene plataformas de entrega');
+});
 it('uses customer restaurant/menu endpoints and displays real unit prices',()=>{expect(api.getCustomerRestaurant).toHaveBeenCalledOnceWith(2);expect(api.getCustomerMenu).toHaveBeenCalledOnceWith(2,1);expect(fixture.nativeElement.textContent).toContain('Salmon');});
 it('adds and edits quantity and notes without prices in the payload',async()=>{spyOn(TestBed.inject(Router),'navigate').and.resolveTo(true);component['openItem'](menuItem);component['form'].patchValue({quantity:'2',modifiers:' No salt ',kitchen_notes:' Allergy '});component['saveItem']();component['edit'](0);component['form'].controls.quantity.setValue('3');component['saveItem']();await component['create']();expect(api.createCustomerOrder.calls.mostRecent().args[1]).toEqual({service_type:'takeout',items:[{menu_item_id:5,quantity:3,modifiers:'No salt',kitchen_notes:'Allergy'}]});expect(attempts.read(1,2)).toBeNull();});
 for(const value of ['0','-1','1.2','1e2','2147483648'])it('rejects invalid quantity '+value,()=>{component['openItem'](menuItem);component['form'].controls.quantity.setValue(value);component['saveItem']();expect(component['cart']().length).toBe(0);});

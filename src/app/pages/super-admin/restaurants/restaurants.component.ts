@@ -1,3 +1,4 @@
+import {deliveryPlatforms, validDeliveryUrl} from '../../../services/external-platform-sale.models';
 import { Component, ElementRef, inject, OnInit, OnDestroy, signal, computed, ViewChild } from '@angular/core';
 import { NonNullableFormBuilder, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -109,7 +110,12 @@ export class RestaurantsComponent implements OnInit, OnDestroy {
   protected toggleSecret(field: string): void {
     this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
   }
+  protected readonly deliveryPlatforms = deliveryPlatforms;
   protected readonly form = this.builder.group({
+    ubereats_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'ubereats_url') ? null : {deliveryUrl:true}]],
+    didi_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'didi_url') ? null : {deliveryUrl:true}]],
+    rappi_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'rappi_url') ? null : {deliveryUrl:true}]],
+    doordash_url: ['', [(control: {value: unknown}) => validDeliveryUrl(control.value, 'doordash_url') ? null : {deliveryUrl:true}]],
     name: ['', [Validators.required, Validators.maxLength(255)]],
     address: ['', [Validators.required, Validators.maxLength(255)]],
     phone: ['', [Validators.required, Validators.maxLength(20)]],
@@ -183,6 +189,10 @@ export class RestaurantsComponent implements OnInit, OnDestroy {
     this.formState.success.set('');
     this.form.reset({
       name: restaurant?.name ?? '', address: restaurant?.address ?? '', phone: restaurant?.phone ?? '',
+      ubereats_url: restaurant?.ubereats_url ?? '',
+      didi_url: restaurant?.didi_url ?? '',
+      rappi_url: restaurant?.rappi_url ?? '',
+      doordash_url: restaurant?.doordash_url ?? '',
       admin_name: '', admin_email: '', admin_password: '', admin_password_confirmation: '',
     });
     for (const name of ['admin_name', 'admin_email', 'admin_password', 'admin_password_confirmation'] as const) {
@@ -202,7 +212,7 @@ export class RestaurantsComponent implements OnInit, OnDestroy {
     let saved = false;
     await this.run(this.formState, async token => {
       try {
-        const general = { name: value.name.trim(), address: value.address.trim(), phone: value.phone.trim() };
+        const general = { name: value.name.trim(), address: value.address.trim(), phone: value.phone.trim(), ...Object.fromEntries(deliveryPlatforms.flatMap(({field})=>{const link=value[field].trim()||null;return link!==(restaurant?.[field]??null)?[[field,link]]:[];})) };
         const response = this.editing() && restaurant
           ? await this.api.updateRestaurant(restaurant.id, {
               ...general,
