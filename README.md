@@ -331,6 +331,32 @@ no se cachean sus scripts, respuestas ni tokens en el service worker. No hay ini
 automático: el cliente debe elegir Google. Verifica el flujo con una cuenta real
 en el origen autorizado y, para producción, en HTTPS.
 
+Si Google informa que el origen no está permitido, verifica que el Client ID devuelto por
+`POST /api/v1/auth/google/challenge` sea el mismo cliente web configurado en Google Auth
+Platform y que `http://localhost:4200` esté en **Orígenes autorizados de JavaScript**,
+no únicamente en los URI de redirección. `localhost` y `127.0.0.1` son orígenes diferentes.
+
+El documento usa `Referrer-Policy: strict-origin-when-cross-origin` para que Google
+reciba el origen sin la ruta ni los parámetros. No lo reemplaces por `no-referrer`.
+`ng serve` también envía esa política y `Cross-Origin-Opener-Policy: same-origin-allow-popups`.
+En producción configura esas cabeceras en el servidor que publica Angular; las opciones
+de `ng serve` no se incorporan como cabeceras HTTP en el build estático.
+
+Un `503` de `/api/v1/auth/google` requiere revisar también Laravel. Si aparece
+`cURL error 60` al consultar `https://www.googleapis.com/oauth2/v3/certs`, configura
+el almacén de certificados de PHP, sin desactivar la verificación TLS. En XAMPP,
+comprueba el `php.ini` cargado con `php --ini` y configura `curl.cainfo` y
+`openssl.cafile` con la ruta absoluta de un archivo CA válido. Por ejemplo, si existe:
+
+```ini
+curl.cainfo = "C:/xampp/apache/bin/curl-ca-bundle.crt"
+openssl.cafile = "C:/xampp/apache/bin/curl-ca-bundle.crt"
+```
+
+Reinicia Laravel y cualquier worker de PHP tras modificar `php.ini`. El proceso que
+ya estaba ejecutándose conserva la configuración anterior. Después de modificar
+`angular.json`, reinicia también `npm start`.
+
 El login usa una imagen local y un formulario con control para mostrar u ocultar
 la contraseña. Fotografía: [Unsplash](https://unsplash.com/photos/a-room-with-tables-and-chairs-e4B5AvA7Jqo).
 La imagen se incluye entre los recursos estáticos de la PWA.
