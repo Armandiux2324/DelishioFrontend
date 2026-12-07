@@ -28,7 +28,7 @@ import {
   OrdersReportType,
   ReportOrder,
 } from '../../../services/orders-report.models';
-import { PaymentTransactionsData } from '../../../services/payment-transactions.models';
+import { PaymentTransactionsData, PaymentReportType } from '../../../services/payment-transactions.models';
 import { ProductsReportData, ProductsReportFilter } from '../../../services/products-report.models';
 import { SalesSummaryData, SalesSummaryFilter } from '../../../services/sales-summary.models';
 import { TaxAssociationsPage } from '../../../services/tax-associations.models';
@@ -47,6 +47,7 @@ export type ReportKind = (typeof reportKinds)[number];
 type LocalizedText = [string, string];
 interface ReportFilters extends AdminReportFilter {
   type?: OrdersReportType;
+  payment_type?: PaymentReportType;
   from_time?: string;
   to_time?: string;
   super_category_id?: number | string;
@@ -81,6 +82,7 @@ type ReportForm = FormGroup<{
   from: FormControl<string>;
   to: FormControl<string>;
   type: FormControl<OrdersReportType>;
+  payment_type: FormControl<string>;
   from_time: FormControl<string>;
   to_time: FormControl<string>;
   employee_id: FormControl<number | null>;
@@ -131,6 +133,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
   protected readonly reports: readonly ReportKind[] = reportKinds;
   protected readonly definitions: Record<ReportKind, ReportDefinition> = reportDefinitions;
   protected readonly roles: EmployeeRole[] = ['admin', 'waiter', 'chef'];
+  protected readonly paymentTypes: PaymentReportType[] = ['cash', 'card', 'transfer', 'online'];
   protected readonly orderTypes: OrdersReportType[] = ['paid', 'open', 'online'];
   protected readonly reportControl: FormControl<ReportKind> = new FormControl<ReportKind>(
     'payment-transactions',
@@ -176,6 +179,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
           Validators.required,
           Validators.pattern(/^(paid|open|online)$/),
         ]),
+        payment_type: ['', Validators.pattern(/^(|cash|card|transfer|online)$/)],
         from_time: ['', validTime],
         to_time: ['', validTime],
         employee_id: optionalId(),
@@ -272,7 +276,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
   protected hasEmployeeFilter(): boolean {
     return (
       this.hasRoleFilter() ||
-      ['taxes-and-exemptions', 'cash-closures', 'menu-audit', 'inventory-losses'].includes(
+      ['courtesies', 'taxes-and-exemptions', 'cash-closures', 'menu-audit', 'inventory-losses'].includes(
         this.kind,
       )
     );
@@ -310,6 +314,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
       )[role] ?? [role, role],
     );
   }
+  protected paymentTypeName(type: PaymentReportType): string { return this.label(translations[type]); }
   protected orderTypeName(type: OrdersReportType): string {
     return this.label(
       (
@@ -433,6 +438,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
     const key = this.lookupKey();
     if (key && values[key] !== null) filters[key] = values[key];
     if (this.kind === 'orders') filters.type = values.type;
+    if (this.kind === 'payment-transactions' && values.payment_type) filters.payment_type = values.payment_type as PaymentReportType;
     if (this.kind === 'sales-summary' && values.from_time && values.to_time) {
       filters.from_time = seconds(values.from_time);
       filters.to_time = seconds(values.to_time);
@@ -507,15 +513,16 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
         const { data } = await this.api.getPaymentTransactionsReport({
           from: filters.from!,
           to: filters.to!,
+          ...(filters.payment_type ? { payment_type: filters.payment_type } : {}),
         });
         const report: PaymentTransactionsData = data.data;
-        view.filters = { from: report.from, to: report.to };
+        view.filters = { from: report.from, to: report.to, ...(filters.payment_type ? { payment_type: filters.payment_type } : {}) };
         view.timezone = report.timezone;
         view.totals = { ...report.totals };
         view.tables = [
           this.table(
             definition.sections[0],
-            (['cash', 'card', 'transfer', 'online'] as const).map((type) => ({
+            this.paymentTypes.filter(type => !filters.payment_type || type === filters.payment_type).map((type) => ({
               type,
               ...report.by_type[type],
             })),
@@ -607,6 +614,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
         const { data } = await this.api.getCourtesiesReport({
           from: filters.from!,
           to: filters.to!,
+          ...(filters.employee_id !== undefined ? { employee_id: filters.employee_id } : {}),
         });
         const report: CourtesiesData = data.data;
         view.filters = { ...report.filters };
@@ -746,6 +754,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
     if (filters.from) parts.push(filters.from + ' — ' + filters.to);
     if (filters.from_time) parts.push(filters.from_time + ' — ' + filters.to_time);
     if (filters.type) parts.push(this.orderTypeName(filters.type));
+    if (filters.payment_type) parts.push(this.label(translations[filters.payment_type]));
     if (filters.employee_id !== undefined) parts.push(this.employeeName(filters.employee_id));
     if (filters.role) parts.push(this.roleName(filters.role));
     for (const [key, label] of [
@@ -785,6 +794,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
           response = await this.api.exportPaymentTransactionsReport({
             from: filters.from!,
             to: filters.to!,
+            ...(filters.payment_type ? { payment_type: filters.payment_type } : {}),
           });
           break;
         case 'orders':
@@ -824,6 +834,7 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
           response = await this.api.exportCourtesiesReport({
             from: filters.from!,
             to: filters.to!,
+            ...(filters.employee_id !== undefined ? { employee_id: filters.employee_id } : {}),
           });
           break;
         default:

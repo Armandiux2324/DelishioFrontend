@@ -52,6 +52,8 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
   protected readonly sales = signal<ExternalSale[]>([]);
   protected readonly selected = signal<ExternalSale | null>(null);
   protected readonly viewingId = signal<number | null>(null);
+  protected readonly editing = signal<ExternalSale | null>(null);
+  protected readonly deleting = signal<ExternalSale | null>(null);
   protected readonly menus = signal<{ id: number; name: string }[]>([]);
   protected readonly ready = signal(false);
   protected readonly uncertain = signal(false);
@@ -79,6 +81,7 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
   );
   @ViewChild('creator', { static: true }) protected creator!: DialogComponent;
   @ViewChild('details', { static: true }) protected details!: DialogComponent;
+  @ViewChild('confirmation', { static: true }) protected confirmation!: DialogComponent;
 
   private item() {
     return this.builder.group({
@@ -146,9 +149,11 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
     else await this.load(this.pagination().current_page);
   }
 
-  protected async open(): Promise<void> {
+  protected async open(sale?: ExternalSale): Promise<void> {
     if (this.busy()) return;
+    const token = this.session.token;
     this.ready.set(false);
+    this.editing.set(sale ?? null);
     this.menus.set([]);
     this.uncertain.set(false);
     this.notice.set('');
@@ -176,7 +181,21 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
         this.ready.set(true);
       }
     });
-    if (!this.destroyed) this.ready.set(true);
+    if (this.destroyed || this.session.token !== token) return;
+    if (sale) {
+      const date = new Date(sale.sale_date);
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+      this.form.patchValue({platform: sale.platform, total_amount: sale.total_amount, commission_amount: sale.commission_amount, sale_date: localDate});
+      this.form.controls.items.clear();
+      for (const item of sale.items) {
+        const line = this.item();
+        line.patchValue({menu_item_id: item.menu_item_id === null ? '' : String(item.menu_item_id), description: item.description, quantity: item.quantity, unit_price: item.unit_price});
+        this.form.controls.items.push(line);
+        if (item.menu_item_id !== null && !this.menus().some(menu => menu.id === item.menu_item_id))
+          this.menus.update(menus => [...menus, {id: item.menu_item_id!, name: item.description}]);
+      }
+    }
+    this.ready.set(true);
   }
 
   protected add(): void {
@@ -221,16 +240,49 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
       })),
     };
     await this.run(this.actionState, async (current) => {
-      const { data } = await this.api.createExternalPlatformSale(payload);
+      const sale = this.editing();
+      const { data } = sale ? await this.api.updateExternalPlatformSale(sale.id, payload) : await this.api.createExternalPlatformSale(payload);
       if (!current()) return;
       this.creator.close();
       this.selected.set(data.data);
       this.viewingId.set(data.data.id);
       this.details.open();
-      this.notice.set(this.text.saved);
+      this.notice.set(sale ? this.text.updated : this.text.saved);
     });
     const status = this.actionState.error()?.status;
     if (status === 0 || (status !== undefined && status >= 500)) this.uncertain.set(true);
+  }
+
+  protected async edit(id: number): Promise<void> {
+    if (this.busy()) return;
+    let sale: ExternalSale | undefined;
+    await this.run(this.state, async current => {
+      const {data} = await this.api.getExternalPlatformSale(id);
+      if (current()) sale = data.data;
+    });
+    if (sale && !this.destroyed) await this.open(sale);
+  }
+
+  protected prepareDelete(sale: ExternalSale): void {
+    if (this.busy()) return;
+    this.deleting.set(sale);
+    this.actionState.error.set(null);
+    this.confirmation.open();
+  }
+
+  protected async deleteSale(): Promise<void> {
+    const sale = this.deleting();
+    if (this.busy() || !sale) return;
+    let removed = false;
+    await this.run(this.actionState, async current => {
+      await this.api.deleteExternalPlatformSale(sale.id);
+      if (!current()) return;
+      this.confirmation.close();
+      this.deleting.set(null);
+      this.notice.set(this.text.deleted);
+      removed = true;
+    });
+    if (removed) await this.load(this.pagination().current_page);
   }
 
   protected async review(): Promise<void> {

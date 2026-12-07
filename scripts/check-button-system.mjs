@@ -83,7 +83,7 @@ for (const file of files(path.join(root, 'src')).filter((file) => file.endsWith(
 }
 assert.ok(actions > 250, 'Incomplete module coverage');
 assert.equal(reloads, 18, 'Reload coverage');
-assert.equal(recordPairs, 10, 'Record action pair coverage');
+assert.equal(recordPairs, 11, 'Record action pair coverage');
 console.log(
   'PASS: ' +
     actions +

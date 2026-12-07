@@ -98,11 +98,13 @@ select[aria-invalid='true'] {
 .report-filters select {
   height: 32px;
 }
-.report-filters input[type='date'] {
+.report-filters input[type='date'],
+.report-filters input[type='time'] {
   // El campo blanco necesita también los controles nativos en modo claro.
   color-scheme: light;
 }
-.report-filters input[type='date']::-webkit-calendar-picker-indicator {
+.report-filters input[type='date']::-webkit-calendar-picker-indicator,
+.report-filters input[type='time']::-webkit-calendar-picker-indicator {
   width: 16px;
   height: 16px;
   margin: 0;

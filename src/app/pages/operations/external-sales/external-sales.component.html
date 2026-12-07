@@ -52,6 +52,10 @@
                    class="d-action d-action--secondary">
                     {{ text.detail }}
                   </button>
+                  <span class="d-record-actions">
+                    <button type="button" class="d-action d-action--secondary d-action--icon" [disabled]="busy()" (click)="edit(sale.id)" [attr.aria-label]="text.edit + ' #' + sale.id" [attr.title]="text.edit" data-button-action="edit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
+                    <button type="button" class="d-action d-action--danger d-action--icon" [disabled]="busy()" (click)="prepareDelete(sale)" [attr.aria-label]="text.delete + ' #' + sale.id" [attr.title]="text.delete" data-button-action="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
+                  </span>
                 </td>
               </tr>
             }
@@ -112,7 +116,7 @@
     </div>
   }
 </app-dialog>
-<app-dialog #creator class="d-side-panel" [title]="text.create" [closeLabel]="text.close" [busy]="actionState.busy()">
+<app-dialog #creator class="d-side-panel" [title]="editing() ? text.edit : text.create" [closeLabel]="text.close" [busy]="actionState.busy()">
   <p class="hint">{{ text.hint }}</p>
   <app-form-feedback
     id="external-sale-feedback"
@@ -178,6 +182,7 @@
           class="d-input"
           id="external-date"
           type="datetime-local"
+          step="1"
           formControlName="sale_date"
           aria-describedby="external-date-hint external-sale-feedback"
           [attr.aria-invalid]="
@@ -298,8 +303,17 @@
         {{ text.close }}
       </button>
       <button dButton type="submit" [disabled]="actionState.busy() || !ready() || uncertain()" class="d-action d-action--primary">
-        {{ text.save }}
+        {{ editing() ? text.update : text.save }}
       </button>
     </div>
   </form>
+</app-dialog>
+
+<app-dialog #confirmation [title]="text.delete" [closeLabel]="text.close" [busy]="actionState.busy()">
+  <p>{{ text.confirmDelete }} #{{ deleting()?.id }}</p>
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+  <div class="actions">
+    <button type="button" class="d-action d-action--secondary" [disabled]="actionState.busy()" (click)="confirmation.close()">{{ text.close }}</button>
+    <button type="button" class="d-action d-action--danger" [disabled]="actionState.busy()" (click)="deleteSale()">{{ text.delete }}</button>
+  </div>
 </app-dialog>

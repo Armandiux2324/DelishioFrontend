@@ -88,12 +88,6 @@
       <legend class="visually-hidden">
         {{ english ? 'Report filters' : 'Filtros del reporte' }}
       </legend>
-      <label for="report-order-type" *ngIf="kind === 'orders'">
-        {{ english ? 'Order type' : 'Tipo de órdenes' }}
-        <select id="report-order-type" formControlName="type">
-          <option *ngFor="let type of orderTypes" [value]="type">{{ orderTypeName(type) }}</option>
-        </select>
-      </label>
       <ng-container *ngIf="hasDates()">
         <label for="report-from">
           {{ english ? 'Start date' : 'Fecha inicial' }}
@@ -122,6 +116,19 @@
           />
         </label>
       </ng-container>
+      <label for="report-order-type" *ngIf="kind === 'orders'">
+        {{ english ? 'Order type' : 'Tipo de órdenes' }}
+        <select id="report-order-type" formControlName="type">
+          <option *ngFor="let type of orderTypes" [value]="type">{{ orderTypeName(type) }}</option>
+        </select>
+      </label>
+      <label for="report-payment-type" *ngIf="kind === 'payment-transactions'">
+        {{ english ? 'Payment type' : 'Tipo de pago' }}
+        <select id="report-payment-type" formControlName="payment_type">
+          <option value="">{{ english ? 'All' : 'Todos' }}</option>
+          <option *ngFor="let type of paymentTypes" [value]="type">{{ paymentTypeName(type) }}</option>
+        </select>
+      </label>
       <ng-container *ngIf="kind === 'sales-summary'">
         <label for="report-from-time">
           {{ english ? 'Start time' : 'Hora inicial' }}
@@ -156,29 +163,6 @@
       </ng-container>
       <label for="report-employee" *ngIf="hasEmployeeFilter()">
         {{ english ? 'Employee (optional)' : 'Empleado (opcional)' }}
-        <ng-container *ngIf="kind === 'menu-audit'; else employeeSelect">
-          <input
-            id="report-employee"
-            type="number"
-            min="1"
-            step="1"
-            formControlName="employee_id"
-            list="report-employee-options"
-            aria-describedby="report-historical-hint"
-            [attr.aria-invalid]="
-              (form.controls.employee_id.touched && form.controls.employee_id.invalid) ||
-              !!state.error()?.fields?.['employee_id']
-            "
-          />
-          <datalist id="report-employee-options">
-            <option
-              *ngFor="let employee of employees"
-              [value]="employee.user_id"
-              [label]="employee.name"
-            ></option>
-          </datalist>
-        </ng-container>
-        <ng-template #employeeSelect>
           <select
             id="report-employee"
             formControlName="employee_id"
@@ -189,7 +173,6 @@
               {{ employee.name }} · {{ roleName(employee.role) }}
             </option>
           </select>
-        </ng-template>
       </label>
       <label for="report-role" *ngIf="hasRoleFilter()">
         {{ english ? 'Role (optional)' : 'Rol (opcional)' }}
@@ -204,7 +187,6 @@
       </label>
       <label for="report-lookup" *ngIf="lookupKey() as key">
         {{ lookupLabel() }} {{ english ? '(optional)' : '(opcional)' }}
-        <ng-container *ngIf="kind !== 'menu-audit'; else historicalLookup">
           <select
             id="report-lookup"
             [formControlName]="key"
@@ -213,29 +195,7 @@
             <option [ngValue]="null">{{ english ? 'All' : 'Todos' }}</option>
             <option *ngFor="let option of options" [ngValue]="option.id">{{ option.name }}</option>
           </select>
-        </ng-container>
-        <ng-template #historicalLookup>
-          <input
-            id="report-lookup"
-            type="number"
-            min="1"
-            step="1"
-            [formControlName]="key"
-            list="report-lookup-options"
-            aria-describedby="report-historical-hint"
-            [attr.aria-invalid]="
-              (form.controls[key].touched && form.controls[key].invalid) ||
-              !!state.error()?.fields?.[key]
-            "
-          />
-          <datalist id="report-lookup-options">
-            <option
-              *ngFor="let option of options"
-              [value]="option.id"
-              [label]="option.name"
-            ></option>
-          </datalist>
-        </ng-template>
+
       </label>
       <ng-container *ngIf="kind === 'products'">
         <label for="report-super-category">
@@ -300,8 +260,8 @@
     <p class="filter-hint" id="report-historical-hint" *ngIf="kind === 'menu-audit'">
       {{
         english
-          ? 'Optional. Choose a suggestion or enter a historical ID; leave blank for all.'
-          : 'Opcional. Elige una sugerencia o introduce un ID histórico; deja vacío para todos.'
+          ? 'Optional. Choose an employee or menu item by name; choose All to include historical records.'
+          : 'Opcional. Elige un empleado o elemento por nombre; selecciona Todos para incluir los registros históricos.'
       }}
     </p>
     <p class="filter-hint" *ngIf="kind === 'cash-closures'">

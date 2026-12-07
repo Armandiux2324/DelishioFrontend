@@ -188,6 +188,8 @@ export class ApiService {
   getCustomerBalances(page=1){return this.client.get<CustomerBalancesPage>('/customer/loyalty-balances',{...this.auth(),params:{page}});}
   getExternalPlatformSales(page=1){return this.client.get<ExternalSalesPage>('/external-platform-sales',{...this.auth(),params:{page}});}
   getExternalPlatformSale(id:number){return this.client.get<{data:ExternalSale}>('/external-platform-sales/'+id,this.auth());}
+  updateExternalPlatformSale(id:number,payload:ExternalSaleInput){return this.client.put<{data:ExternalSale}>('/external-platform-sales/'+id,payload,this.auth());}
+  deleteExternalPlatformSale(id:number){return this.client.delete('/external-platform-sales/'+id,this.auth());}
   createExternalPlatformSale(payload:ExternalSaleInput){return this.client.post<{data:ExternalSale}>('/external-platform-sales',payload,this.auth());}
   getAdminDashboard(filter:DashboardFilter){return this.client.get<{data:DashboardData}>('/admin/dashboard',{...this.auth(),params:filter});}
   getProductsReport(filter:ProductsReportFilter){return this.client.get<{data:ProductsReportData}>('/admin/reports/products',{...this.auth(),params:filter});}

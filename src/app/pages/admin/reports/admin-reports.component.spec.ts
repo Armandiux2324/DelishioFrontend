@@ -553,6 +553,30 @@ describe('Unified reports center', () => {
       to: dates.from,
     });
   });
+  it('queries and exports the selected payment type after the end date', async()=>{
+    component['form'].patchValue({...dates, payment_type: 'card'});await component['load']();fixture.detectChanges();
+    expect(api.getPaymentTransactionsReport).toHaveBeenCalledWith({...dates,payment_type:'card'});
+    const labels=Array.from(fixture.nativeElement.querySelectorAll('.report-filters > label, .report-filters > ng-container > label')) as HTMLLabelElement[];
+    const payment=fixture.nativeElement.querySelector('#report-payment-type');
+    expect(payment.tagName).toBe('SELECT');expect(payment.textContent).toContain('Tarjeta');
+    expect(fixture.nativeElement.querySelector('#report-to').compareDocumentPosition(payment) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    spyOn(URL,'createObjectURL').and.returnValue('blob:payment');spyOn(URL,'revokeObjectURL');spyOn(HTMLAnchorElement.prototype,'click');
+    await component['download']();expect(api.exportPaymentTransactionsReport).toHaveBeenCalledWith({...dates,payment_type:'card'});
+  });
+  it('filters courtesies by the applying employee and exports the same filter',async()=>{
+    await choose('courtesies');component['form'].patchValue({...dates,employee_id:21});await component['load']();fixture.detectChanges();
+    expect(api.getCourtesiesReport).toHaveBeenCalledWith({...dates,employee_id:21});
+    const employee=fixture.nativeElement.querySelector('#report-employee');expect(employee.tagName).toBe('SELECT');expect(employee.textContent).toContain('Ana');
+    expect(fixture.nativeElement.querySelector('#report-to').compareDocumentPosition(employee) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    spyOn(URL,'createObjectURL').and.returnValue('blob:courtesy');spyOn(URL,'revokeObjectURL');spyOn(HTMLAnchorElement.prototype,'click');
+    await component['download']();expect(api.exportCourtesiesReport).toHaveBeenCalledWith({...dates,employee_id:21});
+  });
+  it('uses named employee and menu selects for audit filters',async()=>{
+    await choose('menu-audit');fixture.detectChanges();
+    const employee=fixture.nativeElement.querySelector('#report-employee'),menu=fixture.nativeElement.querySelector('#report-lookup');
+    expect(employee.tagName).toBe('SELECT');expect(employee.textContent).toContain('Ana');
+    expect(menu.tagName).toBe('SELECT');expect(menu.textContent).toContain('Sopa');
+  });
   it('rejects an unknown order type', async () => {
     await choose('orders');
     component['form'].patchValue({ ...dates, type: 'unknown' as never });
