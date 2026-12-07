@@ -674,8 +674,21 @@ $shadow-sm:
     display: block;
   }
 }
-@container hourly-sales (min-width: 800px) {
+@container hourly-sales (min-width: 900px) {
   .d-axis span.d-axis-three {
     display: block;
   }
+}
+
+.d-custom input[type='date'] {
+  // El campo blanco necesita también los controles nativos en modo claro.
+  color-scheme: light;
+}
+.d-custom input[type='date']::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 4px;
+  opacity: 0.7;
+  cursor: pointer;
 }

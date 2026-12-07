@@ -194,7 +194,6 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.filterSubscription = this.form.valueChanges.pipe(debounceTime(250)).subscribe(() => {
       if (
-        this.hasDates() &&
         this.form.valid &&
         (this.lastFilterRequest !== JSON.stringify([this.kind, this.currentFilters()]) ||
           this.state.error())
@@ -227,8 +226,12 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
       this.form.reset(undefined, { emitEvent: false });
       this.form.controls.from.updateValueAndValidity({ emitEvent: false });
       this.form.controls.to.updateValueAndValidity({ emitEvent: false });
-      void this.loadLookups();
-      if (this.kind === 'tax-associations') void this.load();
+      const version = this.version,
+        token = this.session.token;
+      void this.loadLookups().then(() => {
+        if (this.version === version && this.session.token === token && this.form.valid)
+          void this.load();
+      });
     });
   }
 
@@ -256,23 +259,39 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
     return !['tax-associations', 'inventory-value'].includes(this.kind);
   }
   protected hasRoleFilter(): boolean {
-    return ['employee-product-sales', 'work-shifts', 'payroll', 'sales-vs-labor'].includes(
-      this.kind,
-    );
+    return [
+      'discounts',
+      'tips',
+      'cancellations',
+      'employee-product-sales',
+      'work-shifts',
+      'payroll',
+      'sales-vs-labor',
+    ].includes(this.kind);
   }
   protected hasEmployeeFilter(): boolean {
-    return this.hasRoleFilter() || this.kind === 'menu-audit';
+    return (
+      this.hasRoleFilter() ||
+      ['taxes-and-exemptions', 'cash-closures', 'menu-audit', 'inventory-losses'].includes(
+        this.kind,
+      )
+    );
   }
   protected lookupKey(): 'cash_register_id' | 'menu_item_id' | 'inventory_item_id' | null {
     if (['cash-closures', 'sales-summary'].includes(this.kind)) return 'cash_register_id';
-    if (this.kind === 'menu-audit') return 'menu_item_id';
+    if (
+      ['profit-margins', 'cancellations', 'employee-product-sales', 'menu-audit'].includes(
+        this.kind,
+      )
+    )
+      return 'menu_item_id';
     if (['inventory-value', 'inventory-losses'].includes(this.kind)) return 'inventory_item_id';
     return null;
   }
   protected lookupLabel(): string {
     if (this.lookupKey() === 'cash_register_id')
       return this.english ? 'Terminal / cash register' : 'Terminal / caja';
-    return this.kind === 'menu-audit'
+    return this.lookupKey() === 'menu_item_id'
       ? this.english
         ? 'Menu item'
         : 'Elemento del menú'
@@ -734,7 +753,10 @@ export class AdminReportsComponent implements OnInit, OnDestroy {
       ['menu_item_id', this.english ? 'Menu item' : 'Elemento'],
       ['inventory_item_id', this.english ? 'Ingredient' : 'Ingrediente'],
     ] as const)
-      if (filters[key] !== undefined) parts.push(label + ' #' + filters[key]);
+      if (filters[key] !== undefined) {
+        const option = this.options.find((row) => String(row.id) === String(filters[key]));
+        parts.push(label + ': ' + (option?.name ?? '#' + filters[key]));
+      }
     if (filters.super_category_id !== undefined)
       parts.push(
         this.superCategories.find((row) => String(row.id) === String(filters.super_category_id))

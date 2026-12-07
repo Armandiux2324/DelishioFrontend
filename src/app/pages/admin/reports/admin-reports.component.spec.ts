@@ -299,6 +299,8 @@ describe('Unified reports center', () => {
     route.next({ report: kind, ...extra });
     fixture.detectChanges();
     await fixture.whenStable();
+    // Initial snapshot reports now load after their filter options.
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     fixture.detectChanges();
   }
   async function load(): Promise<void> {
@@ -308,8 +310,105 @@ describe('Unified reports center', () => {
   }
   async function run(kind: ReportKind): Promise<void> {
     await choose(kind);
-    if (kind !== 'tax-associations') await load();
+    if (!['tax-associations', 'inventory-value'].includes(kind)) await load();
   }
+
+  for (const kind of [
+    'discounts',
+    'tips',
+    'cancellations',
+    'employee-product-sales',
+    'work-shifts',
+    'payroll',
+    'sales-vs-labor',
+  ] as const)
+    it(
+      'automatically applies and clears optional employee and role filters for ' + kind,
+      fakeAsync(() => {
+        route.next({ report: kind });
+        tick();
+        component['form'].patchValue(dates);
+        tick(250);
+        expect(api.getAdminReport.calls.mostRecent().args).toEqual([kind, dates]);
+        component['form'].patchValue({ employee_id: 21, role: 'waiter' });
+        tick(250);
+        expect(api.getAdminReport.calls.mostRecent().args).toEqual([
+          kind,
+          { ...dates, employee_id: 21, role: 'waiter' },
+        ]);
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('#report-employee').required).toBeFalse();
+        expect(fixture.nativeElement.querySelector('#report-role').required).toBeFalse();
+        expect(
+          fixture.nativeElement.querySelector('.report-filters button[type="submit"]'),
+        ).toBeNull();
+        component['form'].patchValue({ employee_id: null, role: '' });
+        tick(250);
+        expect(api.getAdminReport.calls.mostRecent().args).toEqual([kind, dates]);
+      }),
+    );
+
+  for (const kind of ['profit-margins', 'cancellations', 'employee-product-sales'] as const)
+    it(
+      'automatically queries and exports optional named menu filters for ' + kind,
+      fakeAsync(() => {
+        route.next({ report: kind });
+        tick();
+        component['form'].patchValue({ ...dates, menu_item_id: 5 });
+        tick(250);
+        fixture.detectChanges();
+        const select = fixture.nativeElement.querySelector('#report-lookup') as HTMLSelectElement;
+        expect(select.tagName).toBe('SELECT');
+        expect(select.textContent).toContain('Sopa');
+        expect(select.required).toBeFalse();
+        expect(api.getAdminReport.calls.mostRecent().args).toEqual([
+          kind,
+          { ...dates, menu_item_id: 5 },
+        ]);
+        spyOn(URL, 'createObjectURL').and.returnValue('blob:filtered');
+        spyOn(URL, 'revokeObjectURL');
+        spyOn(HTMLAnchorElement.prototype, 'click');
+        void component['download']();
+        tick();
+        expect(api.exportAdminReport).toHaveBeenCalledOnceWith(kind, { ...dates, menu_item_id: 5 });
+        tick(1000);
+      }),
+    );
+
+  for (const kind of ['taxes-and-exemptions', 'cash-closures', 'inventory-losses'] as const)
+    it(
+      'offers the guide optional employee filter for ' + kind,
+      fakeAsync(() => {
+        route.next({ report: kind });
+        tick();
+        component['form'].patchValue({ ...dates, employee_id: 21 });
+        tick(250);
+        fixture.detectChanges();
+        expect(api.getAdminReport.calls.mostRecent().args).toEqual([
+          kind,
+          { ...dates, employee_id: 21 },
+        ]);
+        expect(fixture.nativeElement.querySelector('#report-employee').textContent).toContain(
+          'Ana',
+        );
+        expect(fixture.nativeElement.querySelector('#report-role')).toBeNull();
+      }),
+    );
+
+  it('automatically refreshes current inventory when an optional ingredient changes', fakeAsync(() => {
+    route.next({ report: 'inventory-value' });
+    tick();
+    expect(api.getAdminReport.calls.mostRecent().args).toEqual(['inventory-value', {}]);
+    component['form'].controls.inventory_item_id.setValue(1);
+    tick(250);
+    fixture.detectChanges();
+    expect(api.getAdminReport.calls.mostRecent().args).toEqual([
+      'inventory-value',
+      { inventory_item_id: 1 },
+    ]);
+    expect(fixture.nativeElement.querySelector('.report-filters button[type="submit"]')).toBeNull();
+  }));
+
   it('loads automatically only after both dates form a valid range', fakeAsync(() => {
     const spy = api.getPaymentTransactionsReport;
     component['form'].controls.from.setValue(dates.from);
@@ -463,10 +562,10 @@ describe('Unified reports center', () => {
   it('clears hidden values on selection and sends only supported filters', async () => {
     await choose('payroll');
     component['form'].patchValue({ ...dates, employee_id: 21, role: 'chef' });
-    await choose('tips');
+    await choose('external-platform-sales');
     component['form'].patchValue({ employee_id: 21, role: 'chef' });
     await load();
-    expect(api.getAdminReport).toHaveBeenCalledOnceWith('tips', dates);
+    expect(api.getAdminReport).toHaveBeenCalledOnceWith('external-platform-sales', dates);
     expect(fixture.nativeElement.querySelector('#report-employee')).toBeNull();
   });
   for (const kind of [
@@ -541,7 +640,6 @@ describe('Unified reports center', () => {
   });
   it('keeps current inventory and tax associations free of date filters', async () => {
     await choose('inventory-value');
-    await component['load']();
     expect(api.getAdminReport).toHaveBeenCalledOnceWith('inventory-value', {});
     await choose('tax-associations');
     expect(api.getTaxAssociationsReport).toHaveBeenCalledOnceWith(1);
@@ -994,11 +1092,11 @@ describe('Unified reports center', () => {
     let finish!: (value: never) => void;
     api.getEmployees.and.returnValue(new Promise((resolve) => (finish = resolve)));
     route.next({ report: 'payroll' });
-    await choose('tips');
+    await choose('external-platform-sales');
     finish(lookupPage([{ user_id: 99, name: 'Old employee' }]));
     await fixture.whenStable();
     expect(component['employees']).toEqual([]);
-    expect(component['kind']).toBe('tips');
+    expect(component['kind']).toBe('external-platform-sales');
   });
   it('ignores a download after destruction', async () => {
     await load();

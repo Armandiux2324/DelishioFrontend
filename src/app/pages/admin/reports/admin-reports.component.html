@@ -6,7 +6,12 @@
     </p>
     <h1>{{ english ? 'Reports center' : 'Centro de reportes' }}</h1>
   </div>
-  <button class="outline-button d-action d-action--secondary" type="button" [disabled]="busy() || !result" (click)="download()">
+  <button
+    class="outline-button d-action d-action--secondary"
+    type="button"
+    [disabled]="busy() || !result"
+    (click)="download()"
+  >
     <svg
       viewBox="0 0 24 24"
       width="15"
@@ -150,7 +155,7 @@
         </label>
       </ng-container>
       <label for="report-employee" *ngIf="hasEmployeeFilter()">
-        {{ english ? 'Employee' : 'Empleado' }}
+        {{ english ? 'Employee (optional)' : 'Empleado (opcional)' }}
         <ng-container *ngIf="kind === 'menu-audit'; else employeeSelect">
           <input
             id="report-employee"
@@ -187,7 +192,7 @@
         </ng-template>
       </label>
       <label for="report-role" *ngIf="hasRoleFilter()">
-        {{ english ? 'Role' : 'Rol' }}
+        {{ english ? 'Role (optional)' : 'Rol (opcional)' }}
         <select
           id="report-role"
           formControlName="role"
@@ -198,14 +203,14 @@
         </select>
       </label>
       <label for="report-lookup" *ngIf="lookupKey() as key">
-        {{ lookupLabel() }}
-        <ng-container *ngIf="kind === 'sales-summary'; else historicalLookup">
+        {{ lookupLabel() }} {{ english ? '(optional)' : '(opcional)' }}
+        <ng-container *ngIf="kind !== 'menu-audit'; else historicalLookup">
           <select
             id="report-lookup"
             [formControlName]="key"
             [attr.aria-invalid]="!!state.error()?.fields?.[key]"
           >
-            <option [ngValue]="null">{{ english ? 'All' : 'Todas' }}</option>
+            <option [ngValue]="null">{{ english ? 'All' : 'Todos' }}</option>
             <option *ngFor="let option of options" [ngValue]="option.id">{{ option.name }}</option>
           </select>
         </ng-container>
@@ -278,22 +283,11 @@
         class="primary-button d-action d-action--primary"
         type="submit"
         [disabled]="busy()"
-        *ngIf="!hasDates() || state.error()"
+        *ngIf="state.error()"
       >
         {{
-          state.busy()
-            ? english
-              ? 'Generating…'
-              : 'Generando…'
-            : english
-              ? hasDates()
-                ? 'Retry'
-                : 'Generate report'
-              : hasDates()
-                ? 'Reintentar'
-                : 'Generar reporte'
+          state.busy() ? (english ? 'Generating…' : 'Generando…') : english ? 'Retry' : 'Reintentar'
         }}
-
       </button>
     </fieldset>
     <p class="filter-hint" id="report-time-hint" *ngIf="kind === 'sales-summary'">
@@ -303,15 +297,25 @@
           : 'Horario opcional: indica ambas horas. Se aplica a cada día del periodo; la hora final debe ser igual o posterior a la inicial.'
       }}
     </p>
-    <p
-      class="filter-hint"
-      id="report-historical-hint"
-      *ngIf="kind === 'menu-audit' || (lookupKey() && kind !== 'sales-summary')"
-    >
+    <p class="filter-hint" id="report-historical-hint" *ngIf="kind === 'menu-audit'">
       {{
         english
           ? 'Optional. Choose a suggestion or enter a historical ID; leave blank for all.'
           : 'Opcional. Elige una sugerencia o introduce un ID histórico; deja vacío para todos.'
+      }}
+    </p>
+    <p class="filter-hint" *ngIf="kind === 'cash-closures'">
+      {{
+        english
+          ? 'Employee: the person who closed the cash register.'
+          : 'Empleado: quien realizó el cierre de caja.'
+      }}
+    </p>
+    <p class="filter-hint" *ngIf="kind === 'cancellations'">
+      {{
+        english
+          ? 'Employee: the waiter assigned to a cancelled order, or the person who cancelled an item.'
+          : 'Empleado: el mesero de la orden cancelada o quien canceló la partida.'
       }}
     </p>
     <p class="filter-hint" *ngIf="kind === 'products'">
@@ -346,7 +350,12 @@
     </p>
     <div class="workflow-warning" role="alert" *ngIf="lookupState.error() as error">
       <p>{{ error.message }}</p>
-      <button class="outline-button d-action d-action--secondary" type="button" [disabled]="busy()" (click)="loadLookups()">
+      <button
+        class="outline-button d-action d-action--secondary"
+        type="button"
+        [disabled]="busy()"
+        (click)="loadLookups()"
+      >
         {{ english ? 'Retry loading options' : 'Reintentar carga de opciones' }}
       </button>
     </div>
@@ -551,7 +560,8 @@
             [disabled]="busy() || table.page <= 1"
             (click)="page(table, table.page - 1)"
             [attr.aria-label]="english ? 'Previous page' : 'Página anterior'"
-           class="d-action d-action--secondary d-action--icon d-control-icon">
+            class="d-action d-action--secondary d-action--icon d-control-icon"
+          >
             ‹
           </button>
           <button
@@ -559,7 +569,8 @@
             [disabled]="busy() || table.page >= lastPage(table)"
             (click)="page(table, table.page + 1)"
             [attr.aria-label]="english ? 'Next page' : 'Página siguiente'"
-           class="d-action d-action--secondary d-action--icon d-control-icon">
+            class="d-action d-action--secondary d-action--icon d-control-icon"
+          >
             ›
           </button>
         </div>

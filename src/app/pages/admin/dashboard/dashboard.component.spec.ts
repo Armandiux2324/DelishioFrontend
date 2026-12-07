@@ -3,6 +3,18 @@ import {TestBed,ComponentFixture} from '@angular/core/testing';import {provideRo
 const response=(data:unknown)=>({data:{data}} as never);const payment={transaction_count:1,amount:'10.00',surcharge_amount:'0.40',total_amount:'10.40'};const data:DashboardData={period:'today',from:'2026-11-19',to:'2026-11-19',timezone:'UTC',sales_count:2,sales_total:'30.40',order_count:3,open_order_count:1,average_ticket:'15.20',by_payment_method:{cash:payment,card:payment,transfer:payment,online:payment},by_category:[{category_id:1,name:'Meals',subtotal:'20.00'}],top_employees:[{employee_id:1,name:'Waiter A',order_count:2,total_amount:'30.40'}],sales_by_hour:Array.from({length:24},(_,hour)=>({hour,sale_count:hour===12?2:0,total_amount:hour===12?'30.40':'0.00'}))};
 describe('Administrator dashboard',()=>{let component:DashboardComponent,fixture:ComponentFixture<DashboardComponent>,api:jasmine.SpyObj<ApiService>,session:SessionService;
 beforeEach(async()=>{api=jasmine.createSpyObj<ApiService>('ApiService',['getAdminDashboard','getRestaurantSettings']);api.getAdminDashboard.and.resolveTo(response(data));api.getRestaurantSettings.and.resolveTo(response({currency:'MXN'}));TestBed.configureTestingModule({imports:[AdminModule],providers:[provideRouter([]),{provide:ApiService,useValue:api}]});session=TestBed.inject(SessionService);session.start({access_token:'admin-a',user:{id:1,name:'Admin',user_type:'employee',locale:'es',employee:{role:'admin'}}});fixture=TestBed.createComponent(DashboardComponent);component=fixture.componentInstance;fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();});afterEach(()=>{fixture.destroy();session.clear();});
+
+it('shows native calendar controls inside both custom date inputs',()=>{
+  component['form'].controls.period.setValue('custom');
+  component['updateFields']();
+  fixture.detectChanges();
+  for(const id of ['dashboard-from','dashboard-to']){
+    const input=fixture.nativeElement.querySelector('#'+id) as HTMLInputElement;
+    expect(input.type).toBe('date');
+    expect(getComputedStyle(input).colorScheme).toBe('light');
+    expect(input.disabled).toBeFalse();
+  }
+});
 it('greets the signed-in administrator by name without changing the heading style',()=>{expect(fixture.nativeElement.querySelector('h1.d-title').textContent).toBe('Hola de nuevo, '+session.user!.name);});
 for(const width of [100,120,240,360,420,800,900])it('keeps hour labels apart at chart width '+width,()=>{
   const chart=fixture.nativeElement.querySelector('.d-hours') as HTMLElement;
