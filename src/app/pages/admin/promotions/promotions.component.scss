@@ -432,3 +432,15 @@ select.p-input:not(.p-input--multi) {
 input[type='file'].p-input::file-selector-button {
   margin-inline-end: 0.75rem;
 }
+
+// Mantener visibles los selectores nativos sobre los campos blancos.
+.p-input[type='date'], .p-input[type='time'] { color-scheme: light; }
+.p-input[type='date']::-webkit-calendar-picker-indicator,
+.p-input[type='time']::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 4px;
+  opacity: 0.7;
+  cursor: pointer;
+}

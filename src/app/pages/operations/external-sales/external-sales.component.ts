@@ -78,6 +78,7 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
     { validators: commissionWithinTotal },
   );
   @ViewChild('creator', { static: true }) protected creator!: DialogComponent;
+  @ViewChild('details', { static: true }) protected details!: DialogComponent;
 
   private item() {
     return this.builder.group({
@@ -124,6 +125,7 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
     if (this.busy()) return;
     this.viewingId.set(id);
     this.selected.set(null);
+    this.details.open();
     await this.run(this.state, async (current) => {
       const { data } = await this.api.getExternalPlatformSale(id);
       if (current()) this.selected.set(data.data);
@@ -224,6 +226,7 @@ export class ExternalSalesComponent implements OnInit, OnDestroy {
       this.creator.close();
       this.selected.set(data.data);
       this.viewingId.set(data.data.id);
+      this.details.open();
       this.notice.set(this.text.saved);
     });
     const status = this.actionState.error()?.status;

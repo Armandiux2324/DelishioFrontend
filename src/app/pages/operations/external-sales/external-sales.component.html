@@ -1,5 +1,5 @@
 <app-page-heading
-  [title]="viewingId() ? text.sale + ' #' + viewingId() : text.title"
+  [title]="text.title"
   [subtitle]="text.subtitle"
 >
   <button dButton variant="secondary" type="button" [disabled]="busy()" (click)="refresh()" data-button-action="refresh" class="d-action d-action--secondary " [attr.aria-label]="text.refresh" title="Actualizar">
@@ -10,19 +10,11 @@
   <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
   {{ text.create }}</button>
 </app-page-heading>
-@if (viewingId()) {
-  <div class="actions">
-    <button dButton variant="secondary" [disabled]="busy()" (click)="back()" class="d-action d-action--secondary">
-      {{ text.back }}
-    </button>
-  </div>
-}
 @if (notice()) {
   <p role="status" class="notice">{{ notice() }}</p>
 }
 <app-form-feedback [state]="state" [english]="locale === 'en'" />
-@if (!viewingId()) {
-  <app-panel>
+<app-panel>
     @if (sales().length) {
       <div class="table-scroll" tabindex="0" [attr.aria-label]="text.title">
         <table class="d-table">
@@ -91,9 +83,9 @@
       <app-feedback [title]="text.empty" [message]="text.subtitle" />
     }
   </app-panel>
-}
-@if (selected(); as sale) {
-  <app-panel>
+<app-dialog #details class="d-side-panel" [title]="text.sale + ' #' + viewingId()" [closeLabel]="text.close" [busy]="state.busy()" (closed)="back()">
+  <app-form-feedback [state]="state" [english]="locale === 'en'" />
+  @if (selected(); as sale) {
     <div class="detail">
       <span class="d-badge">{{ text.platforms[sale.platform] }}</span>
       <dl>
@@ -118,9 +110,9 @@
         </article>
       }
     </div>
-  </app-panel>
-}
-<app-dialog #creator [title]="text.create" [closeLabel]="text.close" [busy]="actionState.busy()">
+  }
+</app-dialog>
+<app-dialog #creator class="d-side-panel" [title]="text.create" [closeLabel]="text.close" [busy]="actionState.busy()">
   <p class="hint">{{ text.hint }}</p>
   <app-form-feedback
     id="external-sale-feedback"

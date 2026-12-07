@@ -9,6 +9,20 @@ it('preserves integer validation and numeric payloads with native number input',
  for(const value of ['1.5','']){input.value=value;input.dispatchEvent(new Event('input'));await component['save']();expect(api.createExternalPlatformSale).not.toHaveBeenCalled();}
  input.value='3';input.dispatchEvent(new Event('input'));await component['save']();expect(api.createExternalPlatformSale.calls.mostRecent().args[0].items[0].quantity).toBe(3);
 });
+it('opens details in a side panel and restores the list on close',async()=>{
+ await component['show'](7);fixture.detectChanges();
+ const dialog:HTMLDialogElement=fixture.nativeElement.querySelector('app-dialog.d-side-panel dialog[open]');
+ expect(dialog).not.toBeNull();expect(dialog.textContent).toContain('80.00');
+ expect(fixture.nativeElement.querySelector('table')).not.toBeNull();
+ const closed=new Promise<void>(resolve=>dialog.addEventListener('close',()=>resolve(),{once:true}));
+ dialog.close();await closed;await fixture.whenStable();fixture.detectChanges();
+ expect(component['viewingId']()).toBeNull();expect(component['selected']()).toBeNull();
+ expect(api.getExternalPlatformSales).toHaveBeenCalledTimes(2);
+});
+it('opens the registered sale in the detail side panel',async()=>{
+ await form();await component['save']();fixture.detectChanges();
+ expect(fixture.nativeElement.querySelector('app-dialog.d-side-panel dialog[open]').textContent).toContain('80.00');
+});
 it('lists actual platform amounts and displays backend net',async()=>{expect(api.getExternalPlatformSales).toHaveBeenCalledOnceWith(1);await component['show'](7);fixture.detectChanges();expect(fixture.nativeElement.querySelector('dl').textContent).toContain('80.00');expect(api.getExternalPlatformSale).toHaveBeenCalledOnceWith(7);});
 it('records manually described sales without a menu link or server-owned fields',async()=>{await form();await component['save']();expect(api.createExternalPlatformSale).toHaveBeenCalledOnceWith({platform:'rappi',total_amount:'100.00',commission_amount:'20.00',items:[{menu_item_id:null,description:'Platform meal',quantity:2,unit_price:'15.00'}]});expect(component['selected']()?.net_amount).toBe('80.00');});
 it('sends local date as an ISO instant and a selected menu ID',async()=>{await form();component['form'].controls.sale_date.setValue('2026-11-14T10:30');component['form'].controls.items.at(0).controls.menu_item_id.setValue('5');await component['save']();expect(api.createExternalPlatformSale.calls.mostRecent().args[0].sale_date).toBe(new Date('2026-11-14T10:30').toISOString());expect(api.createExternalPlatformSale.calls.mostRecent().args[0].items[0].menu_item_id).toBe(5);});
