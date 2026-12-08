@@ -1,8 +1,10 @@
 export const queueCopy = {
   es: {
+    autoOn: 'Actualización activa', autoOff: 'Actualización pausada', pageCounts: 'Partidas de la página actual', intro: 'Las órdenes enviadas a tu estación aparecen aquí.', stationLabel: 'Estación de',
+
     screen: 'Pantalla',
     rotation: 'Rotación cada 15 segundos',
-    title: 'Cola de preparación',
+    title: 'Órdenes de cocina',
     subtitle: 'Tu estación · Por orden de llegada',
     assigned: 'Estación asignada',
     kitchen: 'Cocina',
@@ -42,9 +44,11 @@ export const queueCopy = {
     loading: 'Cargando la estación…',
   },
   en: {
+    autoOn: 'Auto refresh on', autoOff: 'Auto refresh paused', pageCounts: 'Items on the current page', intro: 'Orders sent to your station appear here.', stationLabel: 'Station',
+
     screen: 'Screen',
     rotation: 'Rotates every 15 seconds',
-    title: 'Preparation queue',
+    title: 'Kitchen orders',
     subtitle: 'Your station · In arrival order',
     assigned: 'Assigned station',
     kitchen: 'Kitchen',
