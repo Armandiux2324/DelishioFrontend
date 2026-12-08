@@ -1,17 +1,17 @@
-import {deliveryPlatforms, validDeliveryUrl} from '../../services/external-platform-sale.models';
+import {deliveryPlatforms, validDeliveryUrl} from '../../../services/external-platform-sale.models';
 
 import {Component,ElementRef,inject,OnDestroy,OnInit,signal,ViewChild} from '@angular/core';
 import {NonNullableFormBuilder,Validators,AbstractControl} from '@angular/forms';
 import {ActivatedRoute,Router} from '@angular/router';
-import {ApiService} from '../../services/api.service';
-import {SessionService} from '../../services/session.service';
-import {CustomerCartItem,CustomerMenuItem,CustomerPromotion,CustomerRestaurant} from '../../services/customer.models';
-import {CustomerOrderAttempt,CustomerOrderAttemptService} from '../../services/customer-order-attempt.service';
-import {ApiFormState} from '../../shared/forms/api-form-state';
-import {DialogComponent} from '../../shared/dialog/dialog.component';
-import {customerCopy} from './customer-copy';
+import {ApiService} from '../../../services/api.service';
+import {SessionService} from '../../../services/session.service';
+import {CustomerCartItem,CustomerMenuItem,CustomerPromotion,CustomerRestaurant} from '../../../services/customer.models';
+import {CustomerOrderAttempt,CustomerOrderAttemptService} from '../../../services/customer-order-attempt.service';
+import {ApiFormState} from '../../../shared/forms/api-form-state';
+import {DialogComponent} from '../../../shared/dialog/dialog.component';
+import {customerCopy} from '../customer-copy';
 const textBytes=(control:AbstractControl)=>new TextEncoder().encode(control.value).length>65535?{bytes:true}:null;
-@Component({selector:'app-customer-catalog',standalone:false,templateUrl:'./catalog.component.html',styleUrl:'./customer.component.scss'})
+@Component({selector:'app-customer-catalog',standalone:false,templateUrl:'./catalog.component.html',styleUrl:'./catalog.component.scss'})
 export class CatalogComponent implements OnInit,OnDestroy {
  private readonly api=inject(ApiService);private readonly session=inject(SessionService);private readonly router=inject(Router);private readonly route=inject(ActivatedRoute);private readonly attempts=inject(CustomerOrderAttemptService);private readonly builder=inject(NonNullableFormBuilder);private destroyed=false;private readonly names=new Map<number,string>();private readonly categories=new Map<number,string>();
  protected readonly locale=this.session.user?.locale==='en'?'en':'es';protected readonly text=customerCopy[this.locale];protected readonly state=new ApiFormState(()=>this.locale);protected readonly actionState=new ApiFormState(()=>this.locale);

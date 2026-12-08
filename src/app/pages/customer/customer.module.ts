@@ -1,9 +1,9 @@
 import '@angular/common/locales/global/es';
 import {ReactiveFormsModule} from '@angular/forms';
-import {CatalogComponent} from './catalog.component';
-import {CustomerOrdersComponent} from './orders.component';
-import {PaymentComponent} from './payment.component';
-import {PointsComponent} from './points.component';
+import {CatalogComponent} from './catalog/catalog.component';
+import {CustomerOrdersComponent} from './orders/orders.component';
+import {PaymentComponent} from './payment/payment.component';
+import {PointsComponent} from './points/points.component';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';

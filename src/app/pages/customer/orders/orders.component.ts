@@ -3,12 +3,12 @@ import {DOCUMENT} from '@angular/common';
 import {Component,inject,NgZone,OnDestroy,OnInit,signal} from '@angular/core';
 import {ActivatedRoute,Router} from '@angular/router';
 import {NonNullableFormBuilder,Validators} from '@angular/forms';
-import {ApiService} from '../../services/api.service';
-import {SessionService} from '../../services/session.service';
-import {CustomerOrder} from '../../services/customer.models';
-import {ApiFormState} from '../../shared/forms/api-form-state';
-import {customerCopy} from './customer-copy';
-@Component({selector:'app-customer-orders',standalone:false,templateUrl:'./orders.component.html',styleUrl:'./customer.component.scss'})
+import {ApiService} from '../../../services/api.service';
+import {SessionService} from '../../../services/session.service';
+import {CustomerOrder} from '../../../services/customer.models';
+import {ApiFormState} from '../../../shared/forms/api-form-state';
+import {customerCopy} from '../customer-copy';
+@Component({selector:'app-customer-orders',standalone:false,templateUrl:'./orders.component.html',styleUrl:'./orders.component.scss'})
 export class CustomerOrdersComponent implements OnInit,OnDestroy {
  private readonly api=inject(ApiService);private readonly session=inject(SessionService);private readonly route=inject(ActivatedRoute);private readonly router=inject(Router);private readonly document=inject(DOCUMENT);private readonly zone=inject(NgZone);private destroyed=false;private denied=false;private timer:ReturnType<typeof setTimeout>|undefined;
  private readonly builder=inject(NonNullableFormBuilder);

@@ -1116,3 +1116,143 @@ app-shell[data-mode='customer'] app-session-header .account { gap: .5rem; flex-w
   app-shell[data-mode='customer'] app-session-header .account button span { display: none; }
   app-shell[data-mode='customer'] app-session-header .profile-link { min-height: 2rem; padding: .375rem; }
 }
+
+// Estilos compartidos de las páginas del cliente; aislados de los demás roles.
+:where(app-customer-catalog, app-customer-orders, app-customer-points) {
+  display: block;
+  max-width: 74rem;
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .detail {
+  padding: 1.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .muted {
+  color: var(--d-muted);
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .eyebrow {
+  color: var(--d-muted);
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination {
+  justify-content: flex-end;
+  margin: 1.5rem 0;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination span {
+  margin-right: auto;
+  color: var(--d-muted);
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .detail {
+  margin-bottom: 1rem;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .status-row {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+
+@media (max-width: 40rem) {
+
+  :where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination {
+    gap: 0.5rem;
+  }
+
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .eyebrow {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-weight: 600;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters {
+  margin: 1.5rem 0;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters fieldset {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .75rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters label {
+  flex: 1 1 9rem;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters label:has(input[type='search']) {
+  flex-basis: 15rem;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters input[type='date'] {
+  color-scheme: light;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters input[type='date']::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+  padding: 4px;
+  opacity: .7;
+  cursor: pointer;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .notes:empty {
+  display: none;
+}
+
+@media (max-width:40rem) {
+  :where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters label {
+    flex-basis: calc(50% - .75rem);
+  }
+
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .welcome-banner,
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .restaurant-cover,
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .order-cover {
+  background: linear-gradient(120deg, var(--d-brand-soft), var(--d-panel));
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius-lg);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  margin-bottom: 1.5rem;
+}
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .welcome-banner h2,
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .restaurant-cover h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); margin: .75rem 0; letter-spacing: -.03em; }
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .welcome-banner p,
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .restaurant-cover p { color: var(--d-muted); max-width: 42rem; }
+
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .loyalty-banner,
+:where(app-customer-catalog, app-customer-orders, app-customer-points) .loyalty-wallet { background: var(--d-success-soft); border: 1px solid var(--d-line); border-radius: var(--d-radius-lg); padding: 1.5rem; }

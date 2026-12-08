@@ -2,13 +2,13 @@
 import {Component,ElementRef,EventEmitter,inject,Input,OnDestroy,OnChanges,Output,signal,SimpleChanges,ViewChild} from '@angular/core';
 import {Router} from '@angular/router';
 import type {Stripe,StripeElements,StripePaymentElement} from '@stripe/stripe-js';
-import {ApiService} from '../../services/api.service';
-import {SessionService} from '../../services/session.service';
-import {StripePaymentService} from '../../services/stripe-payment.service';
-import {CustomerOrder} from '../../services/customer.models';
-import {ApiFormState} from '../../shared/forms/api-form-state';
-import {customerCopy} from './customer-copy';
-@Component({selector:'app-customer-payment',standalone:false,templateUrl:'./payment.component.html'})
+import {ApiService} from '../../../services/api.service';
+import {SessionService} from '../../../services/session.service';
+import {StripePaymentService} from '../../../services/stripe-payment.service';
+import {CustomerOrder} from '../../../services/customer.models';
+import {ApiFormState} from '../../../shared/forms/api-form-state';
+import {customerCopy} from '../customer-copy';
+@Component({selector:'app-customer-payment',standalone:false,templateUrl:'./payment.component.html',styleUrl:'./payment.component.scss'})
 export class PaymentComponent implements OnDestroy,OnChanges {
  @Input({required:true})order!:CustomerOrder;@Output()submitted=new EventEmitter<void>();
  private readonly api=inject(ApiService);private readonly session=inject(SessionService);private readonly sdk=inject(StripePaymentService);private readonly router=inject(Router);private destroyed=false;private generation=0;private stripe:Stripe|null=null;private elements:StripeElements|null=null;private element:StripePaymentElement|null=null;
