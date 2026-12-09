@@ -1,31 +1,93 @@
 @let english = session.user?.locale === 'en';
-<a class="skip-link" href="#main-content">{{ english ? 'Skip to content' : 'Saltar al contenido' }}</a>
-<div class="shell" [class.menu-open]="menuOpen()" [class.customer-shell]="mode === 'customer'" (keydown.escape)="closeMenu()">
+<a class="skip-link" href="#main-content">
+  {{ english ? 'Skip to content' : 'Saltar al contenido' }}
+</a>
+<div
+  class="shell"
+  [class.menu-open]="menuOpen()"
+  [class.customer-shell]="mode === 'customer'"
+  (keydown.escape)="closeMenu()"
+>
   @if (mode === 'admin') {
-    <aside id="workspace-navigation" class="sidebar" [attr.aria-hidden]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+    <aside
+      id="workspace-navigation"
+      class="sidebar"
+      [attr.aria-hidden]="!menuOpen()"
+      [attr.inert]="menuOpen() ? null : ''"
+    >
       <a class="brand" [routerLink]="session.home" aria-label="Delishio">
-        <span class="brand-symbol" aria-hidden="true">D</span><span class="brand-name">Delishio</span>
+        <span class="brand-symbol" aria-hidden="true">D</span>
+        <span class="brand-name">Delishio</span>
       </a>
       <p class="nav-caption">{{ english ? 'WORKSPACE' : 'ESPACIO DE TRABAJO' }}</p>
-      <app-navigation appearance="drawer" [items]="navigation" [english]="english" [label]="english ? 'Main navigation' : 'Navegación principal'" />
+      <app-navigation
+        appearance="drawer"
+        [items]="navigation"
+        [english]="english"
+        [label]="english ? 'Main navigation' : 'Navegación principal'"
+      />
       <app-session-header [area]="area" [sidebar]="true" />
     </aside>
   }
-  @if(mode === 'customer') {
-    <aside class="customer-sidebar"><a class="brand" [routerLink]="session.home" aria-label="Delishio"><span class="brand-symbol" aria-hidden="true">D</span><span class="brand-name">Delishio</span></a><p class="nav-caption">{{ english ? 'YOUR SPACE' : 'TU ESPACIO' }}</p><app-navigation appearance="sidebar" [items]="navigation" [english]="english" [label]="english ? 'Customer navigation' : 'Navegación del cliente'" /></aside>
+  @if (mode === 'customer') {
+    <aside class="customer-sidebar">
+      <a class="brand" [routerLink]="session.home" aria-label="Delishio">
+        <span class="brand-symbol" aria-hidden="true">D</span>
+        <span class="brand-name">Delishio</span>
+      </a>
+      <p class="nav-caption">{{ english ? 'YOUR SPACE' : 'TU ESPACIO' }}</p>
+      <app-navigation
+        appearance="sidebar"
+        [items]="navigation"
+        [english]="english"
+        [label]="english ? 'Customer navigation' : 'Navegación del cliente'"
+      />
+      <div class="customer-sidebar-footer">
+        <a class="customer-qr-link" routerLink="/cliente/points">
+          <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
+          {{ english ? 'My member QR' : 'Mi QR de puntos' }}
+        </a>
+        <app-session-header [compact]="true" area="" />
+      </div>
+    </aside>
   }
   <div class="workspace">
     <div class="topbar">
       @if (mode === 'admin') {
-        <button dButton variant="ghost" class="menu-toggle d-action d-action--secondary d-action--icon d-control-icon" #menuToggle type="button"
-          [attr.aria-label]="menuOpen() ? (english ? 'Close navigation' : 'Cerrar navegación') : (english ? 'Open navigation' : 'Abrir navegación')"
-          aria-controls="workspace-navigation" [attr.aria-expanded]="menuOpen()"
-          (click)="menuOpen.set(!menuOpen())">
-          <svg lucideIcon="menu" [size]="22" aria-hidden="true" ></svg>
+        <button
+          dButton
+          variant="ghost"
+          class="menu-toggle d-action d-action--secondary d-action--icon d-control-icon"
+          #menuToggle
+          type="button"
+          [attr.aria-label]="
+            menuOpen()
+              ? english
+                ? 'Close navigation'
+                : 'Cerrar navegación'
+              : english
+                ? 'Open navigation'
+                : 'Abrir navegación'
+          "
+          aria-controls="workspace-navigation"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          <svg lucideIcon="menu" [size]="22" aria-hidden="true"></svg>
         </button>
       } @else {
         <a class="brand customer-brand" [routerLink]="session.home" aria-label="Delishio">
-          <span class="brand-symbol" aria-hidden="true">D</span><span class="brand-name">Delishio</span>
+          <span class="brand-symbol" aria-hidden="true">D</span>
+          <span class="brand-name">Delishio</span>
+        </a>
+      }
+      @if (mode === 'customer') {
+        <a
+          class="customer-qr-shortcut d-action d-action--secondary d-action--icon"
+          routerLink="/cliente/points"
+          [attr.aria-label]="english ? 'My member QR' : 'Mi QR de puntos'"
+        >
+          <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
         </a>
       }
       <app-session-header [area]="area" [compact]="true" [showLogout]="mode !== 'admin'" />
@@ -33,10 +95,54 @@
     <main id="main-content" tabindex="-1">
       <ng-content />
     </main>
-    <footer class="workspace-footer"><span>Delishio</span><span>{{ area }}</span></footer>
+    @if (mode === 'customer') {
+      <footer class="customer-site-footer">
+        <div>
+          <a class="brand" [routerLink]="session.home">
+            <span class="brand-symbol" aria-hidden="true">D</span>
+            <span>Delishio</span>
+          </a>
+          <p>
+            {{
+              english
+                ? 'Discover restaurants, enjoy your orders and make every visit count.'
+                : 'Descubre restaurantes, disfruta tus pedidos y haz que cada visita cuente.'
+            }}
+          </p>
+        </div>
+        <nav [attr.aria-label]="english ? 'Quick links' : 'Accesos rápidos'">
+          <h2>{{ english ? 'Quick links' : 'Accesos rápidos' }}</h2>
+          @for (item of navigation; track item.route) {
+            <a [routerLink]="item.route">{{ english ? item.label.en : item.label.es }}</a>
+          }
+        </nav>
+        <section>
+          <h2>
+            {{ english ? 'Your points, at each restaurant' : 'Tus puntos, en cada restaurante' }}
+          </h2>
+          <p>
+            {{
+              english
+                ? 'Points and their redemption value depend on each restaurant. Show your member QR to link your account.'
+                : 'Los puntos y su equivalencia dependen de cada restaurante. Muestra tu QR de cliente para vincular tu cuenta.'
+            }}
+          </p>
+        </section>
+      </footer>
+    } @else {
+      <footer class="workspace-footer">
+        <span>Delishio</span>
+        <span>{{ area }}</span>
+      </footer>
+    }
   </div>
   @if (mode === 'customer') {
-    <app-navigation class="bottom-navigation" appearance="tabs" [items]="navigation" [english]="english"
-      [label]="english ? 'Customer navigation' : 'Navegación del cliente'" />
+    <app-navigation
+      class="bottom-navigation"
+      appearance="tabs"
+      [items]="navigation"
+      [english]="english"
+      [label]="english ? 'Customer navigation' : 'Navegación del cliente'"
+    />
   }
 </div>

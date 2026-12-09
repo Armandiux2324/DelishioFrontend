@@ -41,7 +41,7 @@ for (const file of files(path.join(root, 'src')).filter((file) => file.endsWith(
         if (classes.includes('d-action--primary')) {
           assert.ok(
             !/<svg|aria-hidden=|^[\s+＋]*[+＋]|[↗→]/.test(
-              body.replace(/<svg class="d-action__leading"[\s\S]*?<\/svg>/g, ''),
+              body.replace(/<svg\s+class="d-action__leading"[\s\S]*?<\/svg>/g, ''),
             ),
             'Decorative icon in primary: ' + location,
           );

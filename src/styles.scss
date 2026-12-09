@@ -1117,142 +1117,219 @@ app-shell[data-mode='customer'] app-session-header .account { gap: .5rem; flex-w
   app-shell[data-mode='customer'] app-session-header .profile-link { min-height: 2rem; padding: .375rem; }
 }
 
-// Estilos compartidos de las páginas del cliente; aislados de los demás roles.
+// Componentes visuales compartidos del cliente, aislados de los demás roles.
 :where(app-customer-catalog, app-customer-orders, app-customer-points) {
   display: block;
-  max-width: 74rem;
+  max-width: 76rem;
+  box-sizing: border-box;
   margin: auto;
   padding: clamp(1rem, 3vw, 2rem);
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .detail {
-  padding: 1.25rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .muted {
-  color: var(--d-muted);
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .eyebrow {
-  color: var(--d-muted);
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination {
-  justify-content: flex-end;
-  margin: 1.5rem 0;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination span {
-  margin-right: auto;
-  color: var(--d-muted);
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .notes {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .detail {
-  margin-bottom: 1rem;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .status-row {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin: 1rem 0;
-}
-
-@media (max-width: 40rem) {
-
-  :where(app-customer-catalog, app-customer-orders, app-customer-points) .pagination {
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1.25rem;
+  }
+  .detail {
+    padding: 1.25rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .muted {
+    color: var(--d-muted);
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--d-muted);
+  }
+  .notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .notes:empty {
+    display: none;
+  }
+  .status-row {
+    display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
   }
-
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .eyebrow {
-  text-transform: uppercase;
-  letter-spacing: .1em;
-  font-weight: 600;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters {
-  margin: 1.5rem 0;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters fieldset {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: .75rem;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters label {
-  flex: 1 1 9rem;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters label:has(input[type='search']) {
-  flex-basis: 15rem;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters input[type='date'] {
-  color-scheme: light;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters input[type='date']::-webkit-calendar-picker-indicator {
-  width: 16px;
-  height: 16px;
-  padding: 4px;
-  opacity: .7;
-  cursor: pointer;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .notes:empty {
-  display: none;
-}
-
-@media (max-width:40rem) {
-  :where(app-customer-catalog, app-customer-orders, app-customer-points) .customer-filters label {
-    flex-basis: calc(50% - .75rem);
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
   }
-
+  .pagination > span {
+    margin-right: auto;
+    color: var(--d-muted);
+  }
+  .customer-filters {
+    margin: 1.5rem 0;
+  }
+  .customer-filters fieldset {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .customer-filters label {
+    flex: 1 1 9rem;
+  }
+  .customer-filters label:has(input[type='search']) {
+    flex-basis: 15rem;
+  }
+  .customer-filters input[type='date'] {
+    color-scheme: light;
+  }
+  .customer-filters input[type='date']::-webkit-calendar-picker-indicator {
+    width: 16px;
+    height: 16px;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .order-cover {
+    padding: 1.5rem;
+    border: 1px solid var(--d-line);
+    border-radius: 1rem;
+    background: var(--d-panel);
+    margin-bottom: 2rem;
+  }
+  .order-cover h2 {
+    margin: 0.5rem 0;
+  }
+  .order-cover p {
+    color: var(--d-muted);
+  }
+  .customer-surface {
+    background: var(--d-panel);
+    border: 1px solid var(--d-line);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px #0000000d;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .customer-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: var(--d-brand-soft);
+    color: var(--d-ink);
+  }
+  .customer-segmented {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-radius: 999px;
+    padding: 0.25rem;
+    background: var(--d-neutral-soft);
+  }
+  .customer-segmented button {
+    min-height: 2.25rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--d-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .customer-segmented button[aria-pressed='true'] {
+    background: var(--d-panel);
+    color: var(--d-ink);
+    box-shadow: 0 1px 2px #0000000d;
+  }
+  .customer-chip {
+    min-height: 2.25rem;
+    border: 1px solid var(--d-line);
+    border-radius: 999px;
+    padding: 0.5rem 0.875rem;
+    background: var(--d-panel);
+    color: var(--d-muted);
+    font: inherit;
+    cursor: pointer;
+  }
+  .customer-chip[aria-pressed='true'] {
+    background: var(--d-brand-soft);
+    border-color: var(--d-brand);
+    color: var(--d-ink);
+  }
+  .customer-how-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .customer-how-list li {
+    display: flex;
+    align-items: start;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+  .customer-how-list li + li {
+    border-top: 1px solid var(--d-line);
+  }
+  .customer-how-list h3 {
+    font-size: var(--d-type-body);
+    margin: 0 0 0.5rem;
+  }
+  .customer-how-list p {
+    color: var(--d-muted);
+    margin: 0.5rem 0 0;
+    line-height: 1.6;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--d-brand);
+    outline-offset: 3px;
+  }
+  @media (max-width: 40rem) {
+    .customer-filters label {
+      flex-basis: calc(50% - 1rem);
+    }
+    .pagination {
+      gap: 0.5rem;
+    }
+  }
+}
+app-shell[data-mode='customer'] {
+  .d-action {
+    border-radius: 999px;
+    min-height: 2.75rem;
+  }
+  .d-input,
+  .d-select {
+    border-radius: 0.75rem;
+    min-height: 2.75rem;
+  }
+  .d-badge {
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+  }
+  app-panel {
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px #0000000d;
+  }
+  .customer-sidebar-footer app-session-header header {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .customer-sidebar-footer app-session-header .brand:empty {
+    display: none;
+  }
+  .customer-sidebar-footer app-session-header .account {
+    flex-wrap: wrap;
+  }
 }
 
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .welcome-banner,
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .restaurant-cover,
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .order-cover {
-  background: linear-gradient(120deg, var(--d-brand-soft), var(--d-panel));
-  border: 1px solid var(--d-line);
-  border-radius: var(--d-radius-lg);
-  padding: clamp(1.5rem, 4vw, 2.5rem);
-  margin-bottom: 1.5rem;
-}
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .welcome-banner h2,
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .restaurant-cover h1 { font-size: clamp(1.5rem, 3vw, 2.25rem); margin: .75rem 0; letter-spacing: -.03em; }
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .welcome-banner p,
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .restaurant-cover p { color: var(--d-muted); max-width: 42rem; }
-
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .loyalty-banner,
-:where(app-customer-catalog, app-customer-orders, app-customer-points) .loyalty-wallet { background: var(--d-success-soft); border: 1px solid var(--d-line); border-radius: var(--d-radius-lg); padding: 1.5rem; }
+app-shell[data-mode='customer'] .bottom-navigation .label {font-size:.75rem;white-space:nowrap;overflow-wrap:normal;}

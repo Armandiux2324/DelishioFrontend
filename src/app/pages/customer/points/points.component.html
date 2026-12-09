@@ -1,9 +1,177 @@
-
-<app-page-heading [title]="text.points" [subtitle]="text.pointsHint"><button dButton variant="secondary" [disabled]="state.busy()" (click)="load(pagination().current_page)" data-button-action="refresh" class="d-action d-action--secondary " [attr.aria-label]="text.refresh" title="Actualizar">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
-  {{ text.refresh }}
-</button></app-page-heading><app-form-feedback [state]="state" [english]="locale==='en'" />
-<div class="points-layout"><section><div class="welcome-banner"><span class="eyebrow">DELISHIO REWARDS</span><h2>{{ locale==='en'?'Every visit adds up':'Cada visita suma' }}</h2><p>{{ text.pointsHint }}</p></div><p class="muted">{{ text.loyaltyHint }}</p><div class="cards points-cards">@for(balance of balances();track balance.restaurant_id){<article class="loyalty-wallet"><span class="eyebrow">{{ balance.restaurant_name ?? text.restaurant }}</span><div class="points-number"><strong>{{ balance.points_balance | number:'1.0-0':locale }}</strong><span>{{ locale==='en'?'points':'puntos' }}</span></div>@if(balance.redeemable_amount!==null && balance.redeemable_amount!==undefined && balance.currency){<p class="equivalent">{{ locale==='en'?'Equivalent to':'Equivalentes a' }} <strong>{{ balance.redeemable_amount | currency:balance.currency:'code':'1.2-2':locale }}</strong></p><p class="muted">1 {{ locale==='en'?'point':'punto' }} = {{ balance.redeem_value | currency:balance.currency:'code':'1.2-4':locale }}</p>}@else{<p class="muted">{{ locale==='en'?'Redemption is currently unavailable.':'El canje no está disponible actualmente.' }}</p>}
-@if(balance.restaurant_available!==false){<a [routerLink]="['/cliente/restaurants',balance.restaurant_id]" class="d-action d-action--secondary">{{ text.open }} ↗</a>}@else{<p class="muted">{{ locale==='en'?'Restaurant unavailable':'Restaurante no disponible' }}</p>}</article>}</div>@if(!balances().length && !state.busy() && !state.error()){<app-feedback [message]="text.none" />}<p class="muted">{{ locale==='en'?'Points can only be redeemed at their restaurant; they cannot be transferred or withdrawn as cash.':'Los puntos se canjean en su restaurante; no son transferibles ni se retiran como efectivo.' }}</p><footer class="pagination"><span>{{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" [disabled]="state.busy() || pagination().current_page <= 1" (click)="load(pagination().current_page - 1)" class="d-action d-action--secondary">{{ text.previous }}</button><button dButton variant="secondary" [disabled]="state.busy() || pagination().current_page >= pagination().last_page" (click)="load(pagination().current_page + 1)" class="d-action d-action--secondary">{{ text.next }}</button></footer>
-</section>
-@if(qr()){<aside class="qr-wallet"><span class="eyebrow">DELISHIO ID</span><h2>{{ text.qr }}</h2><p class="muted">{{ text.qrHint }}</p><div class="qr-surface"><app-customer-qr [value]="qr()" [label]="text.qr" [locale]="locale" /></div><code class="code">{{ qr() }}</code></aside>}</div>
+<app-page-heading [title]="text.points" [subtitle]="text.pointsHint">
+  <button
+    dButton
+    variant="secondary"
+    [disabled]="state.busy()"
+    (click)="load(pagination().current_page)"
+    data-button-action="refresh"
+    class="d-action d-action--secondary"
+    [attr.aria-label]="text.refresh"
+    title="Actualizar"
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" />
+    </svg>
+    {{ text.refresh }}
+  </button>
+</app-page-heading>
+<app-form-feedback [state]="state" [english]="locale === 'en'" />
+<div class="points-layout">
+  @if (qr()) {
+    <aside class="customer-surface qr-wallet">
+      <h2>{{ text.qr }}</h2>
+      <div class="qr-surface">
+        <app-customer-qr [value]="qr()" [label]="text.qr" [locale]="locale" />
+      </div>
+      <p class="muted">{{ text.qrHint }}</p>
+      <div class="member-code">
+        <span class="muted">{{ locale === 'en' ? 'Member code' : 'Código de cliente' }}</span>
+        <code>{{ qr() }}</code>
+      </div>
+      <button type="button" class="d-action d-action--secondary" (click)="copyCode()">
+        {{ locale === 'en' ? 'Copy code' : 'Copiar código' }}
+      </button>
+      <p class="muted" role="status">{{ copyNotice() }}</p>
+    </aside>
+  }
+  <section class="points-programs">
+    <div class="points-cards">
+      @for (balance of balances(); track balance.restaurant_id) {
+        <article class="customer-surface loyalty-wallet">
+          <div class="wallet-heading">
+            <h2>{{ balance.restaurant_name ?? text.restaurant }}</h2>
+            <span class="d-badge">
+              {{ locale === 'en' ? 'Restaurant points' : 'Puntos del restaurante' }}
+            </span>
+          </div>
+          <div class="points-number">
+            <strong>{{ balance.points_balance | number: '1.0-0' : locale }}</strong>
+            <span>{{ locale === 'en' ? 'points' : 'puntos' }}</span>
+          </div>
+          @if (
+            balance.redeemable_amount !== null &&
+            balance.redeemable_amount !== undefined &&
+            balance.currency
+          ) {
+            <p class="equivalent">
+              {{ locale === 'en' ? 'Equivalent to' : 'Equivalentes a' }}
+              <strong>
+                {{
+                  balance.redeemable_amount | currency: balance.currency : 'code' : '1.2-2' : locale
+                }}
+              </strong>
+            </p>
+            <p class="redemption-rate">
+              1 {{ locale === 'en' ? 'point' : 'punto' }} =
+              {{ balance.redeem_value | currency: balance.currency : 'code' : '1.2-4' : locale }}
+            </p>
+          } @else {
+            <p class="muted">
+              {{
+                locale === 'en'
+                  ? 'Redemption is currently unavailable.'
+                  : 'El canje no está disponible actualmente.'
+              }}
+            </p>
+          }
+          <p class="muted wallet-disclaimer">
+            {{
+              locale === 'en'
+                ? 'Points are redeemed at this restaurant. They cannot be transferred or withdrawn as cash.'
+                : 'Los puntos se canjean en este restaurante. No son transferibles ni se retiran como efectivo.'
+            }}
+          </p>
+          @if (balance.restaurant_available !== false) {
+            <a
+              [routerLink]="['/cliente/restaurants', balance.restaurant_id]"
+              class="d-action d-action--secondary"
+            >
+              {{ text.open }}
+              <span aria-hidden="true">›</span>
+            </a>
+          } @else {
+            <p class="muted">
+              {{ locale === 'en' ? 'Restaurant unavailable' : 'Restaurante no disponible' }}
+            </p>
+          }
+        </article>
+      }
+    </div>
+    @if (!balances().length && !state.busy() && !state.error()) {
+      <app-feedback [message]="text.none" />
+    }
+    <footer class="pagination">
+      <span>
+        {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}
+      </span>
+      <button
+        dButton
+        variant="secondary"
+        [disabled]="state.busy() || pagination().current_page <= 1"
+        (click)="load(pagination().current_page - 1)"
+        class="d-action d-action--secondary"
+      >
+        {{ text.previous }}
+      </button>
+      <button
+        dButton
+        variant="secondary"
+        [disabled]="state.busy() || pagination().current_page >= pagination().last_page"
+        (click)="load(pagination().current_page + 1)"
+        class="d-action d-action--secondary"
+      >
+        {{ text.next }}
+      </button>
+    </footer>
+    <section class="points-how" aria-labelledby="points-how-title">
+      <h2 id="points-how-title">{{ locale === 'en' ? 'How it works' : 'Cómo funciona' }}</h2>
+      <ol class="customer-surface customer-how-list">
+        <li>
+          <span class="customer-icon">
+            <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
+          </span>
+          <div>
+            <h3>{{ locale === 'en' ? 'Show your QR' : 'Muestra tu QR' }}</h3>
+            <p>{{ text.qrHint }}</p>
+          </div>
+        </li>
+        <li>
+          <span class="customer-icon">
+            <svg lucideIcon="building-2" [size]="20" aria-hidden="true"></svg>
+          </span>
+          <div>
+            <h3>
+              {{ locale === 'en' ? 'Earn at each restaurant' : 'Acumula en cada restaurante' }}
+            </h3>
+            <p>{{ text.loyaltyHint }}</p>
+          </div>
+        </li>
+        <li>
+          <span class="customer-icon">
+            <svg lucideIcon="gift" [size]="20" aria-hidden="true"></svg>
+          </span>
+          <div>
+            <h3>{{ locale === 'en' ? 'Enjoy your benefits' : 'Disfruta tus beneficios' }}</h3>
+            <p>
+              {{
+                locale === 'en'
+                  ? 'Ask the restaurant to apply your available balance at checkout.'
+                  : 'Solicita al restaurante aplicar tu saldo disponible al pagar.'
+              }}
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </section>
+</div>

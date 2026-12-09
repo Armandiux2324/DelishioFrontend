@@ -8,7 +8,7 @@ import {
   LucideDynamicIcon, provideLucideIcons, LucideBuilding2, LucideLayoutDashboard,
   LucideUtensils, LucidePercent, LucidePackage, LucideChefHat, LucideUsers,
   LucideTag, LucideChartNoAxesCombined, LucideSettings, LucideReceiptText,
-  LucideGift, LucideMenu, LucideX, LucideClock3, LucideLoaderCircle,
+  LucideQrCode, LucideGift, LucideMenu, LucideX, LucideClock3, LucideLoaderCircle,
   LucideCircleAlert, LucideSearch, LucideLogOut, LucideUserRound, LucideEye, LucideEyeOff, LucidePencil, LucideTrash2,
 } from '@lucide/angular';
 import { FormFeedbackComponent } from './forms/form-feedback.component';
@@ -31,6 +31,7 @@ const components = [StripeConnectComponent,CustomerQrComponent,CustomerQrScanner
   imports: [CommonModule, RouterModule, LucideDynamicIcon],
   providers: [
     provideLucideIcons(
+      LucideQrCode,
       LucideBuilding2, LucideLayoutDashboard, LucideUtensils, LucidePercent,
       LucidePackage, LucideChefHat, LucideUsers, LucideTag, LucideChartNoAxesCombined,
       LucideSettings, LucideReceiptText, LucideGift, LucideMenu, LucideX,

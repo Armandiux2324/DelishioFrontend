@@ -1,160 +1,768 @@
-@if(restaurantId){<div class="shop-breadcrumb"><a routerLink="/cliente" class="d-action d-action--secondary">← {{ text.back }}</a><a routerLink="/cliente/orders" class="d-action d-action--secondary">{{ text.orders }}</a></div>}<app-form-feedback [state]="state" [english]="locale === 'en'" />
+@if (restaurantId) {
+  <div class="shop-breadcrumb">
+    <a routerLink="/cliente" class="d-action d-action--secondary">← {{ text.back }}</a>
+    <a routerLink="/cliente/orders" class="d-action d-action--secondary">{{ text.orders }}</a>
+  </div>
+}
+<app-form-feedback [state]="state" [english]="locale === 'en'" />
 @if (!restaurantId) {
-<div class="cx-explore">
-
-  <!-- A · HERO -->
-  <section class="cx-hero" aria-labelledby="cx-hero-title">
-    <img class="cx-hero__bg" [src]="heroImage" alt="" (error)="$any($event.target).hidden = true">
-    <div class="cx-hero__content">
-      <h1 id="cx-hero-title">{{ locale==='en'?'Your favorite restaurants, ready for pickup and earning points':'Tus restaurantes favoritos, listos para recoger y sumar puntos' }}</h1>
-      <p>{{ locale==='en'?'Order for pickup and earn points at every restaurant.':'Pide para recoger en sucursal y acumula puntos en cada restaurante.' }}</p>
-      <div class="cx-hero__actions">
-        <button type="button" class="d-action d-action--primary cx-pill" (click)="scrollToRestaurants()">{{ locale==='en'?'Explore restaurants':'Explorar restaurantes' }}</button>
-        <a routerLink="/cliente/points" class="d-action cx-pill cx-pill--light">{{ locale==='en'?'View my member QR':'Ver mi QR de miembro' }}</a>
+  <section class="discovery-hero">
+    <img src="/images/customer-hero.png" alt="" fetchpriority="high" />
+    <div class="hero-copy">
+      <h1>
+        {{
+          locale === 'en' ? 'Your next favorite meal starts here' : 'Tu próximo antojo empieza aquí'
+        }}
+      </h1>
+      <p>
+        {{
+          locale === 'en'
+            ? 'Discover restaurants, order for pickup and enjoy rewards with every visit.'
+            : 'Descubre restaurantes, pide para recoger y disfruta beneficios en cada visita.'
+        }}
+      </p>
+      <div class="actions">
+        <a
+          href="#restaurants-list"
+          (click)="$event.preventDefault(); scrollToRestaurants()"
+          class="d-action d-action--primary"
+        >
+          {{ locale === 'en' ? 'Explore restaurants' : 'Explorar restaurantes' }}
+        </a>
+        <a routerLink="/cliente/points" class="d-action d-action--secondary">
+          {{ locale === 'en' ? 'My member QR' : 'Mi QR de puntos' }}
+        </a>
       </div>
     </div>
   </section>
-
-  <!-- B · ONBOARDING Y BENEFICIOS -->
-  <section class="cx-bento" [attr.aria-label]="locale==='en'?'How it works':'Cómo funciona'">
-    <article class="cx-surface cx-tutorial">
-      <div class="cx-tutorial__media">
-        @if (playing() && tutorial.video) {
-          <video class="cx-tutorial__video" [src]="tutorial.video" [poster]="tutorial.poster" controls autoplay></video>
-        } @else {
-          <img [src]="tutorial.poster" alt="" loading="lazy" (error)="$any($event.target).hidden = true">
-          <button type="button" class="cx-play" [disabled]="!tutorial.video" (click)="playing.set(true)" [attr.aria-label]="locale==='en'?'Play tutorial':'Reproducir tutorial'">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>
-          </button>
-        }
+  <div class="discovery-intro">
+    <section class="customer-surface discovery-story">
+      <div class="story-image">
+        <img src="/images/customer-hero.png" alt="" loading="lazy" />
+        <button
+          type="button"
+          class="story-play"
+          (click)="guideDialog.open()"
+          [attr.aria-label]="locale === 'en' ? 'How Delishio works' : 'Cómo funciona Delishio'"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="m8 5 11 7-11 7Z" />
+          </svg>
+        </button>
       </div>
-      <div class="cx-tutorial__body">
-        <h3>{{ locale==='en'?'How to order and pick up':'Cómo pedir y recoger' }}</h3>
-        <p class="d-muted">{{ locale==='en'?'A 30-second walkthrough':'Un recorrido de 30 segundos' }}</p>
+      <div class="story-copy">
+        <h2>
+          {{ locale === 'en' ? 'Your next order, step by step' : 'Tu próximo pedido, paso a paso' }}
+        </h2>
+        <p class="muted">
+          {{
+            locale === 'en'
+              ? 'Explore, authorize your payment and pick up at the restaurant.'
+              : 'Explora, autoriza tu pago y recoge en el restaurante.'
+          }}
+        </p>
       </div>
-    </article>
-
-    <ul class="cx-values">
-      <li class="cx-value">
-        <span class="cx-value__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+    </section>
+    <ul class="customer-benefits">
+      <li class="customer-surface">
+        <span class="customer-icon">
+          <svg lucideIcon="utensils" [size]="22" aria-hidden="true"></svg>
         </span>
-        <span>{{ locale==='en'?'Order and pick up without queues':'Pide y recoge sin filas' }}</span>
+        {{
+          locale === 'en'
+            ? 'Order and pick up at your restaurant'
+            : 'Pide y recoge en tu restaurante'
+        }}
       </li>
-      <li class="cx-value">
-        <span class="cx-value__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+      <li class="customer-surface">
+        <span class="customer-icon">
+          <svg lucideIcon="gift" [size]="22" aria-hidden="true"></svg>
         </span>
-        <span>{{ locale==='en'?'Exclusive points at each restaurant':'Puntos exclusivos por restaurante' }}</span>
+        {{
+          locale === 'en'
+            ? 'Earn points at participating restaurants'
+            : 'Acumula puntos en restaurantes participantes'
+        }}
       </li>
-      <li class="cx-value">
-        <span class="cx-value__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+      <li class="customer-surface">
+        <span class="customer-icon">
+          <svg lucideIcon="tag" [size]="22" aria-hidden="true"></svg>
         </span>
-        <span>{{ locale==='en'?'In-branch promotions':'Promociones en sucursal' }}</span>
+        {{
+          locale === 'en'
+            ? 'Discover promotions for your next visit'
+            : 'Descubre promociones para tu próxima visita'
+        }}
       </li>
     </ul>
-  </section>
-
-  <!-- C · PLATILLOS DESTACADOS (menú real de los restaurantes) -->
+  </div>
   @if (featured().length) {
-    <section aria-labelledby="cx-featured-title">
-      <h2 id="cx-featured-title" class="section-title cx-heading">{{ locale==='en'?'Featured dishes':'Platillos destacados' }}</h2>
-      <div class="cx-dishes">
-        @for (dish of featured(); track dish.id) {
-          <a class="cx-surface cx-dish" [routerLink]="['/cliente/restaurants', dish.restaurantId]">
-            <div class="cx-dish__media">
+    <section class="featured-dishes" aria-labelledby="featured-dishes-title">
+      <h2 id="featured-dishes-title">
+        {{ locale === 'en' ? 'Featured dishes' : 'Platillos destacados' }}
+      </h2>
+      <div class="featured-grid">
+        @for (dish of featured(); track dish.restaurantId + ':' + dish.id) {
+          <a
+            class="customer-surface featured-dish"
+            [routerLink]="['/cliente/restaurants', dish.restaurantId]"
+          >
+            <div class="featured-art">
               @if (dish.image) {
-                <img [src]="dish.image" [alt]="dish.name" loading="lazy" (error)="$any($event.target).hidden = true">
+                <img [src]="dish.image" alt="" loading="lazy" />
               } @else {
-                <span aria-hidden="true">{{ dish.name.slice(0,1) }}</span>
+                <span aria-hidden="true">{{ dish.name.slice(0, 1) }}</span>
               }
             </div>
-            <div class="cx-dish__body">
-              <p class="d-muted">{{ dish.restaurant }}</p>
+            <div class="featured-copy">
+              <p class="muted">{{ dish.restaurant }}</p>
               <h3>{{ dish.name }}</h3>
-              <p class="money cx-dish__price">{{ dish.price | currency:dish.currency:'symbol-narrow':'1.2-2':locale }} {{ dish.currency }}</p>
+              <strong>
+                {{ dish.price | currency: dish.currency : 'symbol' : '1.2-2' : locale }}
+              </strong>
             </div>
           </a>
         }
       </div>
     </section>
   }
-
-  <!-- D · DIRECTORIO DE RESTAURANTES -->
-  <section #directory class="cx-directory" aria-labelledby="cx-directory-title">
-    <form [formGroup]="restaurantFilters" (ngSubmit)="load(1)" role="search">
-      <fieldset class="cx-fieldset" [attr.aria-busy]="state.busy()">
-        <div class="cx-directory__head">
-          <h2 id="cx-directory-title" class="section-title">{{ locale==='en'?'Restaurants':'Restaurantes' }}</h2>
-
-          <div class="cx-directory__tools">
-            <div class="cx-search">
-              <label class="d-visually-hidden" for="restaurant-search">{{ locale==='en'?'Search by name':'Buscar por nombre' }}</label>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="restaurant-search" class="d-input" formControlName="q" type="search" maxlength="100" [placeholder]="locale==='en'?'Search by name':'Buscar por nombre'" [attr.aria-label]="locale==='en'?'Search by name':'Buscar por nombre'">
-            </div>
-            <a routerLink="/cliente/orders" class="d-action d-action--secondary cx-pill">{{ text.orders }}</a>
-          </div>
+  <section id="restaurants-list" #directory class="discovery-heading">
+    <h2>{{ text.restaurants }}</h2>
+  </section>
+  <form
+    class="customer-filters discovery-filters"
+    [formGroup]="restaurantFilters"
+    (ngSubmit)="load(1)"
+  >
+    <fieldset [disabled]="busy()">
+      <label class="d-field discovery-search" for="restaurant-search">
+        {{ locale === 'en' ? 'Search restaurant' : 'Buscar restaurante' }}
+        <input
+          id="restaurant-search"
+          class="d-input"
+          formControlName="q"
+          type="search"
+          maxlength="100"
+          [placeholder]="locale === 'en' ? 'Restaurant name' : 'Nombre del restaurante'"
+        />
+      </label>
+      <button type="submit" class="d-action d-action--secondary">
+        {{ locale === 'en' ? 'Search' : 'Buscar' }}
+      </button>
+      <div class="discovery-chips">
+        <div class="customer-segmented" role="group" [attr.aria-label]="text.restaurants">
+          <button
+            type="button"
+            [attr.aria-pressed]="restaurantFilters.controls.membership.value === 'all'"
+            (click)="filterRestaurants('membership', 'all')"
+          >
+            {{ locale === 'en' ? 'All restaurants' : 'Todos los restaurantes' }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="restaurantFilters.controls.membership.value === 'affiliated'"
+            (click)="filterRestaurants('membership', 'affiliated')"
+          >
+            {{ locale === 'en' ? 'My restaurants' : 'Mis restaurantes' }}
+          </button>
         </div>
-
-        <div class="cx-filters">
-          <div class="cx-segment" role="group" [attr.aria-label]="locale==='en'?'Restaurants':'Restaurantes'">
-            <button type="button" [class.is-active]="restaurantFilters.controls.membership.value==='all'" [attr.aria-pressed]="restaurantFilters.controls.membership.value==='all'" (click)="setMembership('all')">{{ locale==='en'?'All':'Todos' }}</button>
-            <button type="button" [class.is-active]="restaurantFilters.controls.membership.value==='affiliated'" [attr.aria-pressed]="restaurantFilters.controls.membership.value==='affiliated'" (click)="setMembership('affiliated')">{{ locale==='en'?'My restaurants':'Mis restaurantes' }}</button>
-          </div>
-
-          <button type="button" class="cx-chip" [class.is-active]="restaurantFilters.controls.benefit.value==='promotions'" [attr.aria-pressed]="restaurantFilters.controls.benefit.value==='promotions'" (click)="toggleBenefit('promotions')">{{ locale==='en'?'With promotions':'Con promociones' }}</button>
-          <button type="button" class="cx-chip" [class.is-active]="restaurantFilters.controls.benefit.value==='loyalty'" [attr.aria-pressed]="restaurantFilters.controls.benefit.value==='loyalty'" (click)="toggleBenefit('loyalty')">{{ locale==='en'?'With loyalty program':'Con programa de puntos' }}</button>
-          <button type="button" class="cx-chip" [class.is-active]="openNow()" [attr.aria-pressed]="openNow()" (click)="toggleOpenNow()">{{ locale==='en'?'Open now':'Abierto ahora' }}</button>
-        </div>
-      </fieldset>
-    </form>
-
-    <p class="d-muted cx-count" role="status">{{ resultsLabel() }}</p>
-
-    <div class="cx-restaurants">
-      @for (row of visibleRestaurants(); track row.id) {
-        <a class="cx-surface cx-card" [routerLink]="['/cliente/restaurants', row.id]" [attr.aria-labelledby]="'cx-restaurant-' + row.id">
-          <div class="cx-card__media">
+        <button
+          type="button"
+          class="customer-chip"
+          [attr.aria-pressed]="restaurantFilters.controls.benefit.value === 'promotions'"
+          (click)="
+            filterRestaurants(
+              'benefit',
+              restaurantFilters.controls.benefit.value === 'promotions' ? 'all' : 'promotions'
+            )
+          "
+        >
+          {{ text.promotions }}
+        </button>
+        <button
+          type="button"
+          class="customer-chip"
+          [attr.aria-pressed]="restaurantFilters.controls.benefit.value === 'loyalty'"
+          (click)="
+            filterRestaurants(
+              'benefit',
+              restaurantFilters.controls.benefit.value === 'loyalty' ? 'all' : 'loyalty'
+            )
+          "
+        >
+          {{ locale === 'en' ? 'With points' : 'Con puntos' }}
+        </button>
+        <button
+          type="button"
+          class="customer-chip"
+          [attr.aria-pressed]="openNow()"
+          (click)="toggleOpenNow()"
+        >
+          {{ locale === 'en' ? 'Open now' : 'Abierto ahora' }}
+        </button>
+      </div>
+    </fieldset>
+  </form>
+  <p class="muted" aria-live="polite">
+    {{ resultsLabel() }}
+    @if (openNow()) {
+      ·
+      {{
+        locale === 'en'
+          ? 'on this page, based on published hours'
+          : 'en esta página, según el horario publicado'
+      }}
+    }
+  </p>
+  <div class="cards restaurant-cards">
+    @for (row of visibleRestaurants(); track row.id) {
+      <app-panel>
+        <a class="restaurant-card" [routerLink]="['/cliente/restaurants', row.id]">
+          <div class="restaurant-art">
             @if (row.logo_url) {
-              <img [src]="row.logo_url" alt="" loading="lazy">
+              <img [src]="row.logo_url" alt="" loading="lazy" />
             } @else {
-              <span aria-hidden="true">{{ row.name.slice(0,1) }}</span>
+              <span aria-hidden="true">{{ row.name.slice(0, 1) }}</span>
             }
           </div>
-          <div class="cx-card__body">
-            <span class="cx-card__avatar" aria-hidden="true">{{ row.name.slice(0,1).toUpperCase() }}</span>
-            <h3 class="cx-card__name" [id]="'cx-restaurant-' + row.id">{{ row.name }}</h3>
-            <p class="d-muted cx-card__category">{{ row.description }}</p>
-            @if (row.is_affiliated || row.loyalty_enabled) {
-              <div class="cx-card__badges">
-                @if (row.is_affiliated) {<span class="d-badge">{{ locale==='en'?'Member':'Afiliado' }}</span>}
-                @if (row.loyalty_enabled) {<span class="d-badge reward-badge">{{ text.points }}</span>}
-              </div>
+          <div class="restaurant-card-copy">
+            <span class="restaurant-monogram" aria-hidden="true">{{ row.name.slice(0, 1) }}</span>
+            <div class="status-row">
+              @if (row.is_affiliated) {
+                <span class="d-badge">{{ locale === 'en' ? 'Member' : 'Afiliado' }}</span>
+              }
+              @if (row.loyalty_enabled) {
+                <span class="d-badge reward-badge">{{ text.points }}</span>
+              }
+            </div>
+            <h2>{{ row.name }}</h2>
+            <p class="muted">{{ row.description }}</p>
+            <p class="restaurant-address">{{ row.address }}</p>
+            @if (row.schedule) {
+              <p class="muted">{{ row.schedule }}</p>
             }
+            <span class="restaurant-menu-link">
+              {{ text.open }}
+              <span aria-hidden="true">›</span>
+            </span>
           </div>
         </a>
+      </app-panel>
+    }
+  </div>
+  @if (!state.busy() && !state.error() && !visibleRestaurants().length) {
+    <app-feedback [message]="text.none" />
+  }
+}
+@if (restaurant(); as current) {
+  <header class="restaurant-detail-cover">
+    <div class="restaurant-cover-art">
+      @if (current.logo_url) {
+        <img [src]="current.logo_url" alt="" />
+      } @else {
+        <span aria-hidden="true">{{ current.name.slice(0, 1) }}</span>
       }
     </div>
+    <section class="customer-surface restaurant-summary">
+      <span class="d-badge">{{ text.takeout }}</span>
+      <h1>{{ current.name }}</h1>
+      <p class="muted">{{ current.description }}</p>
+      <div class="restaurant-contact">
+        @if (current.address) {
+          <p>
+            <svg lucideIcon="building-2" [size]="18" aria-hidden="true"></svg>
+            {{ current.address }}
+          </p>
+        }
+        @if (current.phone) {
+          <a [href]="'tel:' + current.phone">{{ current.phone }}</a>
+        }
+      </div>
+      @if (current.schedule) {
+        <details class="restaurant-hours">
+          <summary>{{ locale === 'en' ? 'Opening hours' : 'Horarios de atención' }}</summary>
+          <p>{{ current.schedule }}</p>
+        </details>
+      }
+      <p class="membership-note">
+        {{
+          current.is_affiliated
+            ? locale === 'en'
+              ? 'You are a member of this restaurant'
+              : 'Estás afiliado a este restaurante'
+            : locale === 'en'
+              ? 'Explore the menu and benefits of this restaurant'
+              : 'Explora el menú y los beneficios de este restaurante'
+        }}
+      </p>
+    </section>
+  </header>
+  @if (current.loyalty_enabled) {
+    <aside class="loyalty-banner">
+      <div>
+        <span class="eyebrow">{{ locale === 'en' ? 'REWARDS' : 'PROGRAMA DE PUNTOS' }}</span>
+        <h2>{{ locale === 'en' ? 'Hello' : 'Hola' }}, {{ greeting }}</h2>
+        <p>{{ text.loyaltyHint }}</p>
+      </div>
+      <a routerLink="/cliente/points" class="d-action d-action--secondary">{{ text.points }} ↗</a>
+    </aside>
+  }
+  <div class="tabs">
+    <button
+      dButton
+      [variant]="tab() === 'menu' ? 'primary' : 'secondary'"
+      [attr.aria-pressed]="tab() === 'menu'"
+      [disabled]="busy()"
+      (click)="selectTab('menu')"
+    >
+      {{ text.menu }}
+    </button>
+    <button
+      dButton
+      [variant]="tab() === 'promotions' ? 'primary' : 'secondary'"
+      [attr.aria-pressed]="tab() === 'promotions'"
+      [disabled]="busy()"
+      (click)="selectTab('promotions')"
+    >
+      {{ text.promotions }}
+    </button>
+    <button
+      dButton
+      type="button"
+      [variant]="tab() === 'delivery' ? 'primary' : 'secondary'"
+      [attr.aria-pressed]="tab() === 'delivery'"
+      [disabled]="busy()"
+      (click)="selectTab('delivery')"
+    >
+      {{ locale === 'en' ? 'Delivery' : 'A domicilio' }}
+    </button>
+  </div>
+  @if (tab() === 'delivery') {
+    <app-panel>
+      <section class="detail">
+        <span class="eyebrow">{{ current.name }}</span>
+        <h2>{{ locale === 'en' ? 'Order delivery' : 'Pedir a domicilio' }}</h2>
+        <p class="muted">
+          {{
+            locale === 'en'
+              ? 'Your order, payment, delivery and tracking take place on the selected platform. Prices and promotions may vary.'
+              : 'El pedido, pago, entrega y seguimiento se realizan en la plataforma seleccionada. Sus precios y promociones pueden variar.'
+          }}
+        </p>
+        <p class="muted">
+          {{
+            locale === 'en'
+              ? 'External orders do not appear in My orders or earn Delishio points. Your pickup cart is kept separately.'
+              : 'Estos pedidos no aparecen en Mis pedidos ni acumulan puntos de Delishio. Tu carrito para recoger se conserva por separado.'
+          }}
+        </p>
+        <div class="cards">
+          @for (link of deliveryLinks(); track link.name) {
+            <a
+              class="d-action d-action--secondary"
+              [href]="link.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="
+                (locale === 'en' ? 'Order on ' : 'Pedir en ') +
+                link.name +
+                (locale === 'en' ? ' (opens in a new tab)' : ' (abre en otra pestaña)')
+              "
+            >
+              {{ locale === 'en' ? 'Order on' : 'Pedir en' }} {{ link.name }} ↗
+            </a>
+          } @empty {
+            <app-feedback
+              [message]="
+                locale === 'en'
+                  ? 'This restaurant has no delivery platforms available.'
+                  : 'Este restaurante no tiene plataformas de entrega disponibles.'
+              "
+            />
+          }
+        </div>
+      </section>
+    </app-panel>
+  }
 
-    @if (!state.busy() && !state.error() && !visibleRestaurants().length) {<app-feedback [message]="text.none" />}
-  </section>
-</div>
+  @if (tab() !== 'delivery') {
+    <div class="shop">
+      <div>
+        @if (tab() === 'menu') {
+          <form class="menu-search" [formGroup]="menuFilters" (ngSubmit)="load(1)">
+            <label class="d-field" for="menu-search">
+              {{ locale === 'en' ? 'What are you craving?' : '¿Qué se te antoja?' }}
+              <input
+                class="d-input"
+                id="menu-search"
+                type="search"
+                formControlName="q"
+                maxlength="100"
+                [placeholder]="locale === 'en' ? 'Search the menu' : 'Buscar en el menú'"
+              />
+            </label>
+            <button type="submit" class="d-action d-action--secondary" [disabled]="busy()">
+              {{ locale === 'en' ? 'Search' : 'Buscar' }}
+            </button>
+          </form>
+          <div class="category-pills" role="group" [attr.aria-label]="text.categories">
+            <button
+              type="button"
+              [class.active]="!menuFilters.controls.category_id.value"
+              [attr.aria-pressed]="!menuFilters.controls.category_id.value"
+              [disabled]="busy()"
+              (click)="filterMenu(0)"
+            >
+              {{ locale === 'en' ? 'All' : 'Todos' }}
+            </button>
+            @for (category of categoryOptions(); track category.id) {
+              <button
+                type="button"
+                [class.active]="menuFilters.controls.category_id.value === category.id"
+                [attr.aria-pressed]="menuFilters.controls.category_id.value === category.id"
+                [disabled]="busy()"
+                (click)="filterMenu(category.id)"
+              >
+                {{ category.name }}
+              </button>
+            }
+          </div>
+          <p class="muted">{{ text.priceHint }}</p>
+          <div class="cards menu-cards">
+            @for (item of menu(); track item.id) {
+              <app-panel>
+                <article class="menu-card" [attr.data-menu-id]="item.id">
+                  <div class="menu-art">
+                    @if (item.image_url) {
+                      <img [src]="item.image_url" alt="" loading="lazy" />
+                    } @else {
+                      <span aria-hidden="true">{{ item.name.slice(0, 1) }}</span>
+                    }
+                  </div>
+                  <div class="menu-copy">
+                    <p class="eyebrow">{{ item.category?.name }}</p>
+                    <h2>{{ item.name }}</h2>
+                    <p>{{ item.description }}</p>
+                    @if (item.legal_age_required) {
+                      <p class="age">{{ text.legal }}</p>
+                    }
+                    <div class="actions">
+                      <strong>
+                        {{
+                          item.sale_price | currency: current.currency : 'symbol' : '1.2-2' : locale
+                        }}
+                      </strong>
+                      <button
+                        dButton
+                        type="button"
+                        [disabled]="busy() || !!attempt() || cart().length >= 100"
+                        (click)="openItem(item)"
+                        class="d-action d-action--primary"
+                      >
+                        <svg
+                          class="d-action__leading"
+                          viewBox="0 0 24 24"
+                          width="20"
+                          height="20"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        {{ text.add }}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </app-panel>
+            }
+          </div>
+          @if (!state.busy() && !state.error() && !menu().length) {
+            <app-feedback [message]="text.none" />
+          }
+        } @else {
+          <p class="muted">{{ text.promotionHint }}</p>
+          <div class="cards">
+            @for (promotion of promotions(); track promotion.id) {
+              <app-panel>
+                <article class="promotion-card">
+                  <span class="d-badge">{{ text.promotions }}</span>
+                  <h2>{{ promotion.name }}</h2>
+                  <dl>
+                    <dt>{{ text.condition }}</dt>
+                    <dd>
+                      {{ text.conditions[promotion.condition_type] }}
+                      {{ promotion.condition_value }}
+                    </dd>
+                    <dt>{{ text.discount }}</dt>
+                    <dd>
+                      {{ text.discounts[promotion.discount_type] }} · {{ promotion.discount_value }}
+                    </dd>
+                    <dt>{{ text.valid }}</dt>
+                    <dd>{{ promotion.valid_from }} — {{ promotion.valid_to }}</dd>
+                    @if (promotion.days_of_week) {
+                      <dt>{{ text.days }}</dt>
+                      <dd>{{ promotion.days_of_week }}</dd>
+                    }
+                    @if (promotion.time_start) {
+                      <dt>{{ text.hours }}</dt>
+                      <dd>{{ promotion.time_start }} — {{ promotion.time_end }}</dd>
+                    }
+                    @if (promotion.menu_item_ids.length) {
+                      <dt>{{ text.products }}</dt>
+                      <dd>{{ promotionItems(promotion.menu_item_ids) }}</dd>
+                    }
+                    @if (promotion.category_ids.length) {
+                      <dt>{{ text.categories }}</dt>
+                      <dd>{{ promotionCategories(promotion.category_ids) }}</dd>
+                    }
+                  </dl>
+                </article>
+              </app-panel>
+            }
+          </div>
+          @if (!state.busy() && !state.error() && !promotions().length) {
+            <app-feedback [message]="text.none" />
+          }
+        }
+      </div>
+      <aside #cartSection tabindex="-1" [attr.aria-label]="text.cart">
+        <app-panel>
+          <div class="cart">
+            <span class="eyebrow">{{ text.takeout }}</span>
+            <h2>{{ text.cart }}</h2>
+            <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+            @if (attempt()) {
+              <p role="status" class="muted">{{ text.frozen }}</p>
+            }
+            @for (line of cart(); track $index) {
+              <article class="cart-line">
+                <strong>{{ line.quantity }} × {{ name(line.menu_item_id) }}</strong>
+                <p class="notes">{{ line.modifiers }}</p>
+                <p class="notes">{{ line.kitchen_notes }}</p>
+                <div class="actions">
+                  <span class="d-record-actions">
+                    <button
+                      dButton
+                      variant="ghost"
+                      type="button"
+                      [disabled]="busy() || !!attempt()"
+                      (click)="edit($index)"
+                      data-button-action="edit"
+                      class="d-action d-action--secondary d-action--icon"
+                      [attr.aria-label]="text.edit"
+                      title="Editar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9" />
+                      </svg>
+                    </button>
+                    <button
+                      dButton
+                      variant="ghost"
+                      type="button"
+                      [disabled]="busy() || !!attempt()"
+                      (click)="remove($index)"
+                      data-button-action="delete"
+                      class="d-action d-action--danger d-action--icon"
+                      [attr.aria-label]="text.remove"
+                      title="Eliminar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+                      </svg>
+                    </button>
+                  </span>
+                </div>
+              </article>
+            } @empty {
+              <p class="muted">{{ text.empty }}</p>
+            }
+            <p class="muted">{{ text.priceHint }}</p>
+            <button
+              dButton
+              type="button"
+              [disabled]="busy() || !cart().length"
+              (click)="create()"
+              class="d-action d-action--primary"
+            >
+              {{ attempt() ? text.recover : text.create }}
+            </button>
+          </div>
+        </app-panel>
+      </aside>
+    </div>
+  }
 }
-@if (restaurant();as current) {<section class="restaurant-cover"><div><span class="d-badge">{{ text.takeout }}</span><h1>{{ current.name }}</h1><p>{{ current.description }}</p><div class="restaurant-contact">@if(current.address){<span>{{ current.address }}</span>}@if(current.schedule){<span>{{ current.schedule }}</span>}@if(current.phone){<a [href]="'tel:'+current.phone">{{ current.phone }}</a>}</div></div><div class="cover-logo" aria-hidden="true">@if(current.logo_url){<img [src]="current.logo_url" alt="">}@else{<span>{{ current.name.slice(0,1) }}</span>}</div></section>
-@if(current.loyalty_enabled){<aside class="loyalty-banner"><div><span class="eyebrow">{{ locale==='en'?'REWARDS':'PROGRAMA DE PUNTOS' }}</span><h2>{{ locale==='en'?'Hello':'Hola' }}, {{ greeting }}</h2><p>{{ text.loyaltyHint }}</p></div><a routerLink="/cliente/points" class="d-action d-action--secondary">{{ text.points }} ↗</a></aside>}
-<div class="tabs"><button dButton [variant]="tab() === 'menu' ? 'primary' : 'secondary'" [attr.aria-pressed]="tab() === 'menu'" [disabled]="busy()" (click)="selectTab('menu')">{{ text.menu }}</button><button dButton [variant]="tab() === 'promotions' ? 'primary' : 'secondary'" [attr.aria-pressed]="tab() === 'promotions'" [disabled]="busy()" (click)="selectTab('promotions')">{{ text.promotions }}</button><button dButton type="button" [variant]="tab()==='delivery'?'primary':'secondary'" [attr.aria-pressed]="tab()==='delivery'" [disabled]="busy()" (click)="selectTab('delivery')">{{ locale==='en'?'Delivery':'A domicilio' }}</button></div>
-@if(tab()==='delivery'){<app-panel><section class="detail"><span class="eyebrow">{{ current.name }}</span><h2>{{ locale==='en'?'Order delivery':'Pedir a domicilio' }}</h2><p class="muted">{{ locale==='en'?'Your order, payment, delivery and tracking take place on the selected platform. Prices and promotions may vary.':'El pedido, pago, entrega y seguimiento se realizan en la plataforma seleccionada. Sus precios y promociones pueden variar.' }}</p><p class="muted">{{ locale==='en'?'External orders do not appear in My orders or earn Delishio points. Your pickup cart is kept separately.':'Estos pedidos no aparecen en Mis pedidos ni acumulan puntos de Delishio. Tu carrito para recoger se conserva por separado.' }}</p><div class="cards">@for(link of deliveryLinks();track link.name){<a class="d-action d-action--secondary" [href]="link.href" target="_blank" rel="noopener noreferrer" [attr.aria-label]="(locale==='en'?'Order on ':'Pedir en ')+link.name+(locale==='en'?' (opens in a new tab)':' (abre en otra pestaña)')">{{ locale==='en'?'Order on':'Pedir en' }} {{ link.name }} ↗</a>}@empty{<app-feedback [message]="locale==='en'?'This restaurant has no delivery platforms available.':'Este restaurante no tiene plataformas de entrega disponibles.'" />}</div></section></app-panel>}
+@if (!state.error() && tab() !== 'delivery') {
+  <footer class="pagination">
+    <span>
+      {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}
+    </span>
+    <button
+      dButton
+      variant="secondary"
+      type="button"
+      [disabled]="busy() || pagination().current_page <= 1"
+      (click)="load(pagination().current_page - 1)"
+      class="d-action d-action--secondary"
+    >
+      {{ text.previous }}
+    </button>
+    <button
+      dButton
+      variant="secondary"
+      type="button"
+      [disabled]="busy() || pagination().current_page >= pagination().last_page"
+      (click)="load(pagination().current_page + 1)"
+      class="d-action d-action--secondary"
+    >
+      {{ text.next }}
+    </button>
+  </footer>
+}
+@if (restaurant() && cart().length && tab() !== 'delivery') {
+  <button
+    dButton
+    class="cart-shortcut d-action d-action--primary"
+    type="button"
+    (click)="viewCart()"
+  >
+    {{ text.cart }} · {{ cartCount() }}
+  </button>
+}
+<app-dialog
+  class="customer-product-dialog"
+  #itemDialog
+  [title]="selected()?.name ?? text.add"
+  [closeLabel]="text.close"
+>
+  @if (selected(); as product) {
+    <div class="product-preview">
+      @if (product.image_url) {
+        <img [src]="product.image_url" alt="" />
+      }
+      <p class="muted">{{ product.description }}</p>
+      @if (product.sale_price && restaurant(); as current) {
+        <strong>
+          {{ product.sale_price | currency: current.currency : 'symbol' : '1.2-2' : locale }}
+        </strong>
+      }
+    </div>
+  }
+  <p class="muted">{{ text.limit }}</p>
+  <form [formGroup]="form" (ngSubmit)="saveItem()">
+    <label class="d-field" for="customer-quantity">
+      {{ text.quantity }}
+      <input
+        class="d-input"
+        id="customer-quantity"
+        type="number"
+        min="1"
+        max="2147483647"
+        step="1"
+        formControlName="quantity"
+        required
+        inputmode="numeric"
+        [attr.aria-invalid]="form.controls.quantity.touched && form.controls.quantity.invalid"
+      />
+    </label>
+    <label class="d-field" for="customer-modifiers">
+      {{ text.modifiers }}
+      <textarea
+        class="d-input"
+        id="customer-modifiers"
+        formControlName="modifiers"
+        rows="2"
+        [attr.aria-invalid]="form.controls.modifiers.touched && form.controls.modifiers.invalid"
+      ></textarea>
+    </label>
+    <label class="d-field" for="customer-notes">
+      {{ text.notes }}
+      <textarea
+        class="d-input"
+        id="customer-notes"
+        formControlName="kitchen_notes"
+        rows="2"
+        [attr.aria-invalid]="
+          form.controls.kitchen_notes.touched && form.controls.kitchen_notes.invalid
+        "
+      ></textarea>
+    </label>
+    @if (form.invalid && form.touched) {
+      <p class="d-field-error" role="alert">{{ text.invalid }}</p>
+    }
+    <div class="actions">
+      <button
+        dButton
+        variant="secondary"
+        type="button"
+        (click)="itemDialog.close()"
+        class="d-action d-action--secondary"
+      >
+        {{ text.back }}
+      </button>
+      <button dButton type="submit" class="d-action d-action--primary">{{ text.save }}</button>
+    </div>
+  </form>
+</app-dialog>
 
-@if(tab()!=='delivery'){<div class="shop"><div>@if (tab() === 'menu') {<form class="menu-search" [formGroup]="menuFilters" (ngSubmit)="load(1)"><label class="d-field" for="menu-search">{{ locale==='en'?'What are you craving?':'¿Qué se te antoja?' }}<input class="d-input" id="menu-search" type="search" formControlName="q" maxlength="100" [placeholder]="locale==='en'?'Search the menu':'Buscar en el menú'"></label><button type="submit" class="d-action d-action--secondary" [disabled]="busy()">{{ locale==='en'?'Search':'Buscar' }}</button></form><div class="category-pills" role="group" [attr.aria-label]="text.categories"><button type="button" [class.active]="!menuFilters.controls.category_id.value" [attr.aria-pressed]="!menuFilters.controls.category_id.value" [disabled]="busy()" (click)="filterMenu(0)">{{ locale==='en'?'All':'Todos' }}</button>@for(category of categoryOptions();track category.id){<button type="button" [class.active]="menuFilters.controls.category_id.value===category.id" [attr.aria-pressed]="menuFilters.controls.category_id.value===category.id" [disabled]="busy()" (click)="filterMenu(category.id)">{{ category.name }}</button>}</div><p class="muted">{{ text.priceHint }}</p><div class="cards menu-cards">@for (item of menu();track item.id) {<app-panel><article class="menu-card" [attr.data-menu-id]="item.id"><div class="menu-art">@if (item.image_url) {<img [src]="item.image_url" alt="" loading="lazy">}@else{<span aria-hidden="true">{{ item.name.slice(0,1) }}</span>}</div><div class="menu-copy"><p class="eyebrow">{{ item.category?.name }}</p><h2>{{ item.name }}</h2><p>{{ item.description }}</p>@if (item.legal_age_required) {<p class="age">{{ text.legal }}</p>}<div class="actions"><strong>{{ item.sale_price | currency:current.currency:'symbol':'1.2-2':locale }}</strong><button dButton type="button" [disabled]="busy() || !!attempt() || cart().length >= 100" (click)="openItem(item)" class="d-action d-action--primary">
-  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-  {{ text.add }}</button></div></div></article></app-panel>}</div>@if (!state.busy() && !state.error() && !menu().length) {<app-feedback [message]="text.none" />}}
-@else {<p class="muted">{{ text.promotionHint }}</p><div class="cards">@for (promotion of promotions();track promotion.id) {<app-panel><article class="promotion-card"><span class="d-badge">{{ text.promotions }}</span><h2>{{ promotion.name }}</h2><dl><dt>{{ text.condition }}</dt><dd>{{ text.conditions[promotion.condition_type] }} {{ promotion.condition_value }}</dd><dt>{{ text.discount }}</dt><dd>{{ text.discounts[promotion.discount_type] }} · {{ promotion.discount_value }}</dd><dt>{{ text.valid }}</dt><dd>{{ promotion.valid_from }} — {{ promotion.valid_to }}</dd>@if (promotion.days_of_week) {<dt>{{ text.days }}</dt><dd>{{ promotion.days_of_week }}</dd>}@if (promotion.time_start) {<dt>{{ text.hours }}</dt><dd>{{ promotion.time_start }} — {{ promotion.time_end }}</dd>}@if (promotion.menu_item_ids.length) {<dt>{{ text.products }}</dt><dd>{{ promotionItems(promotion.menu_item_ids) }}</dd>}@if (promotion.category_ids.length) {<dt>{{ text.categories }}</dt><dd>{{ promotionCategories(promotion.category_ids) }}</dd>}</dl></article></app-panel>}</div>@if (!state.busy() && !state.error() && !promotions().length) {<app-feedback [message]="text.none" />}}</div>
-<aside #cartSection tabindex="-1" [attr.aria-label]="text.cart"><app-panel><div class="cart"><span class="eyebrow">{{ text.takeout }}</span><h2>{{ text.cart }}</h2><app-form-feedback [state]="actionState" [english]="locale === 'en'" />@if (attempt()) {<p role="status" class="muted">{{ text.frozen }}</p>}@for (line of cart();track $index) {<article class="cart-line"><strong>{{ line.quantity }} × {{ name(line.menu_item_id) }}</strong><p class="notes">{{ line.modifiers }}</p><p class="notes">{{ line.kitchen_notes }}</p><div class="actions"><span class="d-record-actions">
-<button dButton variant="ghost" type="button" [disabled]="busy() || !!attempt()" (click)="edit($index)" data-button-action="edit" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.edit" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-<button dButton variant="ghost" type="button" [disabled]="busy() || !!attempt()" (click)="remove($index)" data-button-action="delete" class="d-action d-action--danger d-action--icon" [attr.aria-label]="text.remove" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
-</span></div></article>}@empty {<p class="muted">{{ text.empty }}</p>}<p class="muted">{{ text.priceHint }}</p><button dButton type="button" [disabled]="busy() || !cart().length" (click)="create()" class="d-action d-action--primary">{{ attempt() ? text.recover : text.create }}</button></div></app-panel></aside></div>}}
-@if (!state.error() && tab()!=='delivery') {<footer class="pagination"><span>{{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="load(pagination().current_page - 1)" class="d-action d-action--secondary">{{ text.previous }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="load(pagination().current_page + 1)" class="d-action d-action--secondary">{{ text.next }}</button></footer>}
-@if (restaurant() && cart().length && tab()!=='delivery') {<button dButton class="cart-shortcut d-action d-action--primary" type="button" (click)="viewCart()">{{ text.cart }} · {{ cartCount() }}</button>}
-<app-dialog class="customer-product-dialog" #itemDialog [title]="selected()?.name ?? text.add" [closeLabel]="text.close"><p class="muted">{{ text.limit }}</p><form [formGroup]="form" (ngSubmit)="saveItem()"><label class="d-field" for="customer-quantity">{{ text.quantity }}<input class="d-input" id="customer-quantity" type="number" min="1" max="2147483647" step="1" formControlName="quantity" required inputmode="numeric" [attr.aria-invalid]="form.controls.quantity.touched && form.controls.quantity.invalid"></label><label class="d-field" for="customer-modifiers">{{ text.modifiers }}<textarea class="d-input" id="customer-modifiers" formControlName="modifiers" rows="2" [attr.aria-invalid]="form.controls.modifiers.touched && form.controls.modifiers.invalid"></textarea></label><label class="d-field" for="customer-notes">{{ text.notes }}<textarea class="d-input" id="customer-notes" formControlName="kitchen_notes" rows="2" [attr.aria-invalid]="form.controls.kitchen_notes.touched && form.controls.kitchen_notes.invalid"></textarea></label>@if (form.invalid && form.touched) {<p class="d-field-error" role="alert">{{ text.invalid }}</p>}<div class="actions"><button dButton variant="secondary" type="button" (click)="itemDialog.close()" class="d-action d-action--secondary">{{ text.back }}</button><button dButton type="submit" class="d-action d-action--primary">{{ text.save }}</button></div></form></app-dialog>
+<app-dialog
+  #guideDialog
+  [title]="locale === 'en' ? 'How Delishio works' : 'Cómo funciona Delishio'"
+  [closeLabel]="text.close"
+>
+  <ol class="customer-how-list">
+    <li>
+      <strong>
+        {{ locale === 'en' ? 'Explore your restaurants' : 'Explora tus restaurantes' }}
+      </strong>
+      <p>
+        {{
+          locale === 'en'
+            ? 'Choose a restaurant and add menu items to your pickup cart.'
+            : 'Elige un restaurante y agrega platillos al carrito para recoger.'
+        }}
+      </p>
+    </li>
+    <li>
+      <strong>{{ locale === 'en' ? 'Authorize your payment' : 'Autoriza tu pago' }}</strong>
+      <p>{{ text.paymentHint }}</p>
+    </li>
+    <li>
+      <strong>
+        {{ locale === 'en' ? 'Follow your order and pick up' : 'Sigue tu pedido y recoge' }}
+      </strong>
+      <p>
+        {{
+          locale === 'en'
+            ? 'Check preparation in Orders and pick up at the restaurant when ready.'
+            : 'Consulta la preparación en Pedidos y recoge en el restaurante cuando esté listo.'
+        }}
+      </p>
+    </li>
+  </ol>
+</app-dialog>

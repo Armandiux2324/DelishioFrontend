@@ -48,3 +48,37 @@ a {
   color: var(--d-brand);
   text-underline-offset: 3px;
 }
+
+.customer-profile {
+  width: 100%;
+  max-width: 74rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.customer-profile .profile-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21.25rem;
+  gap: 2rem;
+  align-items: start;
+}
+.customer-profile app-panel {
+  margin-top: 0;
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px #0000000d;
+}
+.customer-profile .content {
+  padding: 1.5rem;
+}
+.customer-profile .d-action {
+  border-radius: 999px;
+  min-height: 2.75rem;
+}
+@media (max-width: 70rem) {
+  .customer-profile .profile-sections {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+  }
+}
+@media (max-width: 60rem) {
+  .customer-profile .profile-sections {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

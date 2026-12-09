@@ -1,3 +1,3 @@
-<app-session-header [compact]="true" [area]="session.user?.locale === 'en' ? 'Chef' : 'Chef'" />
-<nav class="operation-links" [attr.aria-label]="session.user?.locale === 'en' ? 'Operations' : 'Operación'"><a dButton variant="secondary" routerLink="/chef" class="d-action d-action--secondary">{{ session.user?.locale === 'en' ? 'Preparation queue' : 'Cola de preparación' }}</a><a dButton variant="secondary" routerLink="/chef/shifts" class="d-action d-action--secondary">{{ session.user?.locale === 'en' ? 'Work shifts' : 'Turnos de trabajo' }}</a></nav>
-<router-outlet />
+<app-shell area="Chef" [navigation]="navigation">
+  <router-outlet />
+</app-shell>

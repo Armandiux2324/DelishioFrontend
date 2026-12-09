@@ -1,97 +1,353 @@
 @let text = t();
-<app-shell [mode]="session.role === 'customer' ? 'customer' : 'admin'" [area]="text.profile" [navigation]="navigation">
-<div class="profile-content" [attr.lang]="language()">
-  <app-page-heading [title]="text.profile" [subtitle]="text.profileHint">
-    <a dButton variant="secondary" [routerLink]="session.home" class="d-action d-action--secondary">{{ text.back }}</a>
-  </app-page-heading>
-  <app-panel><div class="content">
-    <app-form-feedback id="profile-feedback" [state]="state" [english]="language() === 'en'" />
-    <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="state.busy()">
-      <label class="d-field" for="profile-name">{{ text.name }}
-        <input class="d-input" id="profile-name" name="name" formControlName="name" required maxlength="255" autocomplete="name" aria-describedby="profile-feedback" [attr.aria-invalid]="(form.controls.name.invalid && form.controls.name.touched) || !!state.error()?.fields?.['name']">
-      </label>
-      <label class="d-field" for="profile-username">{{ text.username }} · {{ text.optional }}
-        <input class="d-input" id="profile-username" name="username" formControlName="username" maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="username-hint profile-feedback" [attr.aria-invalid]="(form.controls.username.invalid && form.controls.username.touched) || !!state.error()?.fields?.['username']">
-      </label>
-      <small id="username-hint" class="d-field-hint">{{ text.usernameHint }}</small>
-      <label class="d-field" for="profile-email">{{ text.email }}
-        <input class="d-input" id="profile-email" type="email" [value]="session.user?.email ?? ''" readonly aria-describedby="email-hint">
-      </label>
-      <small id="email-hint" class="d-field-hint">{{ text.readOnlyEmail }}</small>
-      @if (!superAdmin) {
-        <label class="d-field" for="profile-phone">{{ text.phone }} · {{ text.optional }}
-          <input class="d-input" id="profile-phone" name="phone" type="tel" formControlName="phone" maxlength="20" autocomplete="tel" aria-describedby="profile-feedback" [attr.aria-invalid]="(form.controls.phone.invalid && form.controls.phone.touched) || !!state.error()?.fields?.['phone']">
-        </label>
+<app-shell
+  [mode]="session.role === 'customer' ? 'customer' : 'admin'"
+  [area]="text.profile"
+  [navigation]="navigation"
+>
+  <div
+    class="profile-content"
+    [class.customer-profile]="session.role === 'customer'"
+    [attr.lang]="language()"
+  >
+    <app-page-heading [title]="text.profile" [subtitle]="text.profileHint">
+      <a
+        dButton
+        variant="secondary"
+        [routerLink]="session.home"
+        class="d-action d-action--secondary"
+      >
+        {{ text.back }}
+      </a>
+    </app-page-heading>
+    <div class="profile-sections">
+      <app-panel>
+        <div class="content">
+          <app-form-feedback
+            id="profile-feedback"
+            [state]="state"
+            [english]="language() === 'en'"
+          />
+          <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="state.busy()">
+            <label class="d-field" for="profile-name">
+              {{ text.name }}
+              <input
+                class="d-input"
+                id="profile-name"
+                name="name"
+                formControlName="name"
+                required
+                maxlength="255"
+                autocomplete="name"
+                aria-describedby="profile-feedback"
+                [attr.aria-invalid]="
+                  (form.controls.name.invalid && form.controls.name.touched) ||
+                  !!state.error()?.fields?.['name']
+                "
+              />
+            </label>
+            <label class="d-field" for="profile-username">
+              {{ text.username }} · {{ text.optional }}
+              <input
+                class="d-input"
+                id="profile-username"
+                name="username"
+                formControlName="username"
+                maxlength="50"
+                autocomplete="username"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="username-hint profile-feedback"
+                [attr.aria-invalid]="
+                  (form.controls.username.invalid && form.controls.username.touched) ||
+                  !!state.error()?.fields?.['username']
+                "
+              />
+            </label>
+            <small id="username-hint" class="d-field-hint">{{ text.usernameHint }}</small>
+            <label class="d-field" for="profile-email">
+              {{ text.email }}
+              <input
+                class="d-input"
+                id="profile-email"
+                type="email"
+                [value]="session.user?.email ?? ''"
+                readonly
+                aria-describedby="email-hint"
+              />
+            </label>
+            <small id="email-hint" class="d-field-hint">{{ text.readOnlyEmail }}</small>
+            @if (!superAdmin) {
+              <label class="d-field" for="profile-phone">
+                {{ text.phone }} · {{ text.optional }}
+                <input
+                  class="d-input"
+                  id="profile-phone"
+                  name="phone"
+                  type="tel"
+                  formControlName="phone"
+                  maxlength="20"
+                  autocomplete="tel"
+                  aria-describedby="profile-feedback"
+                  [attr.aria-invalid]="
+                    (form.controls.phone.invalid && form.controls.phone.touched) ||
+                    !!state.error()?.fields?.['phone']
+                  "
+                />
+              </label>
+            }
+            <label class="d-field" for="profile-locale">
+              {{ text.language }}
+              <select class="d-select" id="profile-locale" name="locale" formControlName="locale">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            @if (form.invalid && form.touched) {
+              <p class="d-field-error" role="alert">{{ text.invalidForm }}</p>
+            }
+            <button dButton type="submit" [disabled]="busy()" class="d-action d-action--primary">
+              {{ text.save }}
+            </button>
+          </form>
+        </div>
+      </app-panel>
+
+      <app-panel>
+        <section class="content" aria-labelledby="security-title">
+          <h2 id="security-title">{{ text.security }}</h2>
+          <p class="hint">
+            {{ text.twoFactor }} · {{ twoFactorEnabled() ? text.enabled : text.disabled }}
+          </p>
+          <app-form-feedback
+            id="security-feedback"
+            [state]="securityState"
+            [english]="language() === 'en'"
+          />
+          @if (superAdmin) {
+            <p class="hint">{{ text.forcedTwoFactor }}</p>
+          } @else {
+            <form
+              [formGroup]="security"
+              (ngSubmit)="changeTwoFactor()"
+              [attr.aria-busy]="securityState.busy()"
+            >
+              <label class="toggle" for="two-factor">
+                <input id="two-factor" name="enabled" type="checkbox" formControlName="enabled" />
+                <span>{{ text.twoFactor }}</span>
+              </label>
+              <p class="hint">{{ text.twoFactorHint }}</p>
+              <div class="d-field">
+                <label for="security-password">{{ text.currentPassword }}</label>
+                <div class="d-secret-field">
+                  <input
+                    class="d-input"
+                    id="security-password"
+                    name="current_password"
+                    [type]="secretVisible()['security-password'] ? 'text' : 'password'"
+                    formControlName="password"
+                    required
+                    autocomplete="current-password"
+                    aria-describedby="security-feedback"
+                    [attr.aria-invalid]="
+                      security.controls.password.invalid && security.controls.password.touched
+                    "
+                  />
+                  <button
+                    dButton
+                    variant="ghost"
+                    type="button"
+                    [disabled]="busy()"
+                    aria-controls="security-password"
+                    [attr.aria-pressed]="!!secretVisible()['security-password']"
+                    [attr.aria-label]="
+                      (secretVisible()['security-password'] ? text.hideSecret : text.showSecret) +
+                      ' ' +
+                      text.currentPassword
+                    "
+                    (click)="toggleSecret('security-password')"
+                    class="d-action d-action--secondary d-action--icon d-control-icon"
+                  >
+                    <svg
+                      [lucideIcon]="secretVisible()['security-password'] ? 'eye-off' : 'eye'"
+                      [size]="20"
+                      aria-hidden="true"
+                    ></svg>
+                  </button>
+                </div>
+              </div>
+              @if (security.invalid && security.touched) {
+                <p class="d-field-error" role="alert">{{ text.invalidForm }}</p>
+              }
+              <button
+                dButton
+                type="submit"
+                [disabled]="busy() || security.controls.enabled.value === twoFactorEnabled()"
+                class="d-action d-action--primary"
+              >
+                {{ text.confirmSecurity }}
+              </button>
+            </form>
+          }
+          <a
+            routerLink="/forgot-password"
+            [state]="{ email: session.user?.email, locale: language() }"
+          >
+            {{ text.reset }}
+          </a>
+        </section>
+      </app-panel>
+      @if (administrator) {
+        <app-panel>
+          <section class="content" aria-labelledby="pin-title">
+            <h2 id="pin-title">{{ text.adminPin }}</h2>
+            <p id="pin-hint" class="hint">{{ text.pinHint }}</p>
+            <p class="hint">{{ text.pinLogout }}</p>
+            <app-form-feedback
+              id="pin-feedback"
+              [state]="pinState"
+              [english]="language() === 'en'"
+            />
+            <form [formGroup]="pinForm" (ngSubmit)="changePin()" [attr.aria-busy]="pinState.busy()">
+              <div class="d-field">
+                <label for="pin-password">{{ text.currentPassword }}</label>
+                <div class="d-secret-field">
+                  <input
+                    class="d-input"
+                    id="pin-password"
+                    name="password"
+                    [type]="secretVisible()['pin-password'] ? 'text' : 'password'"
+                    formControlName="password"
+                    required
+                    autocomplete="current-password"
+                    aria-describedby="pin-feedback"
+                    [attr.aria-invalid]="
+                      (pinForm.controls.password.invalid && pinForm.controls.password.touched) ||
+                      !!pinState.error()?.fields?.['password']
+                    "
+                  />
+                  <button
+                    dButton
+                    variant="ghost"
+                    type="button"
+                    [disabled]="busy()"
+                    aria-controls="pin-password"
+                    [attr.aria-pressed]="!!secretVisible()['pin-password']"
+                    [attr.aria-label]="
+                      (secretVisible()['pin-password'] ? text.hideSecret : text.showSecret) +
+                      ' ' +
+                      text.currentPassword
+                    "
+                    (click)="toggleSecret('pin-password')"
+                    class="d-action d-action--secondary d-action--icon d-control-icon"
+                  >
+                    <svg
+                      [lucideIcon]="secretVisible()['pin-password'] ? 'eye-off' : 'eye'"
+                      [size]="20"
+                      aria-hidden="true"
+                    ></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="d-field">
+                <label for="profile-pin">{{ text.newPin }}</label>
+                <div class="d-secret-field">
+                  <input
+                    class="d-input"
+                    id="profile-pin"
+                    name="pin"
+                    [type]="secretVisible()['profile-pin'] ? 'text' : 'password'"
+                    inputmode="numeric"
+                    formControlName="pin"
+                    required
+                    minlength="4"
+                    maxlength="6"
+                    autocomplete="new-password"
+                    aria-describedby="pin-hint pin-feedback"
+                    [attr.aria-invalid]="
+                      (pinForm.controls.pin.invalid && pinForm.controls.pin.touched) ||
+                      !!pinState.error()?.fields?.['pin']
+                    "
+                  />
+                  <button
+                    dButton
+                    variant="ghost"
+                    type="button"
+                    [disabled]="busy()"
+                    aria-controls="profile-pin"
+                    [attr.aria-pressed]="!!secretVisible()['profile-pin']"
+                    [attr.aria-label]="
+                      (secretVisible()['profile-pin'] ? text.hideSecret : text.showSecret) +
+                      ' ' +
+                      text.newPin
+                    "
+                    (click)="toggleSecret('profile-pin')"
+                    class="d-action d-action--secondary d-action--icon d-control-icon"
+                  >
+                    <svg
+                      [lucideIcon]="secretVisible()['profile-pin'] ? 'eye-off' : 'eye'"
+                      [size]="20"
+                      aria-hidden="true"
+                    ></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="d-field">
+                <label for="profile-pin-confirmation">{{ text.confirmPin }}</label>
+                <div class="d-secret-field">
+                  <input
+                    class="d-input"
+                    id="profile-pin-confirmation"
+                    name="pin_confirmation"
+                    [type]="secretVisible()['profile-pin-confirmation'] ? 'text' : 'password'"
+                    inputmode="numeric"
+                    formControlName="pin_confirmation"
+                    required
+                    minlength="4"
+                    maxlength="6"
+                    autocomplete="new-password"
+                    aria-describedby="pin-feedback"
+                    [attr.aria-invalid]="
+                      pinForm.controls.pin_confirmation.touched &&
+                      (pinForm.controls.pin_confirmation.invalid || pinForm.hasError('mismatch'))
+                    "
+                  />
+                  <button
+                    dButton
+                    variant="ghost"
+                    type="button"
+                    [disabled]="busy()"
+                    aria-controls="profile-pin-confirmation"
+                    [attr.aria-pressed]="!!secretVisible()['profile-pin-confirmation']"
+                    [attr.aria-label]="
+                      (secretVisible()['profile-pin-confirmation']
+                        ? text.hideSecret
+                        : text.showSecret) +
+                      ' ' +
+                      text.confirmPin
+                    "
+                    (click)="toggleSecret('profile-pin-confirmation')"
+                    class="d-action d-action--secondary d-action--icon d-control-icon"
+                  >
+                    <svg
+                      [lucideIcon]="secretVisible()['profile-pin-confirmation'] ? 'eye-off' : 'eye'"
+                      [size]="20"
+                      aria-hidden="true"
+                    ></svg>
+                  </button>
+                </div>
+              </div>
+              @if (pinForm.invalid && pinForm.touched) {
+                <p class="d-field-error" role="alert">
+                  {{ pinForm.hasError('mismatch') ? text.pinMismatch : text.invalidForm }}
+                </p>
+              }
+              <button dButton type="submit" [disabled]="busy()" class="d-action d-action--primary">
+                {{ text.changePin }}
+              </button>
+            </form>
+          </section>
+        </app-panel>
       }
-      <label class="d-field" for="profile-locale">{{ text.language }}
-        <select class="d-select" id="profile-locale" name="locale" formControlName="locale">
-          <option value="es">Español</option><option value="en">English</option>
-        </select>
-      </label>
-      @if (form.invalid && form.touched) { <p class="d-field-error" role="alert">{{ text.invalidForm }}</p> }
-      <button dButton type="submit" [disabled]="busy()" class="d-action d-action--primary">{{ text.save }}</button>
-    </form>
-  </div></app-panel>
-
-  <app-panel><section class="content" aria-labelledby="security-title">
-    <h2 id="security-title">{{ text.security }}</h2>
-    <p class="hint">{{ text.twoFactor }} · {{ twoFactorEnabled() ? text.enabled : text.disabled }}</p>
-    <app-form-feedback id="security-feedback" [state]="securityState" [english]="language() === 'en'" />
-    @if (superAdmin) {
-      <p class="hint">{{ text.forcedTwoFactor }}</p>
-    } @else {
-      <form [formGroup]="security" (ngSubmit)="changeTwoFactor()" [attr.aria-busy]="securityState.busy()">
-        <label class="toggle" for="two-factor">
-          <input id="two-factor" name="enabled" type="checkbox" formControlName="enabled">
-          <span>{{ text.twoFactor }}</span>
-        </label>
-        <p class="hint">{{ text.twoFactorHint }}</p>
-        <div class="d-field"><label for="security-password">{{ text.currentPassword }}</label>
-          <div class="d-secret-field"><input class="d-input" id="security-password" name="current_password" [type]="secretVisible()['security-password'] ? 'text' : 'password'" formControlName="password" required autocomplete="current-password" aria-describedby="security-feedback" [attr.aria-invalid]="security.controls.password.invalid && security.controls.password.touched">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="security-password" [attr.aria-pressed]="!!secretVisible()['security-password']" [attr.aria-label]="(secretVisible()['security-password'] ? text.hideSecret : text.showSecret) + ' ' + text.currentPassword" (click)="toggleSecret('security-password')" class="d-action d-action--secondary d-action--icon d-control-icon">
-              <svg [lucideIcon]="secretVisible()['security-password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
-          </div>
-        </div>
-        @if (security.invalid && security.touched) { <p class="d-field-error" role="alert">{{ text.invalidForm }}</p> }
-        <button dButton type="submit" [disabled]="busy() || security.controls.enabled.value === twoFactorEnabled()" class="d-action d-action--primary">{{ text.confirmSecurity }}</button>
-      </form>
-    }
-    <a routerLink="/forgot-password" [state]="{ email: session.user?.email, locale: language() }">{{ text.reset }}</a>
-  </section></app-panel>
-  @if (administrator) {
-    <app-panel><section class="content" aria-labelledby="pin-title">
-      <h2 id="pin-title">{{ text.adminPin }}</h2>
-      <p id="pin-hint" class="hint">{{ text.pinHint }}</p>
-      <p class="hint">{{ text.pinLogout }}</p>
-      <app-form-feedback id="pin-feedback" [state]="pinState" [english]="language() === 'en'" />
-      <form [formGroup]="pinForm" (ngSubmit)="changePin()" [attr.aria-busy]="pinState.busy()">
-        <div class="d-field"><label for="pin-password">{{ text.currentPassword }}</label>
-          <div class="d-secret-field"><input class="d-input" id="pin-password" name="password" [type]="secretVisible()['pin-password'] ? 'text' : 'password'" formControlName="password" required autocomplete="current-password" aria-describedby="pin-feedback" [attr.aria-invalid]="pinForm.controls.password.invalid && pinForm.controls.password.touched || !!pinState.error()?.fields?.['password']">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="pin-password" [attr.aria-pressed]="!!secretVisible()['pin-password']" [attr.aria-label]="(secretVisible()['pin-password'] ? text.hideSecret : text.showSecret) + ' ' + text.currentPassword" (click)="toggleSecret('pin-password')" class="d-action d-action--secondary d-action--icon d-control-icon">
-              <svg [lucideIcon]="secretVisible()['pin-password'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
-          </div>
-        </div>
-        <div class="d-field"><label for="profile-pin">{{ text.newPin }}</label>
-          <div class="d-secret-field"><input class="d-input" id="profile-pin" name="pin" [type]="secretVisible()['profile-pin'] ? 'text' : 'password'" inputmode="numeric" formControlName="pin" required minlength="4" maxlength="6" autocomplete="new-password" aria-describedby="pin-hint pin-feedback" [attr.aria-invalid]="pinForm.controls.pin.invalid && pinForm.controls.pin.touched || !!pinState.error()?.fields?.['pin']">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="profile-pin" [attr.aria-pressed]="!!secretVisible()['profile-pin']" [attr.aria-label]="(secretVisible()['profile-pin'] ? text.hideSecret : text.showSecret) + ' ' + text.newPin" (click)="toggleSecret('profile-pin')" class="d-action d-action--secondary d-action--icon d-control-icon">
-              <svg [lucideIcon]="secretVisible()['profile-pin'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
-          </div>
-        </div>
-        <div class="d-field"><label for="profile-pin-confirmation">{{ text.confirmPin }}</label>
-          <div class="d-secret-field"><input class="d-input" id="profile-pin-confirmation" name="pin_confirmation" [type]="secretVisible()['profile-pin-confirmation'] ? 'text' : 'password'" inputmode="numeric" formControlName="pin_confirmation" required minlength="4" maxlength="6" autocomplete="new-password" aria-describedby="pin-feedback" [attr.aria-invalid]="pinForm.controls.pin_confirmation.touched && (pinForm.controls.pin_confirmation.invalid || pinForm.hasError('mismatch'))">
-            <button dButton variant="ghost" type="button" [disabled]="busy()" aria-controls="profile-pin-confirmation" [attr.aria-pressed]="!!secretVisible()['profile-pin-confirmation']" [attr.aria-label]="(secretVisible()['profile-pin-confirmation'] ? text.hideSecret : text.showSecret) + ' ' + text.confirmPin" (click)="toggleSecret('profile-pin-confirmation')" class="d-action d-action--secondary d-action--icon d-control-icon">
-              <svg [lucideIcon]="secretVisible()['profile-pin-confirmation'] ? 'eye-off' : 'eye'" [size]="20" aria-hidden="true"></svg>
-            </button>
-          </div>
-        </div>
-        @if (pinForm.invalid && pinForm.touched) { <p class="d-field-error" role="alert">{{ pinForm.hasError('mismatch') ? text.pinMismatch : text.invalidForm }}</p> }
-        <button dButton type="submit" [disabled]="busy()" class="d-action d-action--primary">{{ text.changePin }}</button>
-      </form>
-    </section></app-panel>
-  }
-</div>
-
+    </div>
+  </div>
 </app-shell>

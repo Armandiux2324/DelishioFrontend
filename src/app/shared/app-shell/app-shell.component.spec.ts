@@ -1,41 +1,74 @@
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {provideRouter} from '@angular/router';
-import {AppShellComponent} from './app-shell.component';
-import {SharedModule} from '../shared.module';
-import {SessionService} from '../../services/session.service';
-import {ApiService} from '../../services/api.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { AppShellComponent } from './app-shell.component';
+import { SharedModule } from '../shared.module';
+import { SessionService } from '../../services/session.service';
+import { ApiService } from '../../services/api.service';
 
-describe('Collapsible workspace navigation',()=>{
-  let fixture:ComponentFixture<AppShellComponent>,view:HTMLElement,session:SessionService;
-  beforeEach(()=>{
-    TestBed.configureTestingModule({imports:[SharedModule],providers:[provideRouter([]),{provide:ApiService,useValue:{logout:jasmine.createSpy()}}]});
-    session=TestBed.inject(SessionService);session.start({access_token:'test',user:{id:1,name:'Super Admin',user_type:'super_admin',locale:'es'}});
-    fixture=TestBed.createComponent(AppShellComponent);fixture.componentRef.setInput('area','Super Admin');fixture.componentRef.setInput('navigation',[]);fixture.detectChanges();view=fixture.nativeElement;
-    (view.querySelector('.shell') as HTMLElement).style.transition='none';
+describe('Collapsible workspace navigation', () => {
+  let fixture: ComponentFixture<AppShellComponent>, view: HTMLElement, session: SessionService;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [SharedModule],
+      providers: [
+        provideRouter([]),
+        { provide: ApiService, useValue: { logout: jasmine.createSpy() } },
+      ],
+    });
+    session = TestBed.inject(SessionService);
+    session.start({
+      access_token: 'test',
+      user: { id: 1, name: 'Super Admin', user_type: 'super_admin', locale: 'es' },
+    });
+    fixture = TestBed.createComponent(AppShellComponent);
+    fixture.componentRef.setInput('area', 'Super Admin');
+    fixture.componentRef.setInput('navigation', []);
+    fixture.detectChanges();
+    view = fixture.nativeElement;
+    (view.querySelector('.shell') as HTMLElement).style.transition = 'none';
   });
-  afterEach(()=>session.clear());
-  it('pushes content when opened and restores its width when closed',()=>{
-    const toggle=view.querySelector<HTMLButtonElement>('.menu-toggle')!,sidebar=view.querySelector<HTMLElement>('aside')!,workspace=view.querySelector<HTMLElement>('.workspace')!;
-    const full=workspace.getBoundingClientRect().width;
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');expect(sidebar.hasAttribute('inert')).toBeTrue();
-    toggle.click();fixture.detectChanges();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');expect(sidebar.hasAttribute('inert')).toBeFalse();
+  afterEach(() => session.clear());
+  it('pushes content when opened and restores its width when closed', () => {
+    const toggle = view.querySelector<HTMLButtonElement>('.menu-toggle')!,
+      sidebar = view.querySelector<HTMLElement>('aside')!,
+      workspace = view.querySelector<HTMLElement>('.workspace')!;
+    const full = workspace.getBoundingClientRect().width;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(sidebar.hasAttribute('inert')).toBeTrue();
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(sidebar.hasAttribute('inert')).toBeFalse();
     expect(workspace.getBoundingClientRect().width).toBeLessThan(full);
     expect(view.querySelector('dialog')).toBeNull();
-    toggle.click();fixture.detectChanges();expect(workspace.getBoundingClientRect().width).toBeCloseTo(full,0);
+    toggle.click();
+    fixture.detectChanges();
+    expect(workspace.getBoundingClientRect().width).toBeCloseTo(full, 0);
   });
-  it('keeps space for content in a narrow container',()=>{
-    view.style.width='375px';view.querySelector<HTMLButtonElement>('.menu-toggle')!.click();fixture.detectChanges();
+  it('keeps space for content in a narrow container', () => {
+    view.style.width = '375px';
+    view.querySelector<HTMLButtonElement>('.menu-toggle')!.click();
+    fixture.detectChanges();
     expect(view.querySelector('aside')!.getBoundingClientRect().width).toBeLessThanOrEqual(169);
     expect(view.querySelector('.workspace')!.getBoundingClientRect().width).toBeGreaterThan(200);
   });
-  it('closes with Escape and returns focus to the menu button',()=>{
-    const toggle=view.querySelector<HTMLButtonElement>('.menu-toggle')!;toggle.click();fixture.detectChanges();
-    view.querySelector('aside')!.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));fixture.detectChanges();
-    expect(toggle.getAttribute('aria-expanded')).toBe('false');expect(document.activeElement).toBe(toggle);
+  it('closes with Escape and returns focus to the menu button', () => {
+    const toggle = view.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    toggle.click();
+    fixture.detectChanges();
+    view
+      .querySelector('aside')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
   });
-  it('keeps customer navigation without an admin menu',()=>{
-    fixture.componentRef.setInput('mode','customer');fixture.detectChanges();
-    expect(view.querySelector('.menu-toggle')).toBeNull();expect(view.querySelector('aside.sidebar')).toBeNull();expect(view.querySelector('.customer-sidebar app-navigation')).not.toBeNull();expect(view.querySelector('.bottom-navigation')).not.toBeNull();
+  it('keeps customer navigation without an admin menu', () => {
+    fixture.componentRef.setInput('mode', 'customer');
+    fixture.detectChanges();
+    expect(view.querySelector('.menu-toggle')).toBeNull();
+    expect(view.querySelector('aside.sidebar')).toBeNull();
+    expect(view.querySelector('.customer-sidebar app-navigation')).not.toBeNull();
+    expect(view.querySelector('.bottom-navigation')).not.toBeNull();
   });
 });

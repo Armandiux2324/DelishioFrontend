@@ -1,494 +1,608 @@
-// Estilos locales de la vista "Explorar". Tipografía, botones (.d-action), inputs (.d-input),
-// badges, .muted/.d-muted, .money y los encabezados (h1/h2/h3) vienen de los estilos globales.
-// El ancho máximo y el padding de <app-customer-catalog> también son globales.
-
-.cx-explore {
-  display: grid;
-  gap: var(--d-space-8);
+h1,
+h2,
+p {
+  overflow-wrap: anywhere;
 }
-
-// Superficie compartida (tutorial, platillos y restaurantes)
-.cx-surface {
+h2 {
+  margin: 0.75rem 0;
+}
+img {
   display: block;
-  overflow: hidden;
-  background: var(--d-panel);
-  border: 1px solid var(--d-line);
-  border-radius: var(--d-radius);
-  box-shadow: var(--d-shadow);
-  color: inherit;
-  text-decoration: none;
+  max-width: 100%;
+  object-fit: cover;
 }
-
-.cx-heading {
-  margin: 0 0 var(--d-space-4);
+.actions,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
-
-// ---------- A · Hero ----------
-.cx-hero {
+.actions {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+.tabs {
+  margin: 1.5rem 0;
+}
+form {
+  display: grid;
+  gap: 1rem;
+}
+textarea {
+  resize: vertical;
+}
+dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+dt {
+  color: var(--d-muted);
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.discovery-hero {
   position: relative;
   isolation: isolate;
   display: flex;
-  align-items: center;
-  min-height: 340px;
+  align-items: end;
+  min-height: 30rem;
   overflow: hidden;
-  border-radius: var(--d-radius-lg);
+  border-radius: 1.5rem;
   background: #111827;
-  color: #fff;
-
-  &__bg {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  // Degradado de izquierda a derecha para contraste del texto
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-      90deg,
-      rgba(17, 24, 39, 0.85) 0%,
-      rgba(17, 24, 39, 0.45) 55%,
-      rgba(17, 24, 39, 0.15) 100%
-    );
-  }
-
-  &__content {
-    display: grid;
-    justify-items: start;
-    gap: var(--d-space-3);
-    max-width: 540px;
-    padding: var(--d-space-8);
-  }
-
-  h1 {
-    margin: 0;
-    color: #fff;
-    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
-    line-height: 1.15;
-  }
-
-  p {
-    margin: 0;
-    color: #fff;
-    opacity: 0.9;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--d-space-3);
-    margin-top: var(--d-space-3);
-  }
+  color: #f8f9fa;
+  margin-bottom: 3rem;
 }
-
-// Píldoras: solo forma y altura; la tipografía la da .d-action
-.cx-pill {
-  height: 42px;
-  min-height: 42px;
-  padding: 0 1.25rem;
-  border-radius: 999px;
-
-  &--light {
-    background: #fff;
-    border-color: #fff;
-    color: #111827;
-
-    &:hover:not(:disabled) {
-      background: #fff;
-      border-color: #fff;
-    }
-  }
+.discovery-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
 }
-
-// ---------- B · Onboarding y beneficios ----------
-.cx-bento {
+.discovery-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #1118278c;
+  z-index: -1;
+}
+.hero-copy {
+  max-width: 42rem;
+  padding: 2.5rem;
+}
+.hero-copy h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0 0 1.25rem;
+}
+.hero-copy .actions {
+  justify-content: flex-start;
+}
+.hero-copy p {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 36rem;
+  margin: 0 0 1.5rem;
+}
+.discovery-intro {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  gap: var(--d-space-6);
-  align-items: start;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 3rem;
 }
-
-.cx-tutorial {
-  &__media {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 9;
-    background: var(--d-brand-soft);
-
-    img,
-    video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  }
-
-  &__body {
-    padding: var(--d-space-4);
-
-    h3,
-    p {
-      margin: 0;
-    }
-  }
+.discovery-story {
+  overflow: hidden;
 }
-
-.cx-play {
+.story-image {
   position: relative;
+  aspect-ratio: 16/9;
+  background: #111827;
+}
+.story-image img {
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+}
+.story-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 4rem;
+  height: 4rem;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
   border: 0;
-  border-radius: 999px;
-  background: #fff;
+  border-radius: 50%;
+  background: var(--d-panel);
   color: var(--d-ink);
   box-shadow: var(--d-shadow);
   cursor: pointer;
-  transition: transform 0.16s ease;
-
-  &:hover:not(:disabled) {
-    transform: scale(1.06);
-  }
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.85;
-  }
-  &:focus-visible {
-    outline: 3px solid var(--d-brand);
-    outline-offset: 3px;
-  }
 }
-
-.cx-values {
-  display: grid;
-  gap: var(--d-space-3);
+.story-copy {
+  padding: 1.25rem;
+}
+.story-copy h2 {
+  margin: 0 0 0.5rem;
+}
+.story-copy p {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-
-.cx-value {
+.customer-benefits {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.customer-benefits li {
   display: flex;
   align-items: center;
-  gap: var(--d-space-4);
-  padding: var(--d-space-4);
-  background: var(--d-panel);
-  border: 1px solid var(--d-line);
-  border-radius: var(--d-radius);
-  box-shadow: var(--d-shadow);
-  font-weight: 600;
-
-  &__icon {
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 999px;
-    background: var(--d-brand-soft);
-    color: var(--d-brand);
-  }
+  gap: 1rem;
+  padding: 1.25rem;
+  font-weight: 500;
 }
-
-// ---------- C · Platillos destacados ----------
-.cx-dishes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--d-space-4);
+.discovery-heading {
+  scroll-margin-top: 5rem;
 }
-
-.cx-dish {
-  transition: transform 0.16s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--d-brand);
-    outline-offset: 3px;
-  }
-
-  &__media {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    background: var(--d-brand-soft);
-
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    span {
-      color: var(--d-brand);
-      font-size: var(--d-type-metric);
-      font-weight: 700;
-    }
-  }
-
-  &__body {
-    display: grid;
-    gap: var(--d-space-1);
-    padding: var(--d-space-3) var(--d-space-4) var(--d-space-4);
-
-    h3,
-    p {
-      margin: 0;
-    }
-  }
-
-  &__price {
-    font-weight: 600;
-  }
-}
-
-// ---------- D · Directorio ----------
-.cx-fieldset {
-  min-width: 0;
+.discovery-heading h2 {
   margin: 0;
-  padding: 0;
-  border: 0;
 }
-
-.cx-directory {
-  scroll-margin-top: var(--d-space-6);
-
-  &__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--d-space-4);
-
-    h2 {
-      margin: 0;
-    }
-  }
-
-  &__tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--d-space-3);
-  }
+.discovery-filters .discovery-search {
+  max-width: 30rem;
 }
-
-.cx-search {
-  position: relative;
-  min-width: 300px;
-
-  svg {
-    position: absolute;
-    top: 50%;
-    inset-inline-start: var(--d-space-4);
-    transform: translateY(-50%);
-    color: var(--d-muted);
-    pointer-events: none;
-  }
-
-  .d-input {
-    padding-inline-start: 2.75rem;
-    border-radius: 999px;
-  }
-}
-
-.cx-filters {
+.discovery-chips {
   display: flex;
+  gap: 0.75rem;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--d-space-2);
-  margin-top: var(--d-space-4);
+  flex-basis: 100%;
 }
-
-.cx-segment {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: 999px;
+.restaurant-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.restaurant-cards app-panel {
+  height: 100%;
+}
+.restaurant-card {
+  color: var(--d-ink);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+.restaurant-art {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16/9;
   background: var(--d-neutral-soft);
-
-  button {
-    padding: 6px 14px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--d-muted);
-    font-weight: 500;
-    cursor: pointer;
-
-    &.is-active {
-      background: var(--d-panel);
-      color: var(--d-ink);
-      box-shadow: var(--d-shadow);
-      font-weight: 600;
-    }
-    &:focus-visible {
-      outline: 3px solid var(--d-brand);
-      outline-offset: 3px;
-    }
-  }
+  color: var(--d-muted);
+  overflow: hidden;
 }
-
-.cx-chip {
-  padding: 6px 14px;
+.restaurant-art > span {
+  font-size: 3.5rem;
+  font-weight: 700;
+  opacity: 0.5;
+}
+.restaurant-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.restaurant-card-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+  padding: 2rem 1.25rem 1.25rem;
+}
+.restaurant-monogram {
+  position: absolute;
+  top: -1.5rem;
+  left: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.75rem;
+  background: var(--d-ink);
+  color: var(--d-panel);
+  box-shadow: 0 0 0 4px var(--d-panel);
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.restaurant-card-copy h2 {
+  margin: 0.25rem 0;
+}
+.restaurant-card-copy p {
+  margin: 0.25rem 0;
+}
+.restaurant-card-copy .status-row {
+  order: 1;
+  margin: 0.5rem 0;
+}
+.restaurant-address {
+  color: var(--d-muted);
+}
+.restaurant-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  order: 2;
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid var(--d-line);
+  text-decoration: none;
+  color: var(--d-ink);
+  font-weight: 600;
+}
+.restaurant-card:focus-visible {
+  outline: 2px solid var(--d-brand);
+  outline-offset: 3px;
+}
+.restaurant-detail-cover {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.restaurant-cover-art {
+  min-height: 20rem;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--d-neutral-soft);
+  border-radius: 1.5rem;
+  color: var(--d-muted);
+  font-size: 5rem;
+}
+.restaurant-cover-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.restaurant-summary {
+  padding: 1.5rem;
+}
+.restaurant-summary h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
+  margin: 1rem 0;
+}
+.restaurant-contact {
+  display: grid;
+  gap: 0.75rem;
+}
+.restaurant-contact p {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  margin: 0.25rem 0;
+}
+.restaurant-contact a {
+  color: var(--d-muted);
+}
+.restaurant-hours {
+  border: 1px solid var(--d-line);
+  border-radius: 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+}
+.restaurant-hours summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.restaurant-hours p {
+  white-space: pre-line;
+  margin-bottom: 0;
+}
+.membership-note {
+  padding: 0.75rem 1rem;
+  background: var(--d-brand-soft);
+  border-radius: 0.75rem;
+  margin: 1rem 0 0;
+}
+.loyalty-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--d-brand-soft);
+  border-radius: 1rem;
+  margin: 1.5rem 0;
+}
+.loyalty-banner h2 {
+  margin: 0.5rem 0;
+}
+.loyalty-banner p {
+  margin: 0;
+  color: var(--d-muted);
+}
+.menu-search {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.menu-search label {
+  flex: 1;
+}
+.category-pills {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0 0.75rem;
+}
+.category-pills button {
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
   border: 1px solid var(--d-line);
   border-radius: 999px;
   background: var(--d-panel);
-  color: var(--d-ink);
-  font-weight: 500;
+  color: var(--d-muted);
   cursor: pointer;
-  transition:
-    background-color 0.16s,
-    border-color 0.16s;
-
-  &:hover {
-    border-color: var(--d-muted);
-  }
-  &.is-active {
-    border-color: var(--d-brand);
-    background: var(--d-brand-soft);
-    color: var(--d-brand);
-    font-weight: 600;
-  }
-  &:focus-visible {
-    outline: 3px solid var(--d-brand);
-    outline-offset: 3px;
-  }
+  font: inherit;
 }
-
-.cx-count {
-  margin: var(--d-space-4) 0;
+.category-pills button.active {
+  background: var(--d-brand-soft);
+  border-color: var(--d-brand);
+  color: var(--d-ink);
 }
-
-.cx-restaurants {
+.shop {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--d-space-4);
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  gap: 1.5rem;
+  align-items: start;
 }
-
-.cx-card {
-  transition: transform 0.16s ease;
-
-  &:hover,
-  &:focus-visible {
-    transform: translateY(-2px);
-  }
-  &:focus-visible {
-    outline: 3px solid var(--d-brand);
-    outline-offset: 3px;
-  }
-
-  &__media {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 16 / 10;
-    background: var(--d-brand-soft);
-
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    span {
-      color: var(--d-brand);
-      font-size: var(--d-type-metric);
-      font-weight: 700;
-    }
-  }
-
-  &__body {
-    position: relative;
-    display: grid;
-    gap: var(--d-space-1);
-    padding: var(--d-space-6) var(--d-space-4) var(--d-space-4);
-  }
-
-  &__avatar {
-    position: absolute;
-    top: -22px;
-    inset-inline-start: var(--d-space-4);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 2px solid var(--d-panel);
-    border-radius: 12px;
-    background: #181a20;
-    color: #fff;
-    font-weight: 700;
-  }
-
-  &__name,
-  &__category {
-    margin: 0;
-  }
-
-  &__category {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  &__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--d-space-2);
-    margin-top: var(--d-space-2);
-  }
+.shop > div,
+.shop aside {
+  min-width: 0;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .cx-dish,
-  .cx-card,
-  .cx-play,
-  .cx-chip {
-    transition: none;
-  }
-  .cx-dish:hover,
-  .cx-card:hover,
-  .cx-card:focus-visible,
-  .cx-play:hover:not(:disabled) {
-    transform: none;
-  }
+.shop aside {
+  position: sticky;
+  top: 1.5rem;
 }
-
-// ---------- Responsive ----------
-@media (max-width: 64rem) {
-  .cx-bento {
+.menu-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+}
+.menu-card {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+.menu-art {
+  width: 8rem;
+  height: 8rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--d-neutral-soft);
+  color: var(--d-muted);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  font-size: 2rem;
+}
+.menu-art img {
+  width: 100%;
+  height: 100%;
+}
+.menu-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  padding: 0.25rem 0;
+}
+.menu-copy h2 {
+  margin: 0;
+  font-size: var(--d-type-body);
+}
+.menu-copy p {
+  margin: 0.5rem 0;
+  color: var(--d-muted);
+  line-height: 1.6;
+}
+.menu-copy > .eyebrow {
+  display: none;
+}
+.menu-copy .actions {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  gap: 0.5rem;
+}
+.menu-copy .actions strong {
+  font-variant-numeric: tabular-nums;
+}
+.menu-copy .actions button {
+  padding-inline: 1rem;
+}
+.age {
+  color: var(--d-warning);
+}
+.cart,
+.promotion-card {
+  padding: 1.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cart h2 {
+  margin-top: 0.5rem;
+}
+.cart > .d-action {
+  width: 100%;
+}
+.cart-line {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--d-line);
+}
+.cart-line p:empty {
+  display: none;
+}
+.cart-shortcut {
+  display: none;
+}
+.promotion-card dl {
+  font-size: var(--d-type-secondary);
+}
+.product-preview img {
+  width: 100%;
+  max-height: 16rem;
+  border-radius: 1rem;
+}
+.product-preview > strong {
+  display: block;
+  font-size: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.shop-breadcrumb {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+@media (max-width: 70rem) {
+  .restaurant-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .restaurant-detail-cover {
     grid-template-columns: 1fr;
   }
+  .restaurant-cover-art {
+    min-height: 16rem;
+    max-height: 24rem;
+  }
 }
-
+@media (max-width: 60rem) {
+  .shop {
+    grid-template-columns: 1fr;
+  }
+  .shop aside {
+    position: static;
+  }
+  .discovery-intro {
+    grid-template-columns: 1fr;
+  }
+  .cart-shortcut {
+    display: inline-flex;
+    position: fixed;
+    bottom: 5.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(22rem, calc(100% - 2rem));
+    justify-content: center;
+    box-shadow: var(--d-shadow);
+    z-index: 20;
+  }
+}
 @media (max-width: 40rem) {
-  .cx-hero {
-    min-height: 300px;
-
-    &__content {
-      padding: var(--d-space-6);
-    }
+  .hero-copy {
+    padding: 1.5rem;
   }
-  .cx-directory__tools,
-  .cx-search {
-    width: 100%;
-    min-width: 0;
+  .discovery-hero {
+    min-height: 26.25rem;
   }
-  .cx-restaurants {
+  .restaurant-cards {
     grid-template-columns: 1fr;
   }
-  .cx-segment {
-    max-width: 100%;
+  .menu-art {
+    width: 7rem;
+    height: 7rem;
+  }
+  .loyalty-banner {
+    align-items: start;
+    flex-direction: column;
+  }
+  .discovery-chips {
+    gap: 0.5rem;
+  }
+  .shop-breadcrumb {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 24rem) {
+  .menu-card {
+    gap: 0.75rem;
+  }
+  .menu-art {
+    width: 5rem;
+    height: 5rem;
+  }
+  .menu-copy .actions {
+    flex-wrap: wrap;
+  }
+}
+
+.featured-dishes {
+  margin-bottom: 3rem;
+}
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.featured-dish {
+  overflow: hidden;
+  color: var(--d-ink);
+  text-decoration: none;
+}
+.featured-dish:focus-visible {
+  outline: 2px solid var(--d-brand);
+  outline-offset: 3px;
+}
+.featured-art {
+  aspect-ratio: 4/3;
+  display: grid;
+  place-items: center;
+  background: var(--d-neutral-soft);
+  color: var(--d-muted);
+  font-size: 3rem;
+}
+.featured-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.featured-copy {
+  padding: 1rem;
+}
+.featured-copy p {
+  margin: 0;
+  font-size: var(--d-type-secondary);
+}
+.featured-copy h3 {
+  font-size: var(--d-type-body);
+  margin: 0.5rem 0;
+}
+.featured-copy strong {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 70rem) {
+  .featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 40rem) {
+  .featured-grid {
+    display: flex;
+    overflow-x: auto;
+    padding: 0.25rem 0.25rem 1rem;
+    scroll-snap-type: x mandatory;
+  }
+  .featured-dish {
+    min-width: 14rem;
+    scroll-snap-align: start;
   }
 }

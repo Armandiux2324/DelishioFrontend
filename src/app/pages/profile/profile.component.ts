@@ -5,7 +5,12 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { SessionService } from '../../services/session.service';
 import { ApiFormState } from '../../shared/forms/api-form-state';
-import { adminNavigation, superAdminNavigation, customerNavigation } from '../../layouts/layout-navigation';
+import {
+  adminNavigation,
+  superAdminNavigation,
+  customerNavigation,
+  chefNavigation,
+} from '../../layouts/layout-navigation';
 import { NavigationItem } from '../../shared/navigation/navigation.component';
 import { accountCopy } from '../auth/account-copy';
 
@@ -21,39 +26,81 @@ export class ProfileComponent {
   private readonly router = inject(Router);
   private readonly builder = inject(NonNullableFormBuilder);
   private readonly current = toSignal(this.session.session$);
-  protected readonly language = computed(() => this.current()?.user.locale === 'en' ? 'en' : 'es');
+  protected readonly language = computed(() =>
+    this.current()?.user.locale === 'en' ? 'en' : 'es',
+  );
   protected readonly t = computed(() => accountCopy[this.language()]);
   protected readonly state = new ApiFormState(() => this.language());
   protected readonly securityState = new ApiFormState(() => this.language());
   protected readonly pinState = new ApiFormState(() => this.language());
   protected readonly secretVisible = signal<Record<string, boolean>>({});
   protected toggleSecret(field: string): void {
-    this.secretVisible.update(visible => ({ ...visible, [field]: !visible[field] }));
+    this.secretVisible.update((visible) => ({ ...visible, [field]: !visible[field] }));
   }
   protected readonly administrator = this.session.role === 'admin';
-  protected readonly busy = computed(() => this.state.busy() || this.securityState.busy() || this.pinState.busy());
+  protected readonly busy = computed(
+    () => this.state.busy() || this.securityState.busy() || this.pinState.busy(),
+  );
   protected readonly superAdmin = this.session.user?.user_type === 'super_admin';
-  protected readonly navigation: NavigationItem[] = this.session.role === 'super_admin' ? superAdminNavigation : this.session.role === 'admin' ? adminNavigation : this.session.role === 'customer' ? customerNavigation : [{label:{es:'Inicio',en:'Home'},icon:'utensils',route:this.session.home},{label:{es:'Turnos',en:'Shifts'},icon:'clock-3',route:this.session.home+'/shifts'}];
+  protected readonly navigation: NavigationItem[] =
+    this.session.role === 'super_admin'
+      ? superAdminNavigation
+      : this.session.role === 'admin'
+        ? adminNavigation
+        : this.session.role === 'customer'
+          ? customerNavigation
+          : this.session.role === 'chef'
+            ? chefNavigation
+            : [
+                { label: { es: 'Inicio', en: 'Home' }, icon: 'utensils', route: this.session.home },
+                {
+                  label: { es: 'Turnos', en: 'Shifts' },
+                  icon: 'clock-3',
+                  route: this.session.home + '/shifts',
+                },
+              ];
   protected readonly form = this.builder.group({
     name: [this.session.user?.name ?? '', [Validators.required, Validators.maxLength(255)]],
-    username: [this.session.user?.username ?? '', [Validators.maxLength(50), Validators.pattern(/^[a-z0-9_-]*$/)]],
-    locale: this.builder.control<'en' | 'es'>(this.session.user?.locale ?? 'es', Validators.required),
-    phone: [this.session.user?.employee?.phone ?? this.session.user?.customer?.phone ?? '', Validators.maxLength(20)],
+    username: [
+      this.session.user?.username ?? '',
+      [Validators.maxLength(50), Validators.pattern(/^[a-z0-9_-]*$/)],
+    ],
+    locale: this.builder.control<'en' | 'es'>(
+      this.session.user?.locale ?? 'es',
+      Validators.required,
+    ),
+    phone: [
+      this.session.user?.employee?.phone ?? this.session.user?.customer?.phone ?? '',
+      Validators.maxLength(20),
+    ],
   });
   protected readonly security = this.builder.group({
     enabled: [Boolean(this.session.user?.two_factor_enabled)],
     password: ['', Validators.required],
   });
-  protected readonly twoFactorEnabled = computed(() => this.superAdmin || Boolean(this.current()?.user.two_factor_enabled));
-  protected readonly pinForm = this.builder.group({
-    password: ['', Validators.required],
-    pin: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
-    pin_confirmation: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
-  }, { validators: control => control.get('pin')?.value === control.get('pin_confirmation')?.value ? null : { mismatch: true } });
+  protected readonly twoFactorEnabled = computed(
+    () => this.superAdmin || Boolean(this.current()?.user.two_factor_enabled),
+  );
+  protected readonly pinForm = this.builder.group(
+    {
+      password: ['', Validators.required],
+      pin: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
+      pin_confirmation: ['', [Validators.required, Validators.pattern(/^[0-9]{4,6}$/)]],
+    },
+    {
+      validators: (control) =>
+        control.get('pin')?.value === control.get('pin_confirmation')?.value
+          ? null
+          : { mismatch: true },
+    },
+  );
 
   protected async changePin(): Promise<void> {
     if (!this.administrator || this.busy()) return;
-    if (this.pinForm.invalid) { this.pinForm.markAllAsTouched(); return; }
+    if (this.pinForm.invalid) {
+      this.pinForm.markAllAsTouched();
+      return;
+    }
     const value = this.pinForm.getRawValue();
     await this.protectedRequest(this.pinState, async () => {
       const token = this.session.token;
@@ -65,19 +112,29 @@ export class ProfileComponent {
         await this.router.navigate(['/login'], { state: { locale } });
       } finally {
         this.pinForm.reset();
-        this.secretVisible.update(visible => ({ ...visible, 'pin-password': false, 'profile-pin': false, 'profile-pin-confirmation': false }));
+        this.secretVisible.update((visible) => ({
+          ...visible,
+          'pin-password': false,
+          'profile-pin': false,
+          'profile-pin-confirmation': false,
+        }));
       }
     });
   }
 
   protected async save(): Promise<void> {
     if (this.busy()) return;
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     await this.protectedRequest(this.state, async () => {
       const value = this.form.getRawValue();
       const token = this.session.token!;
       const { data: user } = await this.api.updateProfile({
-        name: value.name.trim(), username: value.username || null, locale: value.locale,
+        name: value.name.trim(),
+        username: value.username || null,
+        locale: value.locale,
         ...(this.superAdmin ? {} : { phone: value.phone || null }),
       });
       if (this.session.token !== token) return;
@@ -88,7 +145,10 @@ export class ProfileComponent {
 
   protected async changeTwoFactor(): Promise<void> {
     if (this.superAdmin || this.busy()) return;
-    if (this.security.invalid) { this.security.markAllAsTouched(); return; }
+    if (this.security.invalid) {
+      this.security.markAllAsTouched();
+      return;
+    }
     const value = this.security.getRawValue();
     if (value.enabled === this.twoFactorEnabled()) return;
     await this.protectedRequest(this.securityState, async () => {
@@ -102,7 +162,7 @@ export class ProfileComponent {
         this.securityState.success.set(result.message);
       } finally {
         this.security.controls.password.reset();
-        this.secretVisible.update(visible => ({ ...visible, 'security-password': false }));
+        this.secretVisible.update((visible) => ({ ...visible, 'security-password': false }));
       }
     });
   }
@@ -110,7 +170,10 @@ export class ProfileComponent {
   private async protectedRequest(state: ApiFormState, work: () => Promise<void>): Promise<void> {
     const token = this.session.token;
     await state.run(work);
-    if ([401, 403].includes(state.error()?.status ?? 0) && (this.session.token === token || this.session.token === null)) {
+    if (
+      [401, 403].includes(state.error()?.status ?? 0) &&
+      (this.session.token === token || this.session.token === null)
+    ) {
       this.session.clear();
       await this.router.navigate(['/login']);
     }
