@@ -10,6 +10,7 @@ import {
   superAdminNavigation,
   customerNavigation,
   chefNavigation,
+  waiterNavigation,
 } from '../../layouts/layout-navigation';
 import { NavigationItem } from '../../shared/navigation/navigation.component';
 import { accountCopy } from '../auth/account-copy';
@@ -51,14 +52,20 @@ export class ProfileComponent {
           ? customerNavigation
           : this.session.role === 'chef'
             ? chefNavigation
-            : [
-                { label: { es: 'Inicio', en: 'Home' }, icon: 'utensils', route: this.session.home },
-                {
-                  label: { es: 'Turnos', en: 'Shifts' },
-                  icon: 'clock-3',
-                  route: this.session.home + '/shifts',
-                },
-              ];
+            : this.session.role === 'waiter'
+              ? waiterNavigation
+              : [
+                  {
+                    label: { es: 'Inicio', en: 'Home' },
+                    icon: 'utensils',
+                    route: this.session.home,
+                  },
+                  {
+                    label: { es: 'Turnos', en: 'Shifts' },
+                    icon: 'clock-3',
+                    route: this.session.home + '/shifts',
+                  },
+                ];
   protected readonly form = this.builder.group({
     name: [this.session.user?.name ?? '', [Validators.required, Validators.maxLength(255)]],
     username: [

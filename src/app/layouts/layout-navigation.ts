@@ -51,6 +51,26 @@ export const adminNavigation: NavigationItem[] = [
   { label: { es: 'Configuración', en: 'Settings' }, icon: 'settings', route: '/admin/settings' },
 ];
 
+export const waiterNavigation: NavigationItem[] = [
+  {
+    label: { es: 'Punto de venta', en: 'Point of sale' },
+    icon: 'utensils',
+    route: '/mesero/orders',
+  },
+  { label: { es: 'Precuenta', en: 'Pre-bill' }, icon: 'receipt-text', route: '/mesero' },
+  { label: { es: 'Caja', en: 'Cash register' }, icon: 'receipt-text', route: '/mesero/cash' },
+  {
+    label: { es: 'Ventas externas', en: 'External sales' },
+    icon: 'receipt-text',
+    route: '/mesero/external-sales',
+  },
+  {
+    label: { es: 'Turnos de trabajo', en: 'Work shifts' },
+    icon: 'clock-3',
+    route: '/mesero/shifts',
+  },
+];
+
 export const chefNavigation: NavigationItem[] = [
   {
     label: { es: 'Cola de preparación', en: 'Preparation queue' },

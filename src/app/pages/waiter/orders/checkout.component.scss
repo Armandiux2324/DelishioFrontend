@@ -1,7 +1,7 @@
 :host {
   display: block;
-  padding: 1rem;
-  border-top: 1px solid var(--d-line);
+  padding: 0;
+  border-top: 0;
 }
 .actions {
   display: flex;
@@ -12,18 +12,6 @@
 .hint,
 dt {
   color: var(--d-muted);
-}
-fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-form {
-  display: grid;
-  gap: 0.5rem;
 }
 article,
 .quote {

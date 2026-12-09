@@ -20,7 +20,7 @@ export class SessionService {
   get home(): string {
     if (this.role === null) return '/login';
     return {
-      super_admin: '/super-admin', admin: '/admin', waiter: '/mesero',
+      super_admin: '/super-admin', admin: '/admin', waiter: '/mesero/orders',
       chef: '/chef', customer: '/cliente',
     }[this.role];
   }

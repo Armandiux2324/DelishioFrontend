@@ -1,32 +1,804 @@
-
-<app-page-heading [title]="viewingId() !== null ? text.order + ' #' + viewingId() : text.title" [subtitle]="text.subtitle"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="refresh()" data-button-action="refresh" class="d-action d-action--secondary " [attr.aria-label]="text.refresh" title="Actualizar">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
-  {{ text.refresh }}
-</button><button dButton type="button" [disabled]="busy()" (click)="openCreate()" class="d-action d-action--primary">
-  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-  {{ text.create }}</button></app-page-heading>
-@if (viewingId() !== null) {<div class="actions"><button dButton variant="secondary" type="button" [disabled]="busy()" (click)="back()" class="d-action d-action--secondary">{{ text.back }}</button></div>}
-@if (notice()) {<p class="notice" role="status">{{ notice() }}</p>}<app-form-feedback [state]="loadState" [english]="locale === 'en'" /><app-form-feedback [state]="pollState" [english]="locale === 'en'" />
-@if (!loadState.busy() && !loadState.error()) {
- @if (viewingId() === null) {<app-panel>@if (orders().length) {<div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title"><table class="d-table"><caption class="d-visually-hidden">{{ text.title }}</caption><thead><tr><th scope="col">{{ text.order }}</th><th scope="col">{{ text.service_type }}</th><th scope="col">{{ text.table_number }}</th><th scope="col">{{ text.status }}</th><th scope="col">{{ text.total }}</th><th scope="col"><span class="d-visually-hidden">{{ text.detail }}</span></th></tr></thead><tbody>@for (row of orders();track row.id) {<tr><td>#{{ row.id }}</td><td>{{ text.services[row.service_type] }}</td><td>{{ row.table_number ?? '—' }}</td><td>{{ text.states[row.status] }}</td><td>{{ row.total }}</td><td><button dButton variant="ghost" type="button" [disabled]="busy()" [attr.aria-label]="text.detail + ' #' + row.id" (click)="show(row.id)" class="d-action d-action--secondary">{{ text.detail }}</button></td></tr>}</tbody></table></div><footer class="pagination"><span>{{ pagination().total }} {{ text.totalRecords }} · {{ text.page }} {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}</span><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page <= 1" (click)="loadPage(pagination().current_page - 1)" class="d-action d-action--secondary">{{ text.previous }}</button><button dButton variant="secondary" type="button" [disabled]="busy() || pagination().current_page >= pagination().last_page" (click)="loadPage(pagination().current_page + 1)" class="d-action d-action--secondary">{{ text.next }}</button></footer>} @else {<app-feedback [title]="text.empty" [message]="text.emptyHint" />}</app-panel>}
- @if (order();as current) {<app-panel><div class="order-summary"><strong>{{ text.services[current.service_type] }}</strong>@if (current.table_number) {<span>{{ text.table_number }}: {{ current.table_number }}</span>}@if (current.delivery_address) {<span>{{ text.delivery_address }}: {{ current.delivery_address }}</span>}<span class="d-badge" [attr.data-status]="current.status === 'open' ? 'pending' : current.status === 'sent' ? 'in_preparation' : current.status === 'closed' ? 'ready' : 'cancelled'">{{ text.states[current.status] }}</span></div>
-  @if (draft()) {<div class="actions"><button dButton type="button" [disabled]="busy()" (click)="openItem()" class="d-action d-action--primary">
-  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-  {{ text.addItem }}</button><button dButton type="button" [disabled]="busy() || !hasItems()" (click)="prepare()" class="d-action d-action--primary">{{ text.confirm }}</button></div>}
-  @if (current.items.length) {<div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.name"><table class="d-table"><caption class="d-visually-hidden">{{ text.name }}</caption><thead><tr><th scope="col">{{ text.name }}</th><th scope="col">{{ text.quantity }}</th><th scope="col">{{ text.unit_price }}</th><th scope="col">{{ text.station }}</th><th scope="col">{{ text.status }}</th><th scope="col"><span class="d-visually-hidden">{{ text.editItem }}</span></th></tr></thead><tbody>@for (item of current.items;track item.id) {<tr><td>{{ item.menu_item?.name ?? text.name + ' #' + item.menu_item_id }}@if (item.menu_item?.legal_age_required) {<span class="age">{{ text.legalAge }}</span>}@if (item.modifiers) {<p class="notes">{{ text.modifiers }}: {{ item.modifiers }}</p>}@if (item.kitchen_notes) {<p class="notes">{{ text.kitchen_notes }}: {{ item.kitchen_notes }}</p>}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price }}</td><td>{{ text.stations[item.station] }}</td><td>{{ item.cancelled ? text.states.cancelled : text.itemStates[item.status] }}</td><td>@if (draft() && !item.cancelled) {<div class="row-actions"><span class="d-record-actions">
-<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="openItem(item)" data-button-action="edit" class="d-action d-action--secondary d-action--icon" [attr.aria-label]="text.editItem" title="Editar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
-<button dButton variant="ghost" type="button" [disabled]="busy()" (click)="prepare(item)" data-button-action="delete" class="d-action d-action--danger d-action--icon" [attr.aria-label]="text.removeItem" title="Eliminar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
-</span></div>}</td></tr>}</tbody></table></div>} @else {<p class="hint">{{ text.noItems }}</p>}
-  <dl class="totals"><dt>{{ text.subtotal }}</dt><dd>{{ current.subtotal }}</dd><dt>{{ text.tax_total }}</dt><dd>{{ current.tax_total }}</dd><dt>{{ text.discount_total }}</dt><dd>{{ current.discount_total }}</dd>@if (current.service_type === 'delivery') {<dt>{{ text.delivery_fee }}</dt><dd>{{ current.delivery_fee }}</dd>}@if (+current.loyalty_redeemed_amount) {<dt>{{ text.loyalty_redeemed_amount }}</dt><dd>{{ current.loyalty_redeemed_amount }}</dd>}@if (+current.surcharge_total) {<dt>{{ text.surcharge_total }}</dt><dd>{{ current.surcharge_total }}</dd>}@if (+current.tip_amount) {<dt>{{ text.tip_amount }}</dt><dd>{{ current.tip_amount }}</dd>}<dt class="total">{{ text.total }}</dt><dd class="total">{{ current.total }}</dd></dl>
- <app-order-checkout [order]="current" [disabled]="busy()" (changed)="order.set($event); notice.set('')" /><app-order-adjustments [order]="current" [disabled]="busy()" (changed)="order.set($event); notice.set('')" /></app-panel>@if (current.status === 'sent') {<div class="actions"><a dButton variant="secondary" routerLink="/mesero" class="d-action d-action--secondary">{{ text.prebill }}</a></div>}}
+<header class="pos-heading">
+  <div>
+    <p class="eyebrow">
+      {{ locale === 'en' ? 'POINT OF SALE' : 'TERMINAL DE VENTA' }} · {{ restaurantName }}
+    </p>
+    <h1>
+      {{
+        showOrders()
+          ? text.title
+          : locale === 'en'
+            ? 'What are we serving?'
+            : '¿Qué vamos a servir?'
+      }}
+    </h1>
+  </div>
+  <div class="pos-header-actions">
+    <a routerLink="/mesero/external-sales" class="d-action d-action--secondary">
+      <svg lucideIcon="receipt-text" [size]="18" aria-hidden="true"></svg>
+      {{ locale === 'en' ? 'External sale' : 'Venta externa' }}
+    </a>
+    <button
+      type="button"
+      class="d-action d-action--secondary"
+      [disabled]="controlsBusy()"
+      (click)="showOrders() ? showOrders.set(false) : back()"
+    >
+      {{ showOrders() ? (locale === 'en' ? 'Point of sale' : 'Punto de venta') : text.title }}
+    </button>
+    <button
+      type="button"
+      class="d-action d-action--secondary"
+      [disabled]="controlsBusy()"
+      (click)="refresh()"
+      data-button-action="refresh"
+      [attr.aria-label]="text.refresh"
+      title="Actualizar"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" />
+      </svg>
+      {{ text.refresh }}
+    </button>
+    <button
+      type="button"
+      class="d-action d-action--primary"
+      [disabled]="controlsBusy()"
+      (click)="openCreate()"
+    >
+      {{ text.create }}
+    </button>
+  </div>
+</header>
+@if (notice()) {
+  <p class="notice" role="status">{{ notice() }}</p>
 }
-<app-dialog #creator [title]="text.create" [closeLabel]="text.close" [busy]="actionState.busy()"><app-form-feedback id="create-order-feedback" [state]="actionState" [english]="locale === 'en'" /><p class="hint">{{ text.cashHint }} <a routerLink="/mesero/cash">{{ text.cash }}</a></p><form [formGroup]="createForm" (ngSubmit)="create()" [attr.aria-busy]="actionState.busy()"><fieldset [disabled]="actionState.busy()"><label class="d-field" for="order-service">{{ text.service_type }}<select class="d-select" id="order-service" name="service_type" formControlName="service_type" required (change)="updateService()" aria-describedby="create-order-feedback">@for (service of services;track service) {<option [value]="service">{{ text.services[service] }}</option>}</select></label>
-@if (createForm.controls.service_type.value === 'dine_in') {<label class="d-field" for="order-table">{{ text.table_number }}<input class="d-input" id="order-table" name="table_number" formControlName="table_number" required maxlength="255" aria-describedby="create-order-feedback" [attr.aria-invalid]="createForm.controls.table_number.invalid && createForm.controls.table_number.touched || !!actionState.error()?.fields?.['table_number']"></label>}
-@if (createForm.controls.service_type.value === 'delivery') {<label class="d-field" for="order-address">{{ text.delivery_address }} · {{ text.optional }}<input class="d-input" id="order-address" name="delivery_address" formControlName="delivery_address" maxlength="255" aria-describedby="create-order-feedback" [attr.aria-invalid]="createForm.controls.delivery_address.invalid && createForm.controls.delivery_address.touched || !!actionState.error()?.fields?.['delivery_address']"></label><label class="d-field" for="order-fee">{{ text.delivery_fee }}<input class="d-input" id="order-fee" name="delivery_fee" formControlName="delivery_fee" required inputmode="decimal" aria-describedby="fee-hint create-order-feedback" [attr.aria-invalid]="createForm.controls.delivery_fee.invalid && createForm.controls.delivery_fee.touched || !!actionState.error()?.fields?.['delivery_fee']"></label><small class="hint" id="fee-hint">{{ text.feeHint }}</small>}
-</fieldset>@if (createForm.invalid && createForm.touched) {<p class="d-field-error" role="alert">{{ text.invalid }}</p>}<div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="creator.close()" class="d-action d-action--secondary">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()" class="d-action d-action--primary">{{ text.create }}</button></div></form></app-dialog>
-<app-dialog #itemEditor [title]="targetItem() ? text.editItem : text.addItem" [closeLabel]="text.close" [busy]="actionState.busy()"><app-form-feedback id="order-item-feedback" [state]="actionState" [english]="locale === 'en'" />@if (ready()) {<p class="hint">{{ text.priceHint }}</p><form [formGroup]="itemForm" (ngSubmit)="saveItem()" [attr.aria-busy]="actionState.busy()"><fieldset [disabled]="actionState.busy()">
-@if (targetItem();as item) {<strong>{{ item.menu_item?.name ?? text.name + ' #' + item.menu_item_id }}</strong>} @else {<label class="d-field" for="order-menu">{{ text.name }}<select class="d-select" id="order-menu" name="menu_item_id" formControlName="menu_item_id" required aria-describedby="order-item-feedback" [attr.aria-invalid]="itemForm.controls.menu_item_id.invalid && itemForm.controls.menu_item_id.touched || !!actionState.error()?.fields?.['menu_item_id']"><option value="">{{ text.select }}</option>@for (item of menu();track item.id) {<option [value]="item.id">{{ item.name }} · {{ item.sale_price }} · #{{ item.id }}</option>}</select></label>@if (!menu().length) {<p class="hint">{{ text.noMenu }}</p>}@if (selectedMenu()?.legal_age_required) {<p class="age">{{ text.legalAge }}</p>}}
-<label class="d-field" for="order-quantity">{{ text.quantity }}<input class="d-input" id="order-quantity" type="number" min="1" max="2147483647" step="1" name="quantity" formControlName="quantity" required inputmode="numeric" aria-describedby="quantity-hint order-item-feedback" [attr.aria-invalid]="itemForm.controls.quantity.invalid && itemForm.controls.quantity.touched || !!actionState.error()?.fields?.['quantity']"></label><small class="hint" id="quantity-hint">{{ text.quantityHint }}</small>
-<label class="d-field" for="order-modifiers">{{ text.modifiers }} · {{ text.optional }}<textarea class="d-input" id="order-modifiers" name="modifiers" formControlName="modifiers" rows="3" aria-describedby="order-item-feedback" [attr.aria-invalid]="itemForm.controls.modifiers.invalid && itemForm.controls.modifiers.touched || !!actionState.error()?.fields?.['modifiers']"></textarea></label><label class="d-field" for="order-notes">{{ text.kitchen_notes }} · {{ text.optional }}<textarea class="d-input" id="order-notes" name="kitchen_notes" formControlName="kitchen_notes" rows="3" aria-describedby="order-item-feedback" [attr.aria-invalid]="itemForm.controls.kitchen_notes.invalid && itemForm.controls.kitchen_notes.touched || !!actionState.error()?.fields?.['kitchen_notes']"></textarea></label>
-</fieldset>@if (itemForm.invalid && itemForm.touched) {<p class="d-field-error" role="alert">{{ text.invalid }}</p>}<div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="itemEditor.close()" class="d-action d-action--secondary">{{ text.cancel }}</button><button dButton type="submit" [disabled]="actionState.busy()" class="d-action d-action--primary">{{ text.save }}</button></div></form>}</app-dialog>
-<app-dialog #confirmation [title]="removing() ? text.removeQuestion : text.confirmQuestion" [closeLabel]="text.close" [busy]="actionState.busy()"><p class="hint">{{ removing() ? text.removeHint : text.confirmHint }}</p><app-form-feedback [state]="actionState" [english]="locale === 'en'" /><div class="actions"><button dButton variant="secondary" type="button" [disabled]="actionState.busy()" (click)="confirmation.close()" class="d-action d-action--secondary">{{ text.cancel }}</button><button dButton type="button" [disabled]="actionState.busy()" (click)="confirm()" class="d-action d-action--primary">{{ text.confirmAction }}</button></div></app-dialog>
+<app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+<app-form-feedback [state]="pollState" [english]="locale === 'en'" />
+@if (showOrders()) {
+  <app-panel>
+    @if (orders().length) {
+      <div class="d-table-wrap table-scroll" tabindex="0" [attr.aria-label]="text.title">
+        <table class="d-table">
+          <caption class="d-visually-hidden">{{ text.title }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ text.order }}</th>
+              <th scope="col">{{ text.service_type }}</th>
+              <th scope="col">{{ text.table_number }}</th>
+              <th scope="col">{{ text.status }}</th>
+              <th scope="col">{{ text.total }}</th>
+              <th scope="col">
+                <span class="d-visually-hidden">{{ text.detail }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of orders(); track row.id) {
+              <tr>
+                <td>#{{ row.id }}</td>
+                <td>{{ text.services[row.service_type] }}</td>
+                <td>{{ row.table_number ?? '—' }}</td>
+                <td>{{ text.states[row.status] }}</td>
+                <td>{{ row.total }}</td>
+                <td>
+                  <button
+                    dButton
+                    variant="ghost"
+                    type="button"
+                    [disabled]="controlsBusy()"
+                    [attr.aria-label]="text.detail + ' #' + row.id"
+                    (click)="show(row.id)"
+                    class="d-action d-action--secondary"
+                  >
+                    {{ text.detail }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="pagination">
+        <span>
+          {{ pagination().total }} {{ text.totalRecords }} · {{ text.page }}
+          {{ pagination().current_page }} {{ text.of }} {{ pagination().last_page }}
+        </span>
+        <button
+          dButton
+          variant="secondary"
+          type="button"
+          [disabled]="controlsBusy() || pagination().current_page <= 1"
+          (click)="loadPage(pagination().current_page - 1)"
+          class="d-action d-action--secondary"
+        >
+          {{ text.previous }}
+        </button>
+        <button
+          dButton
+          variant="secondary"
+          type="button"
+          [disabled]="controlsBusy() || pagination().current_page >= pagination().last_page"
+          (click)="loadPage(pagination().current_page + 1)"
+          class="d-action d-action--secondary"
+        >
+          {{ text.next }}
+        </button>
+      </footer>
+    } @else {
+      <app-feedback [title]="text.empty" [message]="text.emptyHint" />
+    }
+  </app-panel>
+} @else {
+  <div class="pos-layout">
+    <section class="pos-menu" aria-labelledby="pos-menu-title">
+      <h2 id="pos-menu-title" class="d-visually-hidden">
+        {{ locale === 'en' ? 'Restaurant menu' : 'Menú del restaurante' }}
+      </h2>
+      <label class="pos-search">
+        <svg lucideIcon="search" [size]="20" aria-hidden="true"></svg>
+        <span class="d-visually-hidden">
+          {{ locale === 'en' ? 'Search the menu' : 'Buscar en el menú' }}
+        </span>
+        <input
+          type="search"
+          maxlength="255"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+          [placeholder]="locale === 'en' ? 'Search the menu...' : 'Buscar en el menú...'"
+        />
+      </label>
+      <div class="d-choice-pills" role="group" [attr.aria-label]="text.station">
+        <button
+          type="button"
+          [attr.aria-pressed]="stationFilter() === 'all'"
+          (click)="stationFilter.set('all')"
+        >
+          {{ locale === 'en' ? 'All' : 'Todos' }}
+        </button>
+        @for (station of ['kitchen', 'bar', 'none']; track station) {
+          <button
+            type="button"
+            [attr.aria-pressed]="stationFilter() === station"
+            (click)="stationFilter.set(station)"
+          >
+            {{
+              station === 'kitchen'
+                ? text.stations.kitchen
+                : station === 'bar'
+                  ? text.stations.bar
+                  : text.stations.none
+            }}
+          </button>
+        }
+      </div>
+      <app-form-feedback [state]="catalogState" [english]="locale === 'en'" />
+      @if (catalogState.error()) {
+        <button type="button" class="d-action d-action--secondary" (click)="loadCatalog()">
+          {{ locale === 'en' ? 'Retry menu' : 'Reintentar menú' }}
+        </button>
+      }
+      <div class="pos-food-grid">
+        @for (product of filteredMenu(); track product.id) {
+          <button
+            type="button"
+            class="pos-food-card"
+            [attr.data-menu-id]="product.id"
+            [disabled]="controlsBusy() || (!!order() && !draft())"
+            (click)="addProduct(product)"
+            [attr.aria-label]="text.addItem + ' · ' + product.name"
+          >
+            <span class="dish-art" [attr.data-station]="product.preparation_station">
+              @if (product.image_url) {
+                <img [src]="product.image_url" alt="" loading="lazy" />
+              } @else {
+                <svg lucideIcon="utensils" [size]="40" aria-hidden="true"></svg>
+              }
+              <span class="add-food" aria-hidden="true">+</span>
+            </span>
+            <span class="pos-food-copy">
+              <strong>{{ product.name }}</strong>
+              <span>{{ product.description }}</span>
+              @if (product.legal_age_required) {
+                <span class="age">{{ text.legalAge }}</span>
+              }
+              <b>{{ product.sale_price | number: '1.2-2' : locale }}</b>
+            </span>
+          </button>
+        }
+      </div>
+      @if (!catalogState.busy() && !catalogState.error() && !filteredMenu().length) {
+        <app-feedback [message]="text.noMenu" />
+      }
+      <div class="pos-footnote">
+        <span>
+          {{ filteredMenu().length }} {{ locale === 'en' ? 'menu items' : 'productos en el menú' }}
+        </span>
+        <span>
+          {{
+            locale === 'en'
+              ? 'Availability is checked when sending to kitchen.'
+              : 'La disponibilidad se valida al enviar a cocina.'
+          }}
+        </span>
+      </div>
+    </section>
+    <aside
+      class="ticket-panel"
+      [attr.aria-label]="locale === 'en' ? 'Active order' : 'Orden activa'"
+    >
+      @if (order(); as current) {
+        <header class="ticket-head">
+          <div>
+            <p class="eyebrow">{{ text.order }} #{{ current.id }}</p>
+            <h2>
+              {{
+                current.table_number
+                  ? text.table_number + ' ' + current.table_number
+                  : text.services[current.service_type]
+              }}
+            </h2>
+          </div>
+          <span class="d-badge">{{ text.states[current.status] }}</span>
+        </header>
+        <div class="order-type-tabs" [attr.aria-label]="text.service_type">
+          @for (service of services; track service) {
+            <span [class.active]="service === current.service_type">
+              {{ text.services[service] }}
+            </span>
+          }
+        </div>
+        @if (current.table_number) {
+          <p class="service-detail">{{ text.table_number }}: {{ current.table_number }}</p>
+        }
+        @if (current.delivery_address) {
+          <p class="service-detail">{{ current.delivery_address }}</p>
+        }
+        <div class="ticket-meta">
+          <span>
+            <svg lucideIcon="clock-3" [size]="14" aria-hidden="true"></svg>
+            {{ current.created_at | date: 'shortTime' : undefined : locale }}
+          </span>
+          <span>{{ waiterName }}</span>
+        </div>
+        <div class="ticket-items">
+          @for (item of current.items; track item.id) {
+            <article class="ticket-item" [class.cancelled]="item.cancelled">
+              <div class="count-controls">
+                @if (draft() && !item.cancelled) {
+                  <button
+                    type="button"
+                    [disabled]="controlsBusy()"
+                    (click)="changeQuantity(item, -1)"
+                    [attr.aria-label]="
+                      (locale === 'en' ? 'Decrease quantity' : 'Reducir cantidad') +
+                      ' · ' +
+                      (item.menu_item?.name ?? text.name)
+                    "
+                  >
+                    −
+                  </button>
+                }
+                <span>{{ item.quantity }}</span>
+                @if (draft() && !item.cancelled) {
+                  <button
+                    type="button"
+                    [disabled]="controlsBusy()"
+                    (click)="changeQuantity(item, 1)"
+                    [attr.aria-label]="
+                      (locale === 'en' ? 'Increase quantity' : 'Aumentar cantidad') +
+                      ' · ' +
+                      (item.menu_item?.name ?? text.name)
+                    "
+                  >
+                    +
+                  </button>
+                }
+              </div>
+              <div class="ticket-item-copy">
+                <strong>{{ item.menu_item?.name ?? text.name + ' #' + item.menu_item_id }}</strong>
+                @if (item.menu_item?.legal_age_required) {
+                  <span class="age">{{ text.legalAge }}</span>
+                }
+                @if (draft() && !item.cancelled) {
+                  <button
+                    class="ticket-note-input"
+                    type="button"
+                    [disabled]="controlsBusy()"
+                    (click)="openItem(item)"
+                  >
+                    {{
+                      item.modifiers ||
+                        (locale === 'en'
+                          ? 'Modifiers and kitchen notes'
+                          : 'Modificadores y notas de cocina')
+                    }}
+                  </button>
+                } @else {
+                  <p class="notes">{{ item.modifiers }}</p>
+                }
+                @if (item.kitchen_notes) {
+                  <p class="notes">{{ item.kitchen_notes }}</p>
+                }
+                <span class="item-status">
+                  {{ item.cancelled ? text.states.cancelled : text.itemStates[item.status] }}
+                </span>
+              </div>
+              <div class="ticket-item-end">
+                <strong class="ticket-price">
+                  {{ item.unit_price | number: '1.2-2' : locale }}
+                </strong>
+                <small>{{ locale === 'en' ? 'each' : 'c/u' }}</small>
+                @if (draft() && !item.cancelled) {
+                  <span class="d-record-actions">
+                    <button
+                      dButton
+                      variant="ghost"
+                      type="button"
+                      [disabled]="controlsBusy()"
+                      (click)="openItem(item)"
+                      data-button-action="edit"
+                      class="d-action d-action--secondary d-action--icon"
+                      [attr.aria-label]="text.editItem"
+                      title="Editar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9" />
+                      </svg>
+                    </button>
+                    <button
+                      dButton
+                      variant="ghost"
+                      type="button"
+                      [disabled]="controlsBusy()"
+                      (click)="prepare(item)"
+                      data-button-action="delete"
+                      class="d-action d-action--danger d-action--icon"
+                      [attr.aria-label]="text.removeItem"
+                      title="Eliminar"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" />
+                      </svg>
+                    </button>
+                  </span>
+                }
+              </div>
+            </article>
+          }
+          @if (!current.items.length) {
+            <div class="empty-cart">
+              <svg lucideIcon="utensils" [size]="26" aria-hidden="true"></svg>
+              <p>{{ text.noItems }}</p>
+            </div>
+          }
+        </div>
+        <button
+          type="button"
+          class="loyalty-link"
+          [disabled]="controlsBusy() || !checkoutControl.linkable(current)"
+          (click)="checkoutControl.openCustomer()"
+        >
+          <span class="loyalty-spark">
+            <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
+          </span>
+          <span>
+            <strong>
+              {{
+                current.customer_id
+                  ? (locale === 'en' ? 'Linked customer' : 'Cliente vinculado') +
+                    ' #' +
+                    current.customer_id
+                  : locale === 'en'
+                    ? 'Link customer'
+                    : 'Vincular cliente'
+              }}
+            </strong>
+            <small>
+              {{
+                locale === 'en' ? 'Points and benefits at checkout' : 'Puntos y beneficios al pagar'
+              }}
+            </small>
+          </span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <app-order-adjustments
+          [order]="current"
+          [disabled]="controlsBusy()"
+          (changed)="order.set($event); notice.set('')"
+        />
+        <dl class="ticket-total">
+          <dt>{{ text.subtotal }}</dt>
+          <dd>{{ current.subtotal | number: '1.2-2' : locale }}</dd>
+          <dt>{{ text.tax_total }}</dt>
+          <dd>{{ current.tax_total | number: '1.2-2' : locale }}</dd>
+          <dt>{{ text.discount_total }}</dt>
+          <dd>{{ current.discount_total | number: '1.2-2' : locale }}</dd>
+          @if (current.service_type === 'delivery') {
+            <dt>{{ text.delivery_fee }}</dt>
+            <dd>{{ current.delivery_fee | number: '1.2-2' : locale }}</dd>
+          }
+          @if (+current.loyalty_redeemed_amount) {
+            <dt>{{ text.loyalty_redeemed_amount }}</dt>
+            <dd>{{ current.loyalty_redeemed_amount | number: '1.2-2' : locale }}</dd>
+          }
+          @if (+current.surcharge_total) {
+            <dt>{{ text.surcharge_total }}</dt>
+            <dd>{{ current.surcharge_total | number: '1.2-2' : locale }}</dd>
+          }
+          @if (+current.tip_amount) {
+            <dt>{{ text.tip_amount }}</dt>
+            <dd>{{ current.tip_amount | number: '1.2-2' : locale }}</dd>
+          }
+          <dt class="total">{{ text.total }}</dt>
+          <dd class="total">{{ current.total | number: '1.2-2' : locale }}</dd>
+        </dl>
+        @if (draft()) {
+          <button
+            type="button"
+            class="send-kitchen-button d-action d-action--secondary"
+            [disabled]="controlsBusy() || !hasItems()"
+            (click)="prepare()"
+          >
+            <svg lucideIcon="chef-hat" [size]="18" aria-hidden="true"></svg>
+            {{ locale === 'en' ? 'Send order to kitchen' : 'Enviar orden a cocina' }}
+          </button>
+        }
+        <button
+          type="button"
+          class="pos-checkout-button d-action"
+          [disabled]="controlsBusy() || !checkoutControl.payable(current)"
+          (click)="checkoutControl.open()"
+        >
+          <svg lucideIcon="receipt-text" [size]="18" aria-hidden="true"></svg>
+          {{ locale === 'en' ? 'Charge' : 'Cobrar' }} {{ current.total | number: '1.2-2' : locale }}
+          <span aria-hidden="true">↗</span>
+        </button>
+        <app-order-checkout
+          #checkoutControl
+          [embedded]="true"
+          [order]="current"
+          [disabled]="controlsBusy()"
+          (changed)="order.set($event); notice.set('')"
+        />
+        @if (current.status === 'sent') {
+          <a class="prebill-button" routerLink="/mesero">
+            <span>{{ locale === 'en' ? 'Preview bill' : 'Vista previa de cuenta' }}</span>
+            <span aria-hidden="true">›</span>
+          </a>
+        }
+      } @else {
+        <header class="ticket-head">
+          <div>
+            <p class="eyebrow">{{ locale === 'en' ? 'ACTIVE ORDER' : 'ORDEN ACTIVA' }}</p>
+            <h2>{{ text.create }}</h2>
+          </div>
+        </header>
+        <div class="empty-cart">
+          <svg lucideIcon="utensils" [size]="32" aria-hidden="true"></svg>
+          <p>
+            {{
+              locale === 'en'
+                ? 'Create or open an order to start serving.'
+                : 'Crea o abre una orden para comenzar a servir.'
+            }}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="d-action d-action--primary"
+          [disabled]="controlsBusy()"
+          (click)="openCreate()"
+        >
+          {{ text.create }}
+        </button>
+        <button
+          type="button"
+          class="d-action d-action--secondary"
+          [disabled]="controlsBusy()"
+          (click)="back()"
+        >
+          {{ locale === 'en' ? 'Open an existing order' : 'Abrir una orden existente' }}
+        </button>
+      }
+    </aside>
+  </div>
+}
+<app-dialog #creator [title]="text.create" [closeLabel]="text.close" [busy]="actionState.busy()">
+  <app-form-feedback id="create-order-feedback" [state]="actionState" [english]="locale === 'en'" />
+  <p class="hint">
+    {{ text.cashHint }}
+    <a routerLink="/mesero/cash">{{ text.cash }}</a>
+  </p>
+  <form
+    class="d-form-stack"
+    [formGroup]="createForm"
+    (ngSubmit)="create()"
+    [attr.aria-busy]="actionState.busy()"
+  >
+    <fieldset class="d-form-fields" [disabled]="actionState.busy()">
+      <label class="d-field" for="order-service">
+        {{ text.service_type }}
+        <select
+          class="d-select"
+          id="order-service"
+          name="service_type"
+          formControlName="service_type"
+          required
+          (change)="updateService()"
+          aria-describedby="create-order-feedback"
+        >
+          @for (service of services; track service) {
+            <option [value]="service">{{ text.services[service] }}</option>
+          }
+        </select>
+      </label>
+      @if (createForm.controls.service_type.value === 'dine_in') {
+        <label class="d-field" for="order-table">
+          {{ text.table_number }}
+          <input
+            class="d-input"
+            id="order-table"
+            name="table_number"
+            formControlName="table_number"
+            required
+            maxlength="255"
+            aria-describedby="create-order-feedback"
+            [attr.aria-invalid]="
+              (createForm.controls.table_number.invalid &&
+                createForm.controls.table_number.touched) ||
+              !!actionState.error()?.fields?.['table_number']
+            "
+          />
+        </label>
+      }
+      @if (createForm.controls.service_type.value === 'delivery') {
+        <label class="d-field" for="order-address">
+          {{ text.delivery_address }} · {{ text.optional }}
+          <input
+            class="d-input"
+            id="order-address"
+            name="delivery_address"
+            formControlName="delivery_address"
+            maxlength="255"
+            aria-describedby="create-order-feedback"
+            [attr.aria-invalid]="
+              (createForm.controls.delivery_address.invalid &&
+                createForm.controls.delivery_address.touched) ||
+              !!actionState.error()?.fields?.['delivery_address']
+            "
+          />
+        </label>
+        <label class="d-field" for="order-fee">
+          {{ text.delivery_fee }}
+          <input
+            class="d-input"
+            id="order-fee"
+            name="delivery_fee"
+            formControlName="delivery_fee"
+            required
+            inputmode="decimal"
+            aria-describedby="fee-hint create-order-feedback"
+            [attr.aria-invalid]="
+              (createForm.controls.delivery_fee.invalid &&
+                createForm.controls.delivery_fee.touched) ||
+              !!actionState.error()?.fields?.['delivery_fee']
+            "
+          />
+        </label>
+        <small class="hint" id="fee-hint">{{ text.feeHint }}</small>
+      }
+    </fieldset>
+    @if (createForm.invalid && createForm.touched) {
+      <p class="d-field-error" role="alert">{{ text.invalid }}</p>
+    }
+    <div class="actions">
+      <button
+        dButton
+        variant="secondary"
+        type="button"
+        [disabled]="actionState.busy()"
+        (click)="creator.close()"
+        class="d-action d-action--secondary"
+      >
+        {{ text.cancel }}
+      </button>
+      <button
+        dButton
+        type="submit"
+        [disabled]="actionState.busy()"
+        class="d-action d-action--primary"
+      >
+        {{ text.create }}
+      </button>
+    </div>
+  </form>
+</app-dialog>
+<app-dialog
+  #itemEditor
+  [title]="targetItem() ? text.editItem : text.addItem"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()"
+>
+  <app-form-feedback id="order-item-feedback" [state]="actionState" [english]="locale === 'en'" />
+  @if (ready()) {
+    <p class="hint">{{ text.priceHint }}</p>
+    <form
+      class="d-form-stack"
+      [formGroup]="itemForm"
+      (ngSubmit)="saveItem()"
+      [attr.aria-busy]="actionState.busy()"
+    >
+      <fieldset class="d-form-fields" [disabled]="actionState.busy()">
+        @if (targetItem(); as item) {
+          <strong>{{ item.menu_item?.name ?? text.name + ' #' + item.menu_item_id }}</strong>
+        } @else {
+          <label class="d-field" for="order-menu">
+            {{ text.name }}
+            <select
+              class="d-select"
+              id="order-menu"
+              name="menu_item_id"
+              formControlName="menu_item_id"
+              required
+              aria-describedby="order-item-feedback"
+              [attr.aria-invalid]="
+                (itemForm.controls.menu_item_id.invalid &&
+                  itemForm.controls.menu_item_id.touched) ||
+                !!actionState.error()?.fields?.['menu_item_id']
+              "
+            >
+              <option value="">{{ text.select }}</option>
+              @for (item of menu(); track item.id) {
+                <option [value]="item.id">
+                  {{ item.name }} · {{ item.sale_price }} · #{{ item.id }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (!menu().length) {
+            <p class="hint">{{ text.noMenu }}</p>
+          }
+          @if (selectedMenu()?.legal_age_required) {
+            <p class="age">{{ text.legalAge }}</p>
+          }
+        }
+        <label class="d-field" for="order-quantity">
+          {{ text.quantity }}
+          <input
+            class="d-input"
+            id="order-quantity"
+            type="number"
+            min="1"
+            max="2147483647"
+            step="1"
+            name="quantity"
+            formControlName="quantity"
+            required
+            inputmode="numeric"
+            aria-describedby="quantity-hint order-item-feedback"
+            [attr.aria-invalid]="
+              (itemForm.controls.quantity.invalid && itemForm.controls.quantity.touched) ||
+              !!actionState.error()?.fields?.['quantity']
+            "
+          />
+        </label>
+        <small class="hint" id="quantity-hint">{{ text.quantityHint }}</small>
+        <label class="d-field" for="order-modifiers">
+          {{ text.modifiers }} · {{ text.optional }}
+          <textarea
+            class="d-input"
+            id="order-modifiers"
+            name="modifiers"
+            formControlName="modifiers"
+            rows="3"
+            aria-describedby="order-item-feedback"
+            [attr.aria-invalid]="
+              (itemForm.controls.modifiers.invalid && itemForm.controls.modifiers.touched) ||
+              !!actionState.error()?.fields?.['modifiers']
+            "
+          ></textarea>
+        </label>
+        <label class="d-field" for="order-notes">
+          {{ text.kitchen_notes }} · {{ text.optional }}
+          <textarea
+            class="d-input"
+            id="order-notes"
+            name="kitchen_notes"
+            formControlName="kitchen_notes"
+            rows="3"
+            aria-describedby="order-item-feedback"
+            [attr.aria-invalid]="
+              (itemForm.controls.kitchen_notes.invalid &&
+                itemForm.controls.kitchen_notes.touched) ||
+              !!actionState.error()?.fields?.['kitchen_notes']
+            "
+          ></textarea>
+        </label>
+      </fieldset>
+      @if (itemForm.invalid && itemForm.touched) {
+        <p class="d-field-error" role="alert">{{ text.invalid }}</p>
+      }
+      <div class="actions">
+        <button
+          dButton
+          variant="secondary"
+          type="button"
+          [disabled]="actionState.busy()"
+          (click)="itemEditor.close()"
+          class="d-action d-action--secondary"
+        >
+          {{ text.cancel }}
+        </button>
+        <button
+          dButton
+          type="submit"
+          [disabled]="actionState.busy()"
+          class="d-action d-action--primary"
+        >
+          {{ text.save }}
+        </button>
+      </div>
+    </form>
+  }
+</app-dialog>
+<app-dialog
+  #confirmation
+  [title]="removing() ? text.removeQuestion : text.confirmQuestion"
+  [closeLabel]="text.close"
+  [busy]="actionState.busy()"
+>
+  <p class="hint">{{ removing() ? text.removeHint : text.confirmHint }}</p>
+  <app-form-feedback [state]="actionState" [english]="locale === 'en'" />
+  <div class="actions">
+    <button
+      dButton
+      variant="secondary"
+      type="button"
+      [disabled]="actionState.busy()"
+      (click)="confirmation.close()"
+      class="d-action d-action--secondary"
+    >
+      {{ text.cancel }}
+    </button>
+    <button
+      dButton
+      type="button"
+      [disabled]="actionState.busy()"
+      (click)="confirm()"
+      class="d-action d-action--primary"
+    >
+      {{ text.confirmAction }}
+    </button>
+  </div>
+</app-dialog>

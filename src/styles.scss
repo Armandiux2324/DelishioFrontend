@@ -1333,3 +1333,44 @@ app-shell[data-mode='customer'] {
 }
 
 app-shell[data-mode='customer'] .bottom-navigation .label {font-size:.75rem;white-space:nowrap;overflow-wrap:normal;}
+
+// Controles compartidos para formularios y filtros segmentados.
+.d-form-stack {
+  display: grid;
+  gap: 1rem;
+}
+.d-form-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.d-choice-pills {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0 1rem;
+  margin: 1rem 0 0;
+}
+.d-choice-pills button {
+  flex-shrink: 0;
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--d-line);
+  border-radius: 999px;
+  background: var(--d-panel);
+  color: var(--d-muted);
+  cursor: pointer;
+  font: inherit;
+}
+.d-choice-pills button[aria-pressed='true'] {
+  background: var(--d-brand-soft);
+  border-color: var(--d-brand);
+  color: var(--d-brand);
+}
+.d-choice-pills button:focus-visible {
+  outline: 2px solid var(--d-brand);
+  outline-offset: 3px;
+}

@@ -1,7 +1,7 @@
 :host {
   display: block;
-  padding: 1rem;
-  border-top: 1px solid var(--d-line);
+  padding: 0;
+  border-top: 0;
 }
 .actions {
   display: flex;
@@ -12,18 +12,6 @@
 .hint,
 dt {
   color: var(--d-muted);
-}
-fieldset {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-form {
-  display: grid;
-  gap: 1rem;
 }
 textarea {
   resize: vertical;
@@ -50,4 +38,26 @@ dd {
   .actions button {
     flex: 1 1 auto;
   }
+}
+
+.ticket-actions {
+  gap: 0.375rem;
+  margin: 0.5rem 0;
+}
+.ticket-actions .d-action {
+  flex: 1 1 calc(50% - 0.375rem);
+  min-height: 2rem;
+  padding: 0.5rem;
+  font-size: var(--d-type-secondary);
+}
+.adjustment-history {
+  font-size: var(--d-type-caption);
+  color: var(--d-muted);
+  margin: 0.75rem 0;
+}
+.adjustment-history summary {
+  cursor: pointer;
+}
+.adjustment-history article {
+  font-size: var(--d-type-secondary);
 }
