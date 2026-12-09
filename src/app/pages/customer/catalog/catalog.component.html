@@ -7,7 +7,29 @@
 <app-form-feedback [state]="state" [english]="locale === 'en'" />
 @if (!restaurantId) {
   <section class="discovery-hero">
-    <img src="/images/customer-hero.png" alt="" fetchpriority="high" />
+    @for (src of heroImages; track src; let i = $index) {
+      <img
+        [src]="src"
+        alt=""
+        [class.active]="i === heroIndex()"
+        [attr.fetchpriority]="i === 0 ? 'high' : null"
+        [attr.loading]="i === 0 ? null : 'lazy'"
+      />
+    }
+    <div
+      class="hero-dots"
+      role="group"
+      [attr.aria-label]="locale === 'en' ? 'Slides' : 'Diapositivas'"
+    >
+      @for (src of heroImages; track src; let i = $index) {
+        <button
+          type="button"
+          [attr.aria-label]="(locale === 'en' ? 'Slide ' : 'Imagen ') + (i + 1)"
+          [attr.aria-pressed]="i === heroIndex()"
+          (click)="heroIndex.set(i)"
+        ></button>
+      }
+    </div>
     <div class="hero-copy">
       <h1>
         {{
