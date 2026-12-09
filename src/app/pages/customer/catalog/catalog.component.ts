@@ -76,6 +76,15 @@ export class CatalogComponent implements OnInit, OnDestroy {
   private readonly attempts = inject(CustomerOrderAttemptService);
   private readonly builder = inject(NonNullableFormBuilder);
   private destroyed = false;
+  protected readonly heroImages = [
+    '/images/customer-hero.png',
+    '/images/chiskei.png', // pizza / pasta
+    '/images/pasta.png', // tacos / carnes
+    '/images/sushi.png', // sushi
+    '/images/tacos.png', // postres
+  ];
+  protected readonly heroIndex = signal(0);
+  private heroTimer?: ReturnType<typeof setInterval>;
   private readonly names = new Map<number, string>();
   private readonly categories = new Map<number, string>();
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
@@ -232,10 +241,18 @@ export class CatalogComponent implements OnInit, OnDestroy {
       this.attempt.set(attempt);
       if (attempt) this.cart.set(attempt.payload.items);
     }
+    // shortcut: el timer no se reinicia al hacer clic en un punto, mejorar si se siente brusco.
+    if (!this.restaurantId && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.heroTimer = setInterval(
+        () => this.heroIndex.update((i) => (i + 1) % this.heroImages.length),
+        5000,
+      );
+    }
     void this.load(1);
   }
   ngOnDestroy(): void {
     this.destroyed = true;
+    clearInterval(this.heroTimer);
   }
   protected viewCart(): void {
     this.cartSection?.nativeElement.scrollIntoView({ block: 'start' });
