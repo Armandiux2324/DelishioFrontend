@@ -1,0 +1,78 @@
+<button #trigger type="button" class="d-action d-action--secondary" (click)="start()">
+  {{ english ? 'How does it work?' : '¿Cómo funciona?' }}
+</button>
+@if (!dismissed() && !completed()) {
+  <aside class="tour-invite">
+    <p>
+      {{
+        english
+          ? 'Discover this dashboard with a quick guided tour.'
+          : 'Conoce este dashboard con una guía rápida.'
+      }}
+    </p>
+    <div class="tour-actions">
+      <button type="button" class="d-action d-action--primary" (click)="start()">
+        {{ english ? 'View tutorial' : 'Ver tutorial' }}
+      </button>
+      <button type="button" class="d-action d-action--secondary" (click)="dismiss()">
+        {{ english ? 'Not now' : 'Ahora no' }}
+      </button>
+    </div>
+  </aside>
+}
+<dialog
+  #dialog
+  class="tour-dialog"
+  [attr.aria-labelledby]="id + '-title'"
+  [attr.aria-describedby]="id + '-description'"
+  (cancel)="cancel($event)"
+  (close)="afterClose()"
+>
+  @if (active()) {
+    @if (rect(); as box) {
+      <div
+        class="tour-highlight"
+        aria-hidden="true"
+        [style.top.px]="box.top"
+        [style.left.px]="box.left"
+        [style.width.px]="box.width"
+        [style.height.px]="box.height"
+      ></div>
+    } @else {
+      <div class="tour-shade" aria-hidden="true"></div>
+    }
+    <section class="tour-card" [class.tour-card--top]="cardAtTop()">
+      <p class="tour-progress">
+        {{ english ? 'Quick guide' : 'Guía rápida' }} · {{ index() + 1 }} / {{ steps.length }}
+      </p>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 [id]="id + '-title'">{{ steps[index()].title }}</h2>
+        <p [id]="id + '-description'">{{ steps[index()].description }}</p>
+      </div>
+      <div class="tour-actions">
+        <button type="button" class="d-action d-action--secondary" (click)="close()">
+          {{ english ? 'Continue later' : 'Continuar después' }}
+        </button>
+        <button
+          type="button"
+          class="d-action d-action--secondary"
+          [disabled]="index() === 0"
+          (click)="move(-1)"
+        >
+          {{ english ? 'Previous' : 'Anterior' }}
+        </button>
+        <button type="button" class="d-action d-action--primary" (click)="move(1)">
+          {{
+            index() === steps.length - 1
+              ? english
+                ? 'Finish'
+                : 'Finalizar'
+              : english
+                ? 'Next'
+                : 'Siguiente'
+          }}
+        </button>
+      </div>
+    </section>
+  }
+</dialog>

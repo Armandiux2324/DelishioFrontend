@@ -1,0 +1,89 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+.tour-invite,
+.tour-card {
+  background: var(--d-panel);
+  color: var(--d-ink);
+  border: 1px solid var(--d-line);
+  border-radius: var(--d-radius-lg);
+  padding: var(--d-space-4);
+  box-shadow: var(--d-shadow);
+}
+.tour-invite {
+  margin-top: 0.75rem;
+  max-width: 32rem;
+}
+.tour-invite p {
+  margin: 0 0 0.75rem;
+}
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tour-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  color: var(--d-ink);
+}
+.tour-dialog::backdrop {
+  background: transparent;
+}
+.tour-highlight {
+  position: fixed;
+  border: 2px solid var(--d-brand);
+  border-radius: var(--d-radius-sm);
+  box-shadow: 0 0 0 100vmax #0008;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.tour-shade {
+  position: absolute;
+  inset: 0;
+  background: #0008;
+}
+.tour-card {
+  position: absolute;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: min(26rem, calc(100% - 2rem));
+  box-sizing: border-box;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+.tour-card h2 {
+  margin: 0 0 0.75rem;
+}
+.tour-card p {
+  margin: 0 0 1rem;
+}
+.tour-progress {
+  color: var(--d-muted);
+  font-size: 0.875rem;
+}
+@media (max-width: 40rem) {
+  .tour-card {
+    right: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    width: calc(100% - 1rem);
+  }
+  .tour-actions button {
+    flex: 1 1 auto;
+  }
+}
+
+.tour-card--top {
+  top: max(1rem, env(safe-area-inset-top));
+  bottom: auto;
+}

@@ -1,24 +1,53 @@
 <div class="d-page">
-
   <!-- HEADER + PERIODO -->
   <header class="d-header">
     <div>
       @if (data(); as meta) {
-        <p class="d-kicker">{{ meta.from }} — {{ meta.to }} · {{ text.timezone }}: {{ meta.timezone }}</p>
+        <p class="d-kicker">
+          {{ meta.from }} — {{ meta.to }} · {{ text.timezone }}: {{ meta.timezone }}
+        </p>
       }
       <h1 class="d-title">{{ text.title }}{{ userName ? ', ' + userName : '' }}</h1>
-      <svg class="d-sparkle" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="M19 15v4M17 17h4"/></svg>
+      <svg
+        class="d-sparkle"
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
+        <path d="M19 15v4M17 17h4" />
+      </svg>
       <p class="d-subtitle">{{ text.subtitle }}</p>
+      @if (data()) {
+        <app-guided-tour [storageKey]="tourKey" [steps]="tourSteps" [english]="locale === 'en'" />
+      }
     </div>
 
-    <form class="d-filter" [formGroup]="form" (ngSubmit)="load()" [attr.aria-busy]="state.busy()">
+    <form
+      data-tour="period"
+      class="d-filter"
+      [formGroup]="form"
+      (ngSubmit)="load()"
+      [attr.aria-busy]="state.busy()"
+    >
       <fieldset [disabled]="state.busy()">
         <div class="d-tabs" role="group" [attr.aria-label]="text.period">
           @for (period of periods; track period) {
-            <button type="button" class="d-tab"
+            <button
+              type="button"
+              class="d-tab"
               [class.d-tab--active]="form.controls.period.value === period"
               [attr.aria-pressed]="form.controls.period.value === period"
-              (click)="form.controls.period.setValue(period); updateFields(); period !== 'custom' && load()">
+              (click)="
+                form.controls.period.setValue(period); updateFields(); period !== 'custom' && load()
+              "
+            >
               {{ text.periods[period] }}
             </button>
           }
@@ -28,17 +57,40 @@
           <div class="d-custom">
             <label class="d-field" for="dashboard-from">
               {{ text.from }}
-              <input id="dashboard-from" type="date" formControlName="from" required
+              <input
+                id="dashboard-from"
+                type="date"
+                formControlName="from"
+                required
                 aria-describedby="dashboard-feedback"
-                [attr.aria-invalid]="form.controls.from.touched && form.controls.from.invalid || !!state.error()?.fields?.['from']">
+                [attr.aria-invalid]="
+                  (form.controls.from.touched && form.controls.from.invalid) ||
+                  !!state.error()?.fields?.['from']
+                "
+              />
             </label>
             <label class="d-field" for="dashboard-to">
               {{ text.to }}
-              <input id="dashboard-to" type="date" formControlName="to" required
+              <input
+                id="dashboard-to"
+                type="date"
+                formControlName="to"
+                required
                 aria-describedby="dashboard-feedback"
-                [attr.aria-invalid]="form.controls.to.touched && (form.controls.to.invalid || form.hasError('range')) || !!state.error()?.fields?.['to']">
+                [attr.aria-invalid]="
+                  (form.controls.to.touched &&
+                    (form.controls.to.invalid || form.hasError('range'))) ||
+                  !!state.error()?.fields?.['to']
+                "
+              />
             </label>
-            <button type="submit" class="d-apply d-action d-action--primary" [disabled]="state.busy()">{{ text.apply }}</button>
+            <button
+              type="submit"
+              class="d-apply d-action d-action--primary"
+              [disabled]="state.busy()"
+            >
+              {{ text.apply }}
+            </button>
           </div>
         }
       </fieldset>
@@ -52,7 +104,6 @@
   <app-form-feedback id="dashboard-feedback" [state]="state" [english]="locale === 'en'" />
 
   @if (data(); as current) {
-
     @if (state.error()) {
       <p role="status" class="d-note">{{ text.stale }}</p>
     }
@@ -63,22 +114,73 @@
     <!-- KPIs -->
     <section class="d-kpis">
       @for (key of metrics; track key; let i = $index) {
-        <article class="d-kpi">
+        <article class="d-kpi" [attr.data-tour]="i === 0 ? 'metrics' : null">
           <div class="d-kpi__top">
             <span class="d-kpi__label">{{ text[key] }}</span>
             <span class="d-badge" [attr.data-tone]="i % 5" aria-hidden="true">
               @switch (i % 5) {
                 @case (1) {
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/><path d="M4 8h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H15a2 2 0 0 1 0-4h5"/></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M17 7V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"
+                    />
+                    <path d="M4 8h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H15a2 2 0 0 1 0-4h5" />
+                  </svg>
                 }
                 @case (2) {
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7M3.5 3v5a2.5 2.5 0 0 0 5 0V3M6 10v11M17 3c-2 2-3 5-3 8h3v10"/></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M6 3v7M3.5 3v5a2.5 2.5 0 0 0 5 0V3M6 10v11M17 3c-2 2-3 5-3 8h3v10" />
+                  </svg>
                 }
                 @case (3) {
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M6 8h12l-1 12H7L6 8Z" />
+                    <path d="M9 8a3 3 0 0 1 6 0" />
+                  </svg>
                 }
                 @default {
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v11"/></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path
+                      d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v11"
+                    />
+                  </svg>
                 }
               }
             </span>
@@ -86,7 +188,7 @@
 
           <strong class="d-kpi__value">
             @if (key === 'sales_total' || key === 'average_ticket') {
-              {{ current[key] | currency:currency():'symbol':'1.2-2':locale }}
+              {{ current[key] | currency: currency() : 'symbol' : '1.2-2' : locale }}
             } @else {
               {{ current[key] }}
             }
@@ -94,9 +196,23 @@
 
           <span class="d-kpi__foot">
             <i class="d-dot" [attr.data-tone]="i % 5"></i>
-            {{ (locale === 'en'
-                ? ['Sales captured', 'Payments captured', 'In this session', 'In service', 'Per captured sale']
-                : ['Ventas capturadas', 'Pagos capturados', 'En esta sesión', 'En servicio', 'Por venta capturada'])[i] }}
+            {{
+              (locale === 'en'
+                ? [
+                    'Sales captured',
+                    'Payments captured',
+                    'In this session',
+                    'In service',
+                    'Per captured sale',
+                  ]
+                : [
+                    'Ventas capturadas',
+                    'Pagos capturados',
+                    'En esta sesión',
+                    'En servicio',
+                    'Por venta capturada',
+                  ])[i]
+            }}
           </span>
         </article>
       }
@@ -104,8 +220,7 @@
 
     <!-- RENDIMIENTO + MÉTODOS DE PAGO -->
     <div class="d-row d-row--main">
-
-      <section class="d-card d-hours">
+      <section class="d-card d-hours" data-tour="hours">
         <div class="d-card__head">
           <div>
             <h2 class="d-card__title">{{ text.hours }}</h2>
@@ -114,31 +229,124 @@
         </div>
 
         <div class="d-sum">
-          <strong>{{ current.sales_total | currency:currency():'symbol':'1.2-2':locale }}</strong>
+          <strong>
+            {{ current.sales_total | currency: currency() : 'symbol' : '1.2-2' : locale }}
+          </strong>
           <span>{{ text.salesHint }}</span>
         </div>
 
         @if (current.sales_by_hour.length > 1) {
           <div class="d-plot" [attr.aria-label]="text.hours">
-            <svg class="d-plot__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <line class="d-grid" x1="0" x2="100" y1="8" y2="8" vector-effect="non-scaling-stroke"/>
-              <line class="d-grid" x1="0" x2="100" y1="29" y2="29" vector-effect="non-scaling-stroke"/>
-              <line class="d-grid" x1="0" x2="100" y1="50" y2="50" vector-effect="non-scaling-stroke"/>
-              <line class="d-grid" x1="0" x2="100" y1="71" y2="71" vector-effect="non-scaling-stroke"/>
-              <line class="d-grid" x1="0" x2="100" y1="92" y2="92" vector-effect="non-scaling-stroke"/>
+            <svg
+              class="d-plot__svg"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <line
+                class="d-grid"
+                x1="0"
+                x2="100"
+                y1="8"
+                y2="8"
+                vector-effect="non-scaling-stroke"
+              />
+              <line
+                class="d-grid"
+                x1="0"
+                x2="100"
+                y1="29"
+                y2="29"
+                vector-effect="non-scaling-stroke"
+              />
+              <line
+                class="d-grid"
+                x1="0"
+                x2="100"
+                y1="50"
+                y2="50"
+                vector-effect="non-scaling-stroke"
+              />
+              <line
+                class="d-grid"
+                x1="0"
+                x2="100"
+                y1="71"
+                y2="71"
+                vector-effect="non-scaling-stroke"
+              />
+              <line
+                class="d-grid"
+                x1="0"
+                x2="100"
+                y1="92"
+                y2="92"
+                vector-effect="non-scaling-stroke"
+              />
 
-              @for (hour of current.sales_by_hour; track hour.hour; let i = $index; let last = $last) {
+              @for (
+                hour of current.sales_by_hour;
+                track hour.hour;
+                let i = $index;
+                let last = $last
+              ) {
                 @if (!last) {
-                  <ng-container *ngIf="{
-                    x1: i * 100 / (current.sales_by_hour.length - 1),
-                    x2: (i + 1) * 100 / (current.sales_by_hour.length - 1),
-                    y1: 8 + (100 - width(hour.total_amount)) * 0.84,
-                    y2: 8 + (100 - width(current.sales_by_hour[i + 1].total_amount)) * 0.84
-                  } as s">
-                    <path class="d-area"
-                      [attr.d]="'M ' + s.x1 + ' ' + s.y1 + ' C ' + (s.x1 + s.x2) / 2 + ' ' + s.y1 + ', ' + (s.x1 + s.x2) / 2 + ' ' + s.y2 + ', ' + s.x2 + ' ' + s.y2 + ' L ' + s.x2 + ' 100 L ' + s.x1 + ' 100 Z'"/>
-                    <path class="d-line" vector-effect="non-scaling-stroke"
-                      [attr.d]="'M ' + s.x1 + ' ' + s.y1 + ' C ' + (s.x1 + s.x2) / 2 + ' ' + s.y1 + ', ' + (s.x1 + s.x2) / 2 + ' ' + s.y2 + ', ' + s.x2 + ' ' + s.y2"/>
+                  <ng-container
+                    *ngIf="{
+                      x1: (i * 100) / (current.sales_by_hour.length - 1),
+                      x2: ((i + 1) * 100) / (current.sales_by_hour.length - 1),
+                      y1: 8 + (100 - width(hour.total_amount)) * 0.84,
+                      y2: 8 + (100 - width(current.sales_by_hour[i + 1].total_amount)) * 0.84,
+                    } as s"
+                  >
+                    <path
+                      class="d-area"
+                      [attr.d]="
+                        'M ' +
+                        s.x1 +
+                        ' ' +
+                        s.y1 +
+                        ' C ' +
+                        (s.x1 + s.x2) / 2 +
+                        ' ' +
+                        s.y1 +
+                        ', ' +
+                        (s.x1 + s.x2) / 2 +
+                        ' ' +
+                        s.y2 +
+                        ', ' +
+                        s.x2 +
+                        ' ' +
+                        s.y2 +
+                        ' L ' +
+                        s.x2 +
+                        ' 100 L ' +
+                        s.x1 +
+                        ' 100 Z'
+                      "
+                    />
+                    <path
+                      class="d-line"
+                      vector-effect="non-scaling-stroke"
+                      [attr.d]="
+                        'M ' +
+                        s.x1 +
+                        ' ' +
+                        s.y1 +
+                        ' C ' +
+                        (s.x1 + s.x2) / 2 +
+                        ' ' +
+                        s.y1 +
+                        ', ' +
+                        (s.x1 + s.x2) / 2 +
+                        ' ' +
+                        s.y2 +
+                        ', ' +
+                        s.x2 +
+                        ' ' +
+                        s.y2
+                      "
+                    />
                   </ng-container>
                 }
               }
@@ -147,14 +355,36 @@
 
             <div class="d-zones">
               @for (hour of current.sales_by_hour; track hour.hour; let i = $index) {
-                <div class="d-zone" tabindex="0"
-                  [style.left.%]="i * 100 / (current.sales_by_hour.length - 1)"
-                  [style.width.%]="100 / current.sales_by_hour.length">
+                <div
+                  class="d-zone"
+                  tabindex="0"
+                  [style.left.%]="(i * 100) / (current.sales_by_hour.length - 1)"
+                  [style.width.%]="100 / current.sales_by_hour.length"
+                >
                   <span class="d-zone__line"></span>
-                  <span class="d-zone__dot" [style.top.%]="8 + (100 - width(hour.total_amount)) * 0.84"></span>
+                  <span
+                    class="d-zone__dot"
+                    [style.top.%]="8 + (100 - width(hour.total_amount)) * 0.84"
+                  ></span>
                   <div class="d-tip" role="tooltip">
-                    <strong>{{ hour.hour % 12 === 0 ? 12 : hour.hour % 12 }} {{ hour.hour < 12 ? (locale === 'en' ? 'AM' : 'a. m.') : (locale === 'en' ? 'PM' : 'p. m.') }}</strong>
-                    <span>{{ text.sales }} : <b>{{ hour.total_amount | currency:currency():'symbol':'1.2-2':locale }}</b></span>
+                    <strong>
+                      {{ hour.hour % 12 === 0 ? 12 : hour.hour % 12 }}
+                      {{
+                        hour.hour < 12
+                          ? locale === 'en'
+                            ? 'AM'
+                            : 'a. m.'
+                          : locale === 'en'
+                            ? 'PM'
+                            : 'p. m.'
+                      }}
+                    </strong>
+                    <span>
+                      {{ text.sales }} :
+                      <b>
+                        {{ hour.total_amount | currency: currency() : 'symbol' : '1.2-2' : locale }}
+                      </b>
+                    </span>
                     <small>{{ hour.sale_count }} {{ text.sales }}</small>
                   </div>
                 </div>
@@ -164,10 +394,24 @@
 
           <div class="d-axis" aria-hidden="true">
             @for (hour of current.sales_by_hour; track hour.hour; let i = $index) {
-              <span [class.d-axis-major]="i === 0 || i === current.sales_by_hour.length - 1 || i % 12 === 0"
-                [class.d-axis-six]="i % 6 === 0" [class.d-axis-three]="i % 3 === 0"
-                [style.left.%]="i * 100 / (current.sales_by_hour.length - 1)">
-                {{ hour.hour % 12 === 0 ? 12 : hour.hour % 12 }} {{ hour.hour < 12 ? (locale === 'en' ? 'AM' : 'a. m.') : (locale === 'en' ? 'PM' : 'p. m.') }}
+              <span
+                [class.d-axis-major]="
+                  i === 0 || i === current.sales_by_hour.length - 1 || i % 12 === 0
+                "
+                [class.d-axis-six]="i % 6 === 0"
+                [class.d-axis-three]="i % 3 === 0"
+                [style.left.%]="(i * 100) / (current.sales_by_hour.length - 1)"
+              >
+                {{ hour.hour % 12 === 0 ? 12 : hour.hour % 12 }}
+                {{
+                  hour.hour < 12
+                    ? locale === 'en'
+                      ? 'AM'
+                      : 'a. m.'
+                    : locale === 'en'
+                      ? 'PM'
+                      : 'p. m.'
+                }}
               </span>
             }
           </div>
@@ -176,7 +420,7 @@
         }
       </section>
 
-      <section class="d-card">
+      <section class="d-card" data-tour="payments">
         <div class="d-card__head">
           <div>
             <h2 class="d-card__title">{{ text.payments }}</h2>
@@ -185,7 +429,9 @@
         </div>
 
         <div class="d-sum d-sum--inline">
-          <strong>{{ current.sales_total | currency:currency():'symbol':'1.2-2':locale }}</strong>
+          <strong>
+            {{ current.sales_total | currency: currency() : 'symbol' : '1.2-2' : locale }}
+          </strong>
           <span>{{ current.sales_count }} {{ text.transactions }}</span>
         </div>
 
@@ -204,11 +450,29 @@
             <tbody>
               @for (type of paymentTypes; track type; let i = $index) {
                 <tr>
-                  <th scope="row"><i class="d-dot d-dot--pay" [attr.data-pay]="i"></i>{{ text.methods[type] }}</th>
+                  <th scope="row">
+                    <i class="d-dot d-dot--pay" [attr.data-pay]="i"></i>
+                    {{ text.methods[type] }}
+                  </th>
                   <td>{{ current.by_payment_method[type].transaction_count }}</td>
-                  <td>{{ current.by_payment_method[type].amount | currency:currency():'symbol':'1.2-2':locale }}</td>
-                  <td>{{ current.by_payment_method[type].surcharge_amount | currency:currency():'symbol':'1.2-2':locale }}</td>
-                  <td>{{ current.by_payment_method[type].total_amount | currency:currency():'symbol':'1.2-2':locale }}</td>
+                  <td>
+                    {{
+                      current.by_payment_method[type].amount
+                        | currency: currency() : 'symbol' : '1.2-2' : locale
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      current.by_payment_method[type].surcharge_amount
+                        | currency: currency() : 'symbol' : '1.2-2' : locale
+                    }}
+                  </td>
+                  <td>
+                    {{
+                      current.by_payment_method[type].total_amount
+                        | currency: currency() : 'symbol' : '1.2-2' : locale
+                    }}
+                  </td>
                 </tr>
               }
             </tbody>
@@ -219,8 +483,7 @@
 
     <!-- CATEGORÍAS + EQUIPO -->
     <div class="d-row d-row--half">
-
-      <section class="d-card">
+      <section class="d-card" data-tour="categories">
         <div class="d-card__head">
           <div>
             <h2 class="d-card__title">{{ text.categories }}</h2>
@@ -230,23 +493,55 @@
 
         <ul class="d-list" [attr.aria-label]="text.categories">
           @for (category of current.by_category; track category.category_id; let i = $index) {
-            <ng-container *ngIf="{ pct: +current.sales_total > 0 ? (+category.subtotal / +current.sales_total) * 100 : 0 } as c">
+            <ng-container
+              *ngIf="{
+                pct:
+                  +current.sales_total > 0 ? (+category.subtotal / +current.sales_total) * 100 : 0,
+              } as c"
+            >
               <li class="d-cat">
                 <span class="d-cat__icon" [attr.data-alt]="i % 2" aria-hidden="true">
                   @if (i % 2 === 0) {
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7M3.5 3v5a2.5 2.5 0 0 0 5 0V3M6 10v11M17 3c-2 2-3 5-3 8h3v10"/></svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M6 3v7M3.5 3v5a2.5 2.5 0 0 0 5 0V3M6 10v11M17 3c-2 2-3 5-3 8h3v10" />
+                    </svg>
                   } @else {
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="20"
+                      height="20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M6 8h12l-1 12H7L6 8Z" />
+                      <path d="M9 8a3 3 0 0 1 6 0" />
+                    </svg>
                   }
                 </span>
                 <div class="d-cat__text">
                   <strong>{{ category.name }}</strong>
-                  <span>{{ category.subtotal | currency:currency():'symbol':'1.2-2':locale }}</span>
+                  <span>
+                    {{ category.subtotal | currency: currency() : 'symbol' : '1.2-2' : locale }}
+                  </span>
                 </div>
                 <div class="d-bar" aria-hidden="true">
                   <span [style.width.%]="c.pct"></span>
                 </div>
-                <span class="d-cat__pct" [class.d-cat__pct--zero]="c.pct === 0">{{ c.pct | number:'1.0-0' }}%</span>
+                <span class="d-cat__pct" [class.d-cat__pct--zero]="c.pct === 0">
+                  {{ c.pct | number: '1.0-0' }}%
+                </span>
               </li>
             </ng-container>
           } @empty {
@@ -255,7 +550,7 @@
         </ul>
       </section>
 
-      <section class="d-card">
+      <section class="d-card" data-tour="team">
         <div class="d-card__head">
           <div>
             <h2 class="d-card__title">{{ text.employees }}</h2>
@@ -266,12 +561,21 @@
         <ul class="d-list" [attr.aria-label]="text.employees">
           @for (employee of current.top_employees; track employee.employee_id) {
             <li class="d-emp">
-              <span class="d-emp__avatar" aria-hidden="true">{{ (employee.name.charAt(0) + (employee.name.trim().split(' ').pop() ?? '').charAt(0)).toUpperCase() }}</span>
+              <span class="d-emp__avatar" aria-hidden="true">
+                {{
+                  (
+                    employee.name.charAt(0) +
+                    (employee.name.trim().split(' ').pop() ?? '').charAt(0)
+                  ).toUpperCase()
+                }}
+              </span>
               <div class="d-emp__text">
                 <strong>{{ employee.name }}</strong>
                 <span>{{ employee.order_count }} {{ text.orders }}</span>
               </div>
-              <strong class="d-emp__amount">{{ employee.total_amount | currency:currency():'symbol':'1.2-2':locale }}</strong>
+              <strong class="d-emp__amount">
+                {{ employee.total_amount | currency: currency() : 'symbol' : '1.2-2' : locale }}
+              </strong>
             </li>
           } @empty {
             <li class="d-empty">{{ text.none }}</li>
