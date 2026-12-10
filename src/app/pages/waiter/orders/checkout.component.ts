@@ -45,8 +45,32 @@ export class CheckoutComponent implements OnChanges, OnDestroy {
   @Output() changed = new EventEmitter<WaiterOrder>();
   private readonly api = inject(ApiService);
   private readonly session = inject(SessionService);
+  private readonly initialToken = this.session.token;
   private readonly router = inject(Router);
   private readonly builder = inject(NonNullableFormBuilder);
+  protected get restaurantName(): string {
+    return this.session.user?.employee?.restaurant?.name ?? 'Delishio';
+  }
+  protected readonly receiptMoneyKeys = [
+    'subtotal',
+    'discount_total',
+    'tax_total',
+    'loyalty_redeemed_amount',
+    'tip_amount',
+    'surcharge_total',
+    'total',
+  ] as const;
+  protected printReceipt(): void {
+    if (
+      !this.destroyed &&
+      !this.disabled &&
+      !this.state.busy() &&
+      this.session.token &&
+      this.session.token === this.initialToken &&
+      this.order.payments?.length
+    )
+      window.print();
+  }
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
   protected readonly text = checkoutCopy[this.locale];
   protected readonly state = new ApiFormState(() => this.locale);

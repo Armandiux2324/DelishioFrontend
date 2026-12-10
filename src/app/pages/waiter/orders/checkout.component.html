@@ -33,39 +33,119 @@
       }
     </div>
   }
-  @if (order.payments?.length) {
-    <h3>{{ text.payments }}</h3>
-    @for (payment of order.payments; track payment.id) {
-      <article>
-        <strong>{{ text[payment.method] }}</strong>
-        <dl>
-          <dt>{{ text.base }}</dt>
-          <dd>{{ payment.amount }}</dd>
-          <dt>{{ text.surcharge }}</dt>
-          <dd>{{ payment.surcharge_amount }}</dd>
-          <dt>{{ text.date }}</dt>
-          <dd>{{ payment.created_at | date: 'medium' }}</dd>
-        </dl>
-      </article>
+  @if (order.payments?.length || order.loyalty_transactions?.length) {
+    @if (order.payments?.length) {
+      <div class="actions screen-only">
+        <button
+          type="button"
+          class="d-action d-action--secondary"
+          [disabled]="disabled || state.busy()"
+          (click)="printReceipt()"
+        >
+          {{ locale === 'en' ? 'Print payment receipt' : 'Imprimir comprobante de pago' }}
+        </button>
+      </div>
     }
-  }
-  @if (order.loyalty_transactions?.length) {
-    <h3>{{ text.loyalty }}</h3>
-    @for (record of order.loyalty_transactions; track record.id) {
-      <article>
-        <strong>{{ record.type === 'earn' ? text.earn : text.redeemType }}</strong>
-        <dl>
-          <dt>{{ text.points }}</dt>
-          <dd>{{ record.points }}</dd>
-          @if (record.base_amount !== null) {
-            <dt>{{ text.base }}</dt>
-            <dd>{{ record.base_amount }}</dd>
+    <article class="d-receipt receipt">
+      <header class="receipt-header">
+        <h1>{{ restaurantName }}</h1>
+        <h2>{{ locale === 'en' ? 'Payment receipt' : 'Comprobante de pago' }}</h2>
+        <p>{{ locale === 'en' ? 'Order' : 'Orden' }} #{{ order.id }}</p>
+        <p>
+          {{
+            order.table_number
+              ? (locale === 'en' ? 'Table ' : 'Mesa ') + order.table_number
+              : order.service_type === 'takeout'
+                ? locale === 'en'
+                  ? 'Takeout'
+                  : 'Para llevar'
+                : order.service_type === 'delivery'
+                  ? locale === 'en'
+                    ? 'Delivery'
+                    : 'A domicilio'
+                  : locale === 'en'
+                    ? 'Dine in'
+                    : 'Comer aquí'
+          }}
+        </p>
+        <p>{{ order.closed_at | date: 'dd/MM/yyyy HH:mm' }}</p>
+      </header>
+      <table class="receipt-items">
+        <thead>
+          <tr>
+            <th scope="col">{{ locale === 'en' ? 'Qty.' : 'Cant.' }}</th>
+            <th>{{ locale === 'en' ? 'Product' : 'Producto' }}</th>
+            <th>{{ locale === 'en' ? 'Unit price' : 'P. unit.' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of order.items; track item.id) {
+            @if (!item.cancelled) {
+              <tr>
+                <td>{{ item.quantity }}</td>
+                <td>
+                  {{ item.menu_item?.name ?? '#' + item.menu_item_id }}
+                  <small>{{ item.modifiers }}</small>
+                </td>
+                <td>{{ item.unit_price }}</td>
+              </tr>
+            }
           }
-          <dt>{{ text.date }}</dt>
-          <dd>{{ record.created_at | date: 'medium' }}</dd>
-        </dl>
-      </article>
-    }
+        </tbody>
+      </table>
+      <dl class="receipt-totals">
+        @for (key of receiptMoneyKeys; track key) {
+          <div [class.total]="key === 'total'">
+            <dt>{{ text[key] }}</dt>
+            <dd>{{ order[key] }}</dd>
+          </div>
+        }
+        @if (order.delivery_fee !== null && order.service_type === 'delivery') {
+          <div>
+            <dt>{{ text.delivery_fee }}</dt>
+            <dd>{{ order.delivery_fee }}</dd>
+          </div>
+        }
+      </dl>
+      <h3>{{ text.payments }}</h3>
+      @for (payment of order.payments; track payment.id) {
+        <div class="receipt-record">
+          <strong>{{ text[payment.method] }}</strong>
+          <dl>
+            <dt>{{ text.base }}</dt>
+            <dd>{{ payment.amount }}</dd>
+            <dt>{{ text.surcharge }}</dt>
+            <dd>{{ payment.surcharge_amount }}</dd>
+            <dt>{{ text.date }}</dt>
+            <dd>{{ payment.created_at | date: 'dd/MM/yyyy HH:mm' : undefined : locale }}</dd>
+          </dl>
+        </div>
+      }
+      @if (order.loyalty_transactions?.length) {
+        <h3>{{ text.loyalty }}</h3>
+        @for (record of order.loyalty_transactions; track record.id) {
+          <div class="receipt-record">
+            <strong>{{ record.type === 'earn' ? text.earn : text.redeemType }}</strong>
+            <dl>
+              <dt>{{ text.points }}</dt>
+              <dd>{{ record.points }}</dd>
+              @if (record.base_amount !== null) {
+                <dt>{{ text.base }}</dt>
+                <dd>{{ record.base_amount }}</dd>
+              }
+              <dt>{{ text.date }}</dt>
+              <dd>{{ record.created_at | date: 'dd/MM/yyyy HH:mm' : undefined : locale }}</dd>
+            </dl>
+          </div>
+        }
+      }
+      <footer class="receipt-footer">
+        <strong>
+          {{ locale === 'en' ? 'Thank you for your visit' : 'Gracias por tu visita' }}
+        </strong>
+        <span>Delishio</span>
+      </footer>
+    </article>
   }
 </section>
 <app-dialog

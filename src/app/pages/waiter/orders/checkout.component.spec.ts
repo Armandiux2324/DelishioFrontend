@@ -73,6 +73,48 @@ describe('Waiter checkout', () => {
     fixture.destroy();
     session.clear();
   });
+  it('prints only recorded payments and retains server amounts and loyalty details', () => {
+    const print = spyOn(window, 'print');
+    component['printReceipt']();
+    expect(print).not.toHaveBeenCalled();
+    component.order = {
+      ...order,
+      status: 'closed',
+      closed_at: '2026-11-13T12:01:00Z',
+      total: '126.66',
+      payments: [
+        {
+          id: 1,
+          method: 'card',
+          amount: '123.45',
+          surcharge_amount: '3.21',
+          created_at: '2026-11-13T12:01:00Z',
+        },
+      ],
+      loyalty_transactions: [
+        {
+          id: 2,
+          type: 'earn',
+          points: '27',
+          base_amount: '100.00',
+          created_at: '2026-11-13T12:01:00Z',
+        },
+      ],
+    };
+    fixture.detectChanges();
+    const receipt = fixture.nativeElement.querySelector('.d-receipt');
+    expect(receipt.textContent).toContain('Comprobante de pago');
+    expect(receipt.textContent).toContain('123.45');
+    expect(receipt.textContent).toContain('3.21');
+    expect(receipt.textContent).toContain('27');
+    expect(receipt.textContent).toContain('126.66');
+    component['printReceipt']();
+    expect(print).toHaveBeenCalledTimes(1);
+    component.disabled = true;
+    component['printReceipt']();
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(api.closeWaiterOrder).not.toHaveBeenCalled();
+  });
   it('links by UUID QR only and uses the returned order', async () => {
     component['openCustomer']();
     component['customerForm'].controls.qr_code.setValue('a9b306aa-750c-48d6-95a8-bf5788d95928');

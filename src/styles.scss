@@ -825,23 +825,6 @@ body {
   }
 }
 
-@media print {
-  body:has(app-cash-movements .receipt) * {
-    visibility: hidden;
-  }
-  body:has(app-cash-movements .receipt) app-cash-movements .receipt,
-  body:has(app-cash-movements .receipt) app-cash-movements .receipt * {
-    visibility: visible;
-  }
-  body:has(app-cash-movements .receipt) app-cash-movements .receipt {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    box-sizing: border-box;
-  }
-}
-
 // Ajustes de espacio: el escritorio conserva la composición de cada pantalla.
 app-root
   :where(
@@ -1358,4 +1341,199 @@ app-shell[data-mode='customer'] .bottom-navigation .label {
   app-shell[data-mode='customer'] .topbar .session-logout {
     display: inline-flex;
   }
+}
+
+// Comprobantes térmicos compartidos por caja y mesero.
+app-root .d-receipt {
+  box-sizing: border-box;
+  width: 80mm;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 6mm 5mm;
+  background: #fff;
+  color: #111;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 4px 20px #0000000d;
+  overflow-wrap: anywhere;
+}
+app-root .d-receipt :where(h1, h2, p, th, td, dt, dd, small, strong, span, time) {
+  font-family: inherit;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: normal;
+}
+app-root .d-receipt .receipt-header {
+  text-align: center;
+  padding-bottom: 4mm;
+  border-bottom: 1px dashed #777;
+}
+app-root .d-receipt .receipt-header h1 {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 2mm;
+}
+app-root .d-receipt .receipt-header h2 {
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 0 0 2mm;
+}
+app-root .d-receipt .receipt-header p {
+  margin: 1mm 0;
+}
+app-root .d-receipt .receipt-items {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 3mm 0;
+}
+app-root .d-receipt .receipt-items th,
+app-root .d-receipt .receipt-items td {
+  color: inherit;
+  background: transparent;
+  white-space: normal;
+  border: 0;
+  text-transform: none;
+}
+app-root .d-receipt .receipt-items th {
+  font-weight: 700;
+  text-align: start;
+  padding: 0 0 2mm;
+  border-bottom: 1px dashed #aaa;
+}
+app-root .d-receipt .receipt-items td {
+  padding: 2mm 0;
+  vertical-align: top;
+}
+app-root .d-receipt .receipt-items th:first-child,
+app-root .d-receipt .receipt-items td:first-child {
+  width: 18%;
+  padding-right: 1mm;
+}
+app-root .d-receipt .receipt-items th:last-child,
+app-root .d-receipt .receipt-items td:last-child {
+  width: 34%;
+  text-align: end;
+  padding-left: 2mm;
+}
+app-root .d-receipt .receipt-items small {
+  display: block;
+  font-size: 10px;
+  white-space: pre-wrap;
+}
+app-root .d-receipt .receipt-totals {
+  display: block;
+  margin: 0;
+  padding-top: 2mm;
+  border-top: 1px dashed #777;
+}
+app-root .d-receipt .receipt-totals > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2mm;
+  padding: 1mm 0;
+}
+app-root .d-receipt .receipt-totals dd {
+  margin: 0;
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+app-root .d-receipt .receipt-totals .total {
+  font-size: 15px;
+  font-weight: 700;
+  padding: 3mm 0;
+  margin-top: 2mm;
+  border-top: 1px dashed #777;
+}
+app-root .d-receipt .receipt-footer {
+  text-align: center;
+  padding-top: 4mm;
+  margin-top: 2mm;
+  border-top: 1px dashed #777;
+}
+app-root .d-receipt .receipt-footer p {
+  margin: 0 0 4mm;
+}
+app-root .d-receipt .receipt-footer strong,
+app-root .d-receipt .receipt-footer span {
+  display: block;
+}
+app-root .d-receipt .receipt-footer strong {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+app-root .d-receipt .receipt-footer span {
+  font-size: 10px;
+  margin-top: 2mm;
+}
+
+@media print {
+  body:has(.d-receipt) .screen-only {
+    display: none !important;
+  }
+  body:has(.d-receipt) *:not(.d-receipt):not(.d-receipt *):not(:has(.d-receipt)) {
+    display: none !important;
+  }
+  body:has(.d-receipt) *:has(.d-receipt) {
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+  }
+  app-root .d-receipt {
+    position: static;
+    width: 72mm;
+    max-width: 100%;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    color: #000;
+    background: #fff;
+  }
+  .d-receipt .receipt-items tr,
+  .d-receipt .receipt-totals > div,
+  .d-receipt .receipt-header,
+  .d-receipt .receipt-footer {
+    break-inside: avoid;
+  }
+}
+
+app-root .d-receipt .receipt-record {
+  padding: 2mm 0;
+  border-bottom: 1px dashed #aaa;
+}
+app-root .d-receipt .receipt-record dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1mm 2mm;
+  margin: 1mm 0;
+}
+app-root .d-receipt .receipt-record dd {
+  margin: 0;
+  text-align: end;
+}
+app-root .d-receipt h3 {
+  font: inherit;
+  font-weight: 700;
+  margin: 3mm 0;
+}
+
+app-root .d-receipt dt {
+  color: inherit;
 }

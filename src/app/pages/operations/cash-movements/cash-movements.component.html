@@ -13,14 +13,29 @@
   </div>
   <div class="header-actions">
     <button
-      class="outline-button d-action d-action--secondary "
+      class="outline-button d-action d-action--secondary"
       type="button"
       [disabled]="busy()"
       (click)="loadPage(pagination().current_page)"
-     data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
-  {{ text.refresh }}
-</button>
+      data-button-action="refresh"
+      [attr.aria-label]="text.refresh"
+      title="Actualizar"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" />
+      </svg>
+      {{ text.refresh }}
+    </button>
     <button
       class="primary-button d-action d-action--primary"
       type="button"
@@ -28,8 +43,19 @@
       [disabled]="busy()"
       (click)="openRegisterEditor()"
     >
-  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-
+      <svg
+        class="d-action__leading"
+        viewBox="0 0 24 24"
+        width="20"
+        height="20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
 
       {{ text.openCash }}
     </button>
@@ -124,7 +150,7 @@
             {{ overview.register ? text.closeCash : text.openCash }}
           </button>
         </form>
-        <br>
+        <br />
         <p class="validation" role="alert" *ngIf="registerForm.invalid && registerForm.touched">
           {{ text.invalid }}
         </p>
@@ -169,7 +195,10 @@
           <b>+{{ money(register.opening_amount) }}</b>
         </div>
         <p class="empty-state" *ngIf="!overview.register">{{ text.noCash }}</p>
-        <a class="outline-button view-movements d-action d-action--secondary" routerLink="/admin/cash/movements">
+        <a
+          class="outline-button view-movements d-action d-action--secondary"
+          routerLink="/admin/cash/movements"
+        >
           {{ text.viewMovements }}
         </a>
       </section>
@@ -282,8 +311,19 @@
         [disabled]="busy()"
         (click)="openMovementEditor()"
       >
-  <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-
+        <svg
+          class="d-action__leading"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
 
         {{ text.register }}
       </button>
@@ -462,34 +502,46 @@
 
   <ng-container *ngIf="selectedPrebill() as bill">
     <div class="receipt-actions screen-only">
-      <button class="outline-button d-action d-action--secondary" type="button" (click)="selectedPrebill.set(null)">
+      <button
+        class="outline-button d-action d-action--secondary"
+        type="button"
+        (click)="selectedPrebill.set(null)"
+      >
         {{ text.back }}
       </button>
-      <button class="primary-button d-action d-action--secondary" type="button" (click)="printPrebill()">
+      <button
+        class="primary-button d-action d-action--secondary"
+        type="button"
+        (click)="printPrebill()"
+      >
         {{ text.printPrebill }}
       </button>
     </div>
-    <article class="cash-table receipt">
-      <header class="table-heading">
-        <p class="eyebrow">{{ restaurantName() }}</p>
+    <article class="receipt d-receipt">
+      <header class="receipt-header">
+        <h1>{{ restaurantName() }}</h1>
         <h2>{{ text.prebill }} #{{ bill.id }}</h2>
         <p>{{ text.services[bill.service_type] }} {{ bill.table_number }}</p>
       </header>
-      <table>
+      <table class="receipt-items">
         <thead>
           <tr>
-            <th scope="col">{{ text.products }}</th>
-            <th scope="col" class="numeric-cell">{{ text.unitPrice }}</th>
+            <th scope="col">{{ locale === 'en' ? 'Qty.' : 'Cant.' }}</th>
+            <th scope="col">{{ locale === 'en' ? 'Product' : 'Producto' }}</th>
+            <th scope="col" class="numeric-cell">
+              {{ locale === 'en' ? 'Unit price' : 'P. unit.' }}
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let item of bill.items">
-            <td>{{ item.quantity }} × {{ item.description || text.menuItem }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.description || text.menuItem }}</td>
             <td class="numeric-cell">{{ money(item.unit_price) }}</td>
           </tr>
         </tbody>
       </table>
-      <dl class="register-summary">
+      <dl class="receipt-totals">
         <div>
           <dt>{{ text.subtotal }}</dt>
           <dd>{{ money(bill.subtotal) }}</dd>
@@ -506,12 +558,18 @@
           <dt>{{ text.deliveryFee }}</dt>
           <dd>{{ money(bill.delivery_fee) }}</dd>
         </div>
-        <div class="register-expected">
+        <div class="total">
           <dt>{{ text.totalDue }}</dt>
           <dd>{{ money(bill.total) }}</dd>
         </div>
       </dl>
-      <p class="prebill-note">{{ text.prebillNote }}</p>
+      <footer class="receipt-footer">
+        <p class="prebill-note">{{ text.prebillNote }}</p>
+        <strong>
+          {{ locale === 'en' ? 'Thank you for your visit' : 'Gracias por tu visita' }}
+        </strong>
+        <span>Delishio</span>
+      </footer>
     </article>
   </ng-container>
 </ng-container>
@@ -638,7 +696,11 @@
       >
         {{ text.cancel }}
       </button>
-      <button class="primary-button d-action d-action--primary" type="submit" [disabled]="actionState.busy()">
+      <button
+        class="primary-button d-action d-action--primary"
+        type="submit"
+        [disabled]="actionState.busy()"
+      >
         {{ closing() ? text.closeCash : text.openCash }}
       </button>
     </div>
