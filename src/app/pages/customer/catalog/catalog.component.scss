@@ -650,3 +650,9 @@ dd {
     scroll-snap-align: start;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .cart-shortcut {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}

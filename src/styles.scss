@@ -1345,3 +1345,17 @@ app-shell[data-mode='customer'] {
   outline: 2px solid var(--d-brand);
   outline-offset: 3px;
 }
+
+app-shell[data-mode='customer'] .topbar .session-logout {
+  display: none;
+}
+app-shell[data-mode='customer'] .bottom-navigation .label {
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+@media (max-width: 47.99rem) {
+  app-shell[data-mode='customer'] .topbar .session-logout {
+    display: inline-flex;
+  }
+}

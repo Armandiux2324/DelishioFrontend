@@ -51,7 +51,7 @@
       >
         <svg lucideIcon="menu" [size]="22" aria-hidden="true"></svg>
       </button>
-      <app-session-header [area]="area" [compact]="true" [showLogout]="false" />
+      <app-session-header [area]="area" [compact]="true" [showLogout]="mode === 'customer'" />
     </div>
     <main id="main-content" tabindex="-1">
       <ng-content />
@@ -97,4 +97,13 @@
       </footer>
     }
   </div>
+  @if (mode === 'customer') {
+    <app-navigation
+      class="bottom-navigation"
+      appearance="tabs"
+      [items]="navigation"
+      [english]="english"
+      [label]="english ? 'Customer navigation' : 'Navegación del cliente'"
+    />
+  }
 </div>

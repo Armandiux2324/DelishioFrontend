@@ -235,3 +235,34 @@ main:focus {
     grid-template-columns: 1fr;
   }
 }
+
+.bottom-navigation {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  :host([data-mode='customer']) .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :host([data-mode='customer']) .sidebar,
+  :host([data-mode='customer']) .menu-toggle {
+    display: none;
+  }
+  :host([data-mode='customer']) .workspace {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  .bottom-navigation {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    box-sizing: border-box;
+    min-height: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  .bottom-navigation {
+    display: none;
+  }
+}

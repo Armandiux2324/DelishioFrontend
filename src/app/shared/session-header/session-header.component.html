@@ -1,26 +1,52 @@
 @let english = session.user?.locale === 'en';
-@if (sidebar) {<div class="sidebar-logout"><ng-container [ngTemplateOutlet]="logoutButton" /></div>} @else {
-<header [class.compact]="compact">
-  <div class="brand">
-    @if (!compact) { <strong>Delishio</strong> }
-    <span class="area">{{ area }}</span>
-  </div>
-  <div class="account">
-    <a class="profile-link" routerLink="/profile" [attr.aria-label]="english ? 'My profile' : 'Mi perfil'">
-      <svg lucideIcon="user-round" [size]="18" aria-hidden="true"></svg>
-      <span class="name">{{ (session.session$ | async)?.user?.name }}</span>
-    </a>
-    @if (showLogout) {<ng-container [ngTemplateOutlet]="logoutButton" />}
-  </div>
-</header>
+@if (sidebar) {
+  <div class="sidebar-logout"><ng-container [ngTemplateOutlet]="logoutButton" /></div>
+} @else {
+  <header [class.compact]="compact">
+    <div class="brand">
+      @if (!compact) {
+        <strong>Delishio</strong>
+      }
+      <span class="area">{{ area }}</span>
+    </div>
+    <div class="account">
+      <a
+        class="profile-link"
+        routerLink="/profile"
+        [attr.aria-label]="english ? 'My profile' : 'Mi perfil'"
+      >
+        <svg lucideIcon="user-round" [size]="18" aria-hidden="true"></svg>
+        <span class="name">{{ (session.session$ | async)?.user?.name }}</span>
+      </a>
+      @if (showLogout) {
+        <ng-container [ngTemplateOutlet]="logoutButton" />
+      }
+    </div>
+  </header>
 }
 @if (failed()) {
-  <app-feedback kind="error" [message]="english ? 'Unable to sign out. Try again.' : 'No se pudo cerrar la sesión. Inténtalo de nuevo.'" />
+  <app-feedback
+    kind="error"
+    [message]="
+      english
+        ? 'Unable to sign out. Try again.'
+        : 'No se pudo cerrar la sesión. Inténtalo de nuevo.'
+    "
+  />
 }
 
 <ng-template #logoutButton>
-    <button dButton variant="ghost" type="button" [disabled]="busy()" (click)="logout()" [attr.aria-busy]="busy()" [attr.aria-label]="english ? 'Sign out' : 'Cerrar sesión'" class="d-action d-action--secondary">
-      <svg lucideIcon="log-out" [size]="18" aria-hidden="true"></svg>
-      <span>{{ english ? 'Sign out' : 'Cerrar sesión' }}</span>
-    </button>
+  <button
+    dButton
+    variant="ghost"
+    type="button"
+    [disabled]="busy()"
+    (click)="logout()"
+    [attr.aria-busy]="busy()"
+    [attr.aria-label]="english ? 'Sign out' : 'Cerrar sesión'"
+    class="session-logout d-action d-action--secondary"
+  >
+    <svg lucideIcon="log-out" [size]="18" aria-hidden="true"></svg>
+    <span>{{ english ? 'Sign out' : 'Cerrar sesión' }}</span>
+  </button>
 </ng-template>
