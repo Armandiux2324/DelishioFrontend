@@ -2,95 +2,56 @@
 <a class="skip-link" href="#main-content">
   {{ english ? 'Skip to content' : 'Saltar al contenido' }}
 </a>
-<div
-  class="shell"
-  [class.menu-open]="menuOpen()"
-  [class.customer-shell]="mode === 'customer'"
-  (keydown.escape)="closeMenu()"
->
-  @if (mode === 'admin') {
-    <aside
-      id="workspace-navigation"
-      class="sidebar"
-      [attr.aria-hidden]="!menuOpen()"
-      [attr.inert]="menuOpen() ? null : ''"
-    >
-      <a class="brand" [routerLink]="session.home" aria-label="Delishio">
-        <span class="brand-symbol" aria-hidden="true">D</span>
-        <span class="brand-name">Delishio</span>
+<div class="shell" [class.menu-open]="menuOpen()" (keydown.escape)="closeMenu()">
+  <aside
+    id="workspace-navigation"
+    class="sidebar"
+    [attr.aria-hidden]="!menuOpen()"
+    [attr.inert]="menuOpen() ? null : ''"
+  >
+    <a class="brand" [routerLink]="session.home" aria-label="Delishio">
+      <span class="brand-symbol" aria-hidden="true">D</span>
+      <span class="brand-name">Delishio</span>
+    </a>
+    <p class="nav-caption">{{ english ? 'WORKSPACE' : 'ESPACIO DE TRABAJO' }}</p>
+    <app-navigation
+      appearance="drawer"
+      [items]="navigation"
+      [english]="english"
+      [label]="english ? 'Main navigation' : 'Navegación principal'"
+    />
+    @if (mode === 'customer') {
+      <a class="customer-qr-link" routerLink="/cliente/points">
+        <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
+        {{ english ? 'My member QR' : 'Mi QR de puntos' }}
       </a>
-      <p class="nav-caption">{{ english ? 'WORKSPACE' : 'ESPACIO DE TRABAJO' }}</p>
-      <app-navigation
-        appearance="drawer"
-        [items]="navigation"
-        [english]="english"
-        [label]="english ? 'Main navigation' : 'Navegación principal'"
-      />
-      <app-session-header [area]="area" [sidebar]="true" />
-    </aside>
-  }
-  @if (mode === 'customer') {
-    <aside class="customer-sidebar">
-      <a class="brand" [routerLink]="session.home" aria-label="Delishio">
-        <span class="brand-symbol" aria-hidden="true">D</span>
-        <span class="brand-name">Delishio</span>
-      </a>
-      <p class="nav-caption">{{ english ? 'YOUR SPACE' : 'TU ESPACIO' }}</p>
-      <app-navigation
-        appearance="sidebar"
-        [items]="navigation"
-        [english]="english"
-        [label]="english ? 'Customer navigation' : 'Navegación del cliente'"
-      />
-      <div class="customer-sidebar-footer">
-        <a class="customer-qr-link" routerLink="/cliente/points">
-          <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
-          {{ english ? 'My member QR' : 'Mi QR de puntos' }}
-        </a>
-        <app-session-header [compact]="true" area="" />
-      </div>
-    </aside>
-  }
+    }
+    <app-session-header [area]="area" [sidebar]="true" />
+  </aside>
   <div class="workspace">
     <div class="topbar">
-      @if (mode === 'admin') {
-        <button
-          dButton
-          variant="ghost"
-          class="menu-toggle d-action d-action--secondary d-action--icon d-control-icon"
-          #menuToggle
-          type="button"
-          [attr.aria-label]="
-            menuOpen()
-              ? english
-                ? 'Close navigation'
-                : 'Cerrar navegación'
-              : english
-                ? 'Open navigation'
-                : 'Abrir navegación'
-          "
-          aria-controls="workspace-navigation"
-          [attr.aria-expanded]="menuOpen()"
-          (click)="menuOpen.set(!menuOpen())"
-        >
-          <svg lucideIcon="menu" [size]="22" aria-hidden="true"></svg>
-        </button>
-      } @else {
-        <a class="brand customer-brand" [routerLink]="session.home" aria-label="Delishio">
-          <span class="brand-symbol" aria-hidden="true">D</span>
-          <span class="brand-name">Delishio</span>
-        </a>
-      }
-      @if (mode === 'customer') {
-        <a
-          class="customer-qr-shortcut d-action d-action--secondary d-action--icon"
-          routerLink="/cliente/points"
-          [attr.aria-label]="english ? 'My member QR' : 'Mi QR de puntos'"
-        >
-          <svg lucideIcon="qr-code" [size]="20" aria-hidden="true"></svg>
-        </a>
-      }
-      <app-session-header [area]="area" [compact]="true" [showLogout]="mode !== 'admin'" />
+      <button
+        dButton
+        variant="ghost"
+        class="menu-toggle d-action d-action--secondary d-action--icon d-control-icon"
+        #menuToggle
+        type="button"
+        [attr.aria-label]="
+          menuOpen()
+            ? english
+              ? 'Close navigation'
+              : 'Cerrar navegación'
+            : english
+              ? 'Open navigation'
+              : 'Abrir navegación'
+        "
+        aria-controls="workspace-navigation"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(!menuOpen())"
+      >
+        <svg lucideIcon="menu" [size]="22" aria-hidden="true"></svg>
+      </button>
+      <app-session-header [area]="area" [compact]="true" [showLogout]="false" />
     </div>
     <main id="main-content" tabindex="-1">
       <ng-content />
@@ -136,13 +97,4 @@
       </footer>
     }
   </div>
-  @if (mode === 'customer') {
-    <app-navigation
-      class="bottom-navigation"
-      appearance="tabs"
-      [items]="navigation"
-      [english]="english"
-      [label]="english ? 'Customer navigation' : 'Navegación del cliente'"
-    />
-  }
 </div>

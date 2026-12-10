@@ -212,9 +212,12 @@ dd {
   min-width: 0;
 }
 .restaurant-art {
+  position: relative;
+  width: 100%;
+  height: 12rem;
+  flex-shrink: 0;
   display: grid;
   place-items: center;
-  aspect-ratio: 16/9;
   background: var(--d-neutral-soft);
   color: var(--d-muted);
   overflow: hidden;
@@ -225,6 +228,8 @@ dd {
   opacity: 0.5;
 }
 .restaurant-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -289,7 +294,11 @@ dd {
   margin-bottom: 2.5rem;
 }
 .restaurant-cover-art {
-  min-height: 20rem;
+  position: relative;
+  width: 100%;
+  height: 20rem;
+  min-width: 0;
+  align-self: start;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -299,6 +308,8 @@ dd {
   font-size: 5rem;
 }
 .restaurant-cover-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -515,8 +526,7 @@ dd {
     grid-template-columns: 1fr;
   }
   .restaurant-cover-art {
-    min-height: 16rem;
-    max-height: 24rem;
+    height: 16rem;
   }
 }
 @media (max-width: 60rem) {
@@ -532,7 +542,7 @@ dd {
   .cart-shortcut {
     display: inline-flex;
     position: fixed;
-    bottom: 5.25rem;
+    bottom: 1.25rem;
     left: 50%;
     transform: translateX(-50%);
     width: min(22rem, calc(100% - 2rem));

@@ -1101,22 +1101,6 @@ app-root app-dialog.d-side-panel dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 
-// Perfil del cliente accesible desde el avatar sin agregar otra sección principal.
-app-shell[data-mode='customer'] app-session-header .profile-link {
-  border-radius: 999px;
-  background: var(--d-brand-soft);
-  color: var(--d-brand);
-  padding: .5rem .75rem;
-}
-
-app-shell[data-mode='customer'] app-session-header header.compact { padding: 0; justify-content: flex-end; }
-app-shell[data-mode='customer'] app-session-header header.compact .brand { display: none; }
-app-shell[data-mode='customer'] app-session-header .account { gap: .5rem; flex-wrap: nowrap; }
-@media(max-width:40rem) {
-  app-shell[data-mode='customer'] app-session-header .account button span { display: none; }
-  app-shell[data-mode='customer'] app-session-header .profile-link { min-height: 2rem; padding: .375rem; }
-}
-
 // Componentes visuales compartidos del cliente, aislados de los demás roles.
 :where(app-customer-catalog, app-customer-orders, app-customer-points) {
   display: block;
@@ -1302,7 +1286,7 @@ app-shell[data-mode='customer'] app-session-header .account { gap: .5rem; flex-w
   }
 }
 app-shell[data-mode='customer'] {
-  .d-action {
+  main .d-action {
     border-radius: 999px;
     min-height: 2.75rem;
   }
@@ -1319,20 +1303,7 @@ app-shell[data-mode='customer'] {
     border-radius: 1rem;
     box-shadow: 0 1px 2px #0000000d;
   }
-  .customer-sidebar-footer app-session-header header {
-    align-items: start;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-  .customer-sidebar-footer app-session-header .brand:empty {
-    display: none;
-  }
-  .customer-sidebar-footer app-session-header .account {
-    flex-wrap: wrap;
-  }
 }
-
-app-shell[data-mode='customer'] .bottom-navigation .label {font-size:.75rem;white-space:nowrap;overflow-wrap:normal;}
 
 // Controles compartidos para formularios y filtros segmentados.
 .d-form-stack {

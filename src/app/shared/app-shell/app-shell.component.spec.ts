@@ -63,12 +63,25 @@ describe('Collapsible workspace navigation', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(toggle);
   });
-  it('keeps customer navigation without an admin menu', () => {
+  it('uses the same collapsible navigation and account layout for customers', () => {
     fixture.componentRef.setInput('mode', 'customer');
     fixture.detectChanges();
-    expect(view.querySelector('.menu-toggle')).toBeNull();
-    expect(view.querySelector('aside.sidebar')).toBeNull();
-    expect(view.querySelector('.customer-sidebar app-navigation')).not.toBeNull();
-    expect(view.querySelector('.bottom-navigation')).not.toBeNull();
+    const toggle = view.querySelector<HTMLButtonElement>('.menu-toggle')!,
+      sidebar = view.querySelector<HTMLElement>('aside.sidebar')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(sidebar.hasAttribute('inert')).toBeTrue();
+    expect(view.querySelector('.customer-sidebar')).toBeNull();
+    expect(view.querySelector('.bottom-navigation')).toBeNull();
+    expect(view.querySelector('.topbar .profile-link')).not.toBeNull();
+    expect(view.querySelector('.sidebar .sidebar-logout')).not.toBeNull();
+    expect(view.querySelector('.topbar button[aria-label="Cerrar sesión"]')).toBeNull();
+    toggle.click();
+    fixture.detectChanges();
+    expect(sidebar.hasAttribute('inert')).toBeFalse();
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    sidebar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
   });
 });
