@@ -18,6 +18,9 @@ main {
   margin-bottom: 1.5rem;
 }
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
   color: var(--d-ink);
   text-decoration: none;
 }

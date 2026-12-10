@@ -62,26 +62,13 @@ p {
 }
 
 .logo-mark {
-  display: grid;
-  place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 0.7rem;
-  color: #fff;
-  background: linear-gradient(145deg, #ff8a33, var(--brand));
-  box-shadow: 0 6px 16px rgb(255 107 0 / 25%);
-
-  &.large {
-    width: 3.25rem;
-    height: 3.25rem;
-    margin: 0 auto 1.25rem;
-    border-radius: 1rem;
-
-    .icon {
-      width: 1.5rem;
-      height: 1.5rem;
-    }
-  }
+}
+.logo-mark.large {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin: 0 auto 1.25rem;
 }
 
 /* Panel de marca */

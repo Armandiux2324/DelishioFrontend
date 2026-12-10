@@ -67,14 +67,8 @@
   border-radius: 0.5rem;
 }
 .brand-symbol {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
   width: 2.125rem;
   height: 2.125rem;
-  border-radius: 0.625rem;
-  background: var(--d-brand);
-  color: var(--d-panel);
 }
 
 .nav-caption {

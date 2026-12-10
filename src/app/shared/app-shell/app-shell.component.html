@@ -10,7 +10,13 @@
     [attr.inert]="menuOpen() ? null : ''"
   >
     <a class="brand" [routerLink]="session.home" aria-label="Delishio">
-      <span class="brand-symbol" aria-hidden="true">D</span>
+      <img
+        class="brand-symbol d-system-logo"
+        src="icons/icon-192.png"
+        width="34"
+        height="34"
+        alt=""
+      />
       <span class="brand-name">Delishio</span>
     </a>
     <p class="nav-caption">{{ english ? 'WORKSPACE' : 'ESPACIO DE TRABAJO' }}</p>

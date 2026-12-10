@@ -123,7 +123,7 @@ describe('LoginComponent', () => {
     login();
     expect(api.login).toHaveBeenCalledOnceWith('mesero', 'secret', 'es');
     expect(session.user).toEqual(waiter.user);
-    expect(navigate).toHaveBeenCalledOnceWith('/mesero');
+    expect(navigate).toHaveBeenCalledOnceWith('/mesero/orders');
     expect(view.querySelector<HTMLInputElement>('input[name="password"]')?.value).toBe('');
   }));
 
@@ -137,7 +137,7 @@ describe('LoginComponent', () => {
     fixture.detectChanges();
     submit();
     expect(api.verifyTwoFactor).toHaveBeenCalledOnceWith('challenge', '012345', 'es');
-    expect(navigate).toHaveBeenCalledWith('/mesero');
+    expect(navigate).toHaveBeenCalledWith('/mesero/orders');
   }));
 
   it('shows invalid credentials without storing a session', fakeAsync(() => {
