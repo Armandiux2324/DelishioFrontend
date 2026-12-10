@@ -181,6 +181,8 @@ describe('Waiter preparation polling RFM004', () => {
     'does not overlap a slow background request',
     polling(() => {
       detail();
+      const ticket = fixture.nativeElement.querySelector('.ticket-panel') as HTMLElement;
+      const top = ticket.getBoundingClientRect().top;
       let finish!: (value: never) => void;
       api.getWaiterOrder.and.returnValue(new Promise((resolve) => (finish = resolve)));
       tick(5000);
@@ -189,6 +191,9 @@ describe('Waiter preparation polling RFM004', () => {
       expect(component['pollState'].busy()).toBeTrue();
       fixture.detectChanges();
       expect(component['controlsBusy']()).toBeFalse();
+      expect(fixture.nativeElement.textContent).not.toContain('Cargando…');
+      expect(ticket.getBoundingClientRect().top).toBe(top);
+      expect(fixture.nativeElement.querySelector('.ticket-panel')).toBe(ticket);
       expect(
         fixture.nativeElement.querySelector('button[data-button-action="refresh"]').disabled,
       ).toBeFalse();

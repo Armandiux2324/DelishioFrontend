@@ -64,7 +64,7 @@
   <p class="notice" role="status">{{ notice() }}</p>
 }
 <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
-<app-form-feedback [state]="pollState" [english]="locale === 'en'" />
+<app-form-feedback [showLoading]="false" [state]="pollState" [english]="locale === 'en'" />
 @if (showOrders()) {
   <app-panel>
     @if (orders().length) {

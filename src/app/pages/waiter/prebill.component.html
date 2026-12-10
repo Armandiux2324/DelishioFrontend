@@ -1,58 +1,182 @@
 <main class="layout" [attr.lang]="language()" [attr.aria-busy]="busy()">
   @let text = t();
   @let bill = receipt();
-  @if (busy()) { <p class="notice screen-only" role="status">{{ text.working }}</p> }
-  @if (error()) { <p class="notice error screen-only" role="alert">{{ error() }}</p> }
+  @if (busy()) {
+    <p class="notice screen-only" role="status">{{ text.working }}</p>
+  }
+  @if (error()) {
+    <p class="notice error screen-only" role="alert">{{ error() }}</p>
+  }
 
   @if (bill) {
-    <article class="card receipt" aria-labelledby="prebill-title">
-      <p class="eyebrow">{{ restaurantName() }}</p>
-      <h1 id="prebill-title">{{ text.prebill }}</h1>
-      <p class="order-label">{{ text.order }} #{{ bill.order.id }} · {{ text[bill.order.service_type] }}
-        @if (bill.order.table_number) { · {{ text.table }} {{ bill.order.table_number }} }
-      </p>
-      <dl>
-        <div><dt>{{ text.subtotal }}</dt><dd>{{ money(bill.quote.subtotal, bill.quote.currency) }}</dd></div>
-        <div><dt>{{ text.discounts }}</dt><dd>{{ money(bill.quote.discount_total, bill.quote.currency) }}</dd></div>
-        <div><dt>{{ text.taxes }}</dt><dd>{{ money(bill.quote.tax_total, bill.quote.currency) }}</dd></div>
+    <article class="receipt" aria-labelledby="prebill-title">
+      <header class="receipt-header">
+        <h1>{{ restaurantName() }}</h1>
+        <h2 id="prebill-title">{{ text.prebill }}</h2>
+        <p>{{ text.order }} #{{ bill.order.id }}</p>
+        <p>
+          {{ text[bill.order.service_type] }}
+          @if (bill.order.table_number) {
+            · {{ text.table }} {{ bill.order.table_number }}
+          }
+        </p>
+        <p>
+          {{ text.date }}:
+          <time [attr.datetime]="bill.generatedAt.toISOString()">
+            {{ bill.generatedAt | date: 'dd/MM/yyyy HH:mm' : undefined : language() }}
+          </time>
+        </p>
+        <p>{{ text.attended }}: {{ bill.waiter }}</p>
+      </header>
+      <table class="receipt-items">
+        <caption class="d-visually-hidden">{{ text.product }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ text.quantity }}</th>
+            <th scope="col">{{ text.product }}</th>
+            <th scope="col">{{ text.unit }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of bill.order.items; track item.id) {
+            @if (!item.cancelled) {
+              <tr>
+                <td>{{ item.quantity }}</td>
+                <td>
+                  {{ item.menu_item?.name ?? text.product + ' #' + item.menu_item_id }}
+                  @if (item.modifiers) {
+                    <small>{{ item.modifiers }}</small>
+                  }
+                </td>
+                <td>{{ money(item.unit_price, bill.quote.currency) }}</td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+      <dl class="receipt-totals">
+        <div>
+          <dt>{{ text.subtotal }}</dt>
+          <dd>{{ money(bill.quote.subtotal, bill.quote.currency) }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.discounts }}</dt>
+          <dd>{{ money(bill.quote.discount_total, bill.quote.currency) }}</dd>
+        </div>
+        <div>
+          <dt>{{ text.taxes }}</dt>
+          <dd>{{ money(bill.quote.tax_total, bill.quote.currency) }}</dd>
+        </div>
         @if (bill.order.service_type === 'delivery' && bill.order.delivery_fee !== null) {
-          <div><dt>{{ text.shipping }}</dt><dd>{{ money(bill.order.delivery_fee, bill.quote.currency) }}</dd></div>
+          <div>
+            <dt>{{ text.shipping }}</dt>
+            <dd>{{ money(bill.order.delivery_fee, bill.quote.currency) }}</dd>
+          </div>
         }
-        <div class="total"><dt>{{ text.total }}</dt><dd>{{ money(bill.quote.total, bill.quote.currency) }}</dd></div>
+        <div class="total">
+          <dt>{{ text.total }}</dt>
+          <dd>{{ money(bill.quote.total, bill.quote.currency) }}</dd>
+        </div>
       </dl>
+      <footer class="receipt-footer">
+        <p>{{ text.unpaid }}</p>
+        <strong>{{ text.thanks }}</strong>
+        <span>Delishio</span>
+      </footer>
     </article>
     <nav class="actions screen-only">
-      <button type="button" (click)="print()" [disabled]="busy()" class="d-action d-action--secondary">{{ text.print }}</button>
-      <button type="button" class="secondary d-action d-action--secondary" (click)="backToOrders()" [disabled]="busy()">{{ text.backToOrders }}</button>
+      <button
+        type="button"
+        (click)="print()"
+        [disabled]="busy()"
+        class="d-action d-action--secondary"
+      >
+        {{ text.print }}
+      </button>
+      <button
+        type="button"
+        class="secondary d-action d-action--secondary"
+        (click)="backToOrders()"
+        [disabled]="busy()"
+      >
+        {{ text.backToOrders }}
+      </button>
     </nav>
   } @else {
     <section class="card screen-only" aria-labelledby="orders-title">
       <div class="section-header">
         <h1 id="orders-title">{{ text.orders }}</h1>
-        <button type="button" class="secondary d-action d-action--secondary " (click)="showPage(page())" [disabled]="busy()" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
-  {{ text.refresh }}
-</button>
+        <button
+          type="button"
+          class="secondary d-action d-action--secondary"
+          (click)="showPage(page())"
+          [disabled]="busy()"
+          data-button-action="refresh"
+          [attr.aria-label]="text.refresh"
+          title="Actualizar"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9" />
+          </svg>
+          {{ text.refresh }}
+        </button>
       </div>
       <ul class="orders">
         @for (order of orders(); track order.id) {
           <li>
-            <div><strong>{{ text.order }} #{{ order.id }}</strong>
-              <span>{{ text[order.service_type] }}
-                @if (order.table_number) { · {{ text.table }} {{ order.table_number }} }
+            <div>
+              <strong>{{ text.order }} #{{ order.id }}</strong>
+              <span>
+                {{ text[order.service_type] }}
+                @if (order.table_number) {
+                  · {{ text.table }} {{ order.table_number }}
+                }
               </span>
             </div>
-            <button type="button" (click)="generate(order)" [disabled]="busy()" class="d-action d-action--primary">{{ text.generate }}</button>
+            <button
+              type="button"
+              (click)="generate(order)"
+              [disabled]="busy()"
+              class="d-action d-action--primary"
+            >
+              {{ text.generate }}
+            </button>
           </li>
         } @empty {
-          @if (!busy() && !error()) { <li>{{ text.empty }}</li> }
+          @if (!busy() && !error()) {
+            <li>{{ text.empty }}</li>
+          }
         }
       </ul>
       @if (lastPage() > 1) {
         <nav class="pager">
-          <button type="button" class="secondary d-action d-action--secondary" (click)="showPage(page() - 1)" [disabled]="busy() || page() <= 1">{{ text.previous }}</button>
+          <button
+            type="button"
+            class="secondary d-action d-action--secondary"
+            (click)="showPage(page() - 1)"
+            [disabled]="busy() || page() <= 1"
+          >
+            {{ text.previous }}
+          </button>
           <span>{{ text.page }} {{ page() }} / {{ lastPage() }}</span>
-          <button type="button" class="secondary d-action d-action--secondary" (click)="showPage(page() + 1)" [disabled]="busy() || page() >= lastPage()">{{ text.next }}</button>
+          <button
+            type="button"
+            class="secondary d-action d-action--secondary"
+            (click)="showPage(page() + 1)"
+            [disabled]="busy() || page() >= lastPage()"
+          >
+            {{ text.next }}
+          </button>
         </nav>
       }
     </section>
