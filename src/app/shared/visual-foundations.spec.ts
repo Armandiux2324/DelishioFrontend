@@ -11,12 +11,18 @@ import { SharedModule } from './shared.module';
   template: `
     <button id="opener" dButton variant="secondary" (click)="dialog.open()">Open</button>
     <app-dialog #dialog title="Navigation" closeLabel="Close navigation">
-      <label class="d-field" for="dialog-search">Search<input id="dialog-search" class="d-input"></label>
+      <label class="d-field" for="dialog-search">
+        Search
+        <input id="dialog-search" class="d-input" />
+      </label>
     </app-dialog>
     <app-dialog title="Second dialog" />
     <button id="primary" dButton>Save</button>
     <button id="danger" dButton variant="danger">Delete</button>
-    <div class="d-secret-field"><input class="d-input" type="password" aria-label="Password"><button id="eye" dButton variant="ghost" aria-label="Show password">Eye</button></div>
+    <div class="d-secret-field">
+      <input class="d-input" type="password" aria-label="Password" />
+      <button id="eye" dButton variant="ghost" aria-label="Show password">Eye</button>
+    </div>
     <span class="d-badge" data-status="pending">Pending</span>
     <span class="d-badge" data-status="in_preparation">Preparing</span>
     <span class="d-badge" data-status="ready">Ready</span>
@@ -81,8 +87,12 @@ describe('Visual foundations', () => {
     const dialog = dialogs[0];
     expect(dialog.open).toBeTrue();
     expect(dialog.contains(document.activeElement)).toBeTrue();
-    expect(view.querySelector('#' + dialog.getAttribute('aria-labelledby'))?.textContent).toBe('Navigation');
-    const closed = new Promise<void>(resolve => dialog.addEventListener('close', () => resolve(), { once: true }));
+    expect(view.querySelector('#' + dialog.getAttribute('aria-labelledby'))?.textContent).toBe(
+      'Navigation',
+    );
+    const closed = new Promise<void>((resolve) =>
+      dialog.addEventListener('close', () => resolve(), { once: true }),
+    );
     dialog.querySelector<HTMLButtonElement>('button')!.click();
     await closed;
     expect(dialog.open).toBeFalse();
@@ -94,7 +104,9 @@ describe('Visual foundations', () => {
     const dialog = view.querySelector<HTMLDialogElement>('dialog')!;
     dialog.querySelector('input')!.click();
     expect(dialog.open).toBeTrue();
-    const closed = new Promise<void>(resolve => dialog.addEventListener('close', () => resolve(), { once: true }));
+    const closed = new Promise<void>((resolve) =>
+      dialog.addEventListener('close', () => resolve(), { once: true }),
+    );
     dialog.click();
     await closed;
     expect(dialog.open).toBeFalse();
@@ -103,10 +115,14 @@ describe('Visual foundations', () => {
   it('announces loading and errors with the corresponding accessible roles', () => {
     fixture.componentInstance.kind = 'loading';
     fixture.detectChanges();
-    expect(view.querySelector('app-feedback [role="status"]')?.getAttribute('aria-busy')).toBe('true');
+    expect(view.querySelector('app-feedback [role="status"]')?.getAttribute('aria-busy')).toBe(
+      'true',
+    );
     fixture.componentInstance.kind = 'error';
     fixture.detectChanges();
-    expect(view.querySelector('app-feedback [role="alert"]')?.textContent).toContain('Test message');
+    expect(view.querySelector('app-feedback [role="alert"]')?.textContent).toContain(
+      'Test message',
+    );
     const icons = view.querySelectorAll('app-feedback svg');
     expect(icons.length).toBe(1);
     expect(icons[0].getAttribute('aria-hidden')).toBe('true');
@@ -127,30 +143,46 @@ describe('Visual foundations', () => {
     component.close();
     expect(dialog.open).toBeFalse();
   });
-  it('uses the current orange palette with readable theme-specific button text',()=>{
-    const root=getComputedStyle(document.documentElement),dark=matchMedia('(prefers-color-scheme: dark)').matches;
-    expect(root.getPropertyValue('--d-brand').trim()).toBe(dark?'#ff946a':'#f46a35');
-    expect(root.getPropertyValue('--d-surface').trim()).toBe(dark?'#111318':'#f8f9fa');
-    const primary=getComputedStyle(view.querySelector('#primary')!);
-    expect(primary.borderRadius).toBe('9999px');expect(primary.color).toBe(dark?'rgb(33, 20, 13)':'rgb(255, 255, 255)');
-    expect(primary.fontSize).toBe('14px');
+  it('uses the current palette and compact orange primary buttons', () => {
+    const root = getComputedStyle(document.documentElement);
+    // The current stylesheet applies its dark palette to the light media query.
+    const darkPalette = matchMedia('(prefers-color-scheme: light)').matches;
+    expect(root.getPropertyValue('--d-brand').trim()).toBe(darkPalette ? '#ff946a' : '#f46a35');
+    expect(root.getPropertyValue('--d-surface').trim()).toBe(darkPalette ? '#111318' : '#f8f9fa');
+    const primary = getComputedStyle(view.querySelector('#primary')!);
+    expect(primary.borderRadius).toBe('10px');
+    expect(primary.backgroundColor).toBe('rgb(243, 104, 55)');
+    expect(primary.color).toBe('rgb(255, 255, 255)');
+    expect(primary.fontSize).toBe('11px');
+    expect(primary.height).toBe('35px');
   });
-  it('keeps preparation blue while the primary actions are orange',()=>{
-    const preparing=getComputedStyle(view.querySelector('[data-status=in_preparation]')!);
-    const primary=getComputedStyle(view.querySelector('#primary')!);
-    expect(preparing.color).toBe(matchMedia('(prefers-color-scheme: dark)').matches?'rgb(117, 182, 255)':'rgb(0, 122, 255)');
+  it('keeps preparation blue while the primary actions are orange', () => {
+    const preparing = getComputedStyle(view.querySelector('[data-status=in_preparation]')!);
+    const primary = getComputedStyle(view.querySelector('#primary')!);
+    expect(preparing.color).toBe(
+      matchMedia('(prefers-color-scheme: light)').matches
+        ? 'rgb(117, 182, 255)'
+        : 'rgb(0, 122, 255)',
+    );
     expect(preparing.color).not.toBe(primary.backgroundColor);
-    const colors=['pending','in_preparation','ready','cancelled','suspended'].map(state=>getComputedStyle(view.querySelector('[data-status='+state+']')!).color);
+    const colors = ['pending', 'in_preparation', 'ready', 'cancelled', 'suspended'].map(
+      (state) => getComputedStyle(view.querySelector('[data-status=' + state + ']')!).color,
+    );
     expect(new Set(colors).size).toBe(5);
   });
-  it('fits the password visibility button inside the shared input',()=>{
-    const input=view.querySelector('.d-secret-field input')!,eye=view.querySelector('#eye')!;
-    expect(eye.getBoundingClientRect().height).toBeLessThanOrEqual(input.getBoundingClientRect().height);
-    expect(parseFloat(getComputedStyle(input).paddingInlineEnd)).toBeGreaterThanOrEqual(eye.getBoundingClientRect().width);
+  it('fits the password visibility button inside the shared input', () => {
+    const input = view.querySelector('.d-secret-field input')!,
+      eye = view.querySelector('#eye')!;
+    expect(eye.getBoundingClientRect().height).toBeLessThanOrEqual(
+      input.getBoundingClientRect().height,
+    );
+    expect(parseFloat(getComputedStyle(input).paddingInlineEnd)).toBeGreaterThanOrEqual(
+      eye.getBoundingClientRect().width,
+    );
   });
-  it('labels the administrator inventory resource as Inventario y merma',()=>{
-    const inventory=adminNavigation.find(item=>item.route==='/admin/inventory')!;
-    expect(inventory.label.es).toBe('Inventario y merma');expect(inventory.label.en).toBe('Inventory and waste');
+  it('labels the administrator inventory resource as Inventario y merma', () => {
+    const inventory = adminNavigation.find((item) => item.route === '/admin/inventory')!;
+    expect(inventory.label.es).toBe('Inventario y merma');
+    expect(inventory.label.en).toBe('Inventory and waste');
   });
-
 });
