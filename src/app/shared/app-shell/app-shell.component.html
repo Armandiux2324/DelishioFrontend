@@ -60,6 +60,17 @@
       <app-session-header [area]="area" [compact]="true" [showLogout]="mode === 'customer'" />
     </div>
     <main id="main-content" tabindex="-1">
+      @if (sectionGuide(); as guide) {
+        @for (current of [guide]; track current.key + current.english) {
+          <div class="section-tutorial screen-only">
+            <app-guided-tour
+              [storageKey]="current.key"
+              [steps]="current.steps"
+              [english]="current.english"
+            />
+          </div>
+        }
+      }
       <ng-content />
     </main>
     @if (mode === 'customer') {

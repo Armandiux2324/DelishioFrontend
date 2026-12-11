@@ -67,7 +67,7 @@ export class GuidedTourComponent implements OnInit, OnDestroy {
     if (this.dialog.nativeElement.open) this.dialog.nativeElement.close();
   }
   protected start(): void {
-    if (!this.steps.length || this.active()) return;
+    if (!this.steps.length || this.active() || document.querySelector('dialog[open]')) return;
     this.opener = document.activeElement as HTMLElement | null;
     if (this.completed()) this.index.set(0);
     this.completed.set(false);
@@ -143,7 +143,8 @@ export class GuidedTourComponent implements OnInit, OnDestroy {
       const bounds = document
         .querySelector(this.steps[this.index()].target)
         ?.getBoundingClientRect();
-      if (!bounds) {
+      if (!bounds || bounds.width === 0 || bounds.height === 0) {
+        this.cardAtTop.set(false);
         this.rect.set(null);
         return;
       }

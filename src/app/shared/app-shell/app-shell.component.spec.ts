@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { NavigationEnd, provideRouter, Router } from '@angular/router';
 import { AppShellComponent } from './app-shell.component';
 import { SharedModule } from '../shared.module';
 import { SessionService } from '../../services/session.service';
@@ -83,5 +83,33 @@ describe('Collapsible workspace navigation', () => {
     fixture.detectChanges();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     if (getComputedStyle(toggle).display !== 'none') expect(document.activeElement).toBe(toggle);
+  });
+  it('replaces the guide on route changes and keeps role/user keys separate', () => {
+    const router = TestBed.inject(Router);
+    const navigate = (url: string) => {
+      (router.events as unknown as { next(event: NavigationEnd): void }).next(
+        new NavigationEnd(1, url, url),
+      );
+      fixture.detectChanges();
+    };
+    session.start({
+      access_token: 'admin',
+      user: {
+        id: 12,
+        name: 'Admin',
+        user_type: 'employee',
+        locale: 'es',
+        employee: { role: 'admin' },
+      },
+    });
+    navigate('/admin/cash/registers');
+    const guide = fixture.componentInstance['sectionGuide']()!;
+    expect(guide.key).toBe('delishio.tour.admin.cash.v1.12');
+    const instance = view.querySelector('app-guided-tour');
+    navigate('/admin/cash/movements');
+    expect(view.querySelector('app-guided-tour')).not.toBe(instance);
+    expect(fixture.componentInstance['sectionGuide']()!.id).toBe('movements');
+    navigate('/admin');
+    expect(view.querySelector('app-guided-tour')).toBeNull();
   });
 });

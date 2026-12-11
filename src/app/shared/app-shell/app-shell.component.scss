@@ -260,3 +260,10 @@ main:focus {
     display: none;
   }
 }
+
+.section-tutorial {
+  margin-bottom: var(--d-space-4);
+}
+.section-tutorial app-guided-tour {
+  margin-top: 0;
+}
