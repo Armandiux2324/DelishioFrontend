@@ -1,3 +1,4 @@
+import { AssistantConversation } from './assistant.models';
 import { StripeConnection } from './stripe-connection.models';
 import { ReturnableOrderItem, OrderItemReturnInput, OrderItemReturn, OrderItemReturnPage } from './order-item-return.models';
 import {AdminReportKind,AdminReportFilter,AdminReportData} from './admin-reports.models';
@@ -291,6 +292,12 @@ export class ApiService {
     );
   }
 
+  assistantConversations(){return this.client.get<{data:AssistantConversation[]}>('/admin/assistant/conversations',this.auth());}
+  createAssistantConversation(){return this.client.post<{data:AssistantConversation}>('/admin/assistant/conversations',{},this.auth());}
+  assistantConversation(id:number){return this.client.get<{data:AssistantConversation}>('/admin/assistant/conversations/'+id,this.auth());}
+  deleteAssistantConversation(id:number){return this.client.delete('/admin/assistant/conversations/'+id,this.auth());}
+  askAssistant(id:number,requestId:string,message:string,signal:AbortSignal){return this.client.post<{data:AssistantConversation}>('/admin/assistant/conversations/'+id+'/messages',{request_id:requestId,message},{...this.auth(),signal,timeout:250000});}
+  cancelAssistant(id:number,requestId:string){return this.client.post('/admin/assistant/conversations/'+id+'/cancel',{request_id:requestId},this.auth());}
   private auth(): AxiosRequestConfig {
     return { headers: { Authorization: 'Bearer ' + this.session.token } };
   }

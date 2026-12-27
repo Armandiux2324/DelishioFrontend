@@ -4,6 +4,32 @@ interface SectionDefinition {
   steps: readonly (readonly [string, string, string, string, string])[];
 }
 const sections: Record<string, SectionDefinition> = {
+  assistant: {
+    root: 'app-report-assistant',
+    steps: [
+      [
+        '.assistant-heading',
+        'Consultar tu restaurante',
+        'Ask about your restaurant',
+        'Pregunta por datos del restaurante o cómo usar Delishio. Indica periodo, filtros y agrupaciones; si falta información, el asistente pedirá aclaraciones.',
+        'Ask about restaurant data or how to use Delishio. Include dates, filters and groups; the assistant asks for clarification when needed.',
+      ],
+      [
+        '.assistant-composer',
+        'Conversar y comparar',
+        'Converse and compare',
+        'Escribe una pregunta y envíala. Puedes continuar con compáralo con el mes anterior o muéstralo como tabla. Puedes cancelar una respuesta mientras se prepara.',
+        'Write and send a question. Follow up with compare with last month or show a table. You can cancel a response while it is being prepared.',
+      ],
+      [
+        '.assistant-chat',
+        'Revisar los resultados',
+        'Review results',
+        'Consulta fechas, moneda, bases de cálculo y límites. Cambia la visualización o exporta la tabla a CSV. Las conversaciones se guardan por usuario y restaurante.',
+        'Review dates, currency, calculation bases and limits. Change the visualization or export the table to CSV. Conversations are saved per user and restaurant.',
+      ],
+    ],
+  },
   restaurants: {
     root: 'app-restaurants',
     steps: [
@@ -639,7 +665,9 @@ export function sectionTour(
   if (path === '/profile' && role) id = 'profile';
   else if (role === 'super_admin' && path === '/super-admin') id = 'restaurants';
   else if (role === 'admin' && path.startsWith('/admin/')) {
-    if (/^\/admin\/menu\/(super-categories|categories|tax-classes)$/.test(path)) id = 'catalog';
+    if (path === '/admin/reports') id = 'assistant';
+    else if (/^\/admin\/menu\/(super-categories|categories|tax-classes)$/.test(path))
+      id = 'catalog';
     else if (path === '/admin/menu/products') id = 'menu';
     else if (path === '/admin/menu/audit' || path.startsWith('/admin/reports/'))
       return reportTour(path, english);

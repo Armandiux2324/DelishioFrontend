@@ -1,0 +1,404 @@
+<header class="assistant-heading">
+  <div>
+    <p class="eyebrow">DELISHIO</p>
+    <h1>{{ english ? 'Reports assistant' : 'Asistente de reportes' }}</h1>
+    <p>
+      {{
+        english
+          ? 'Ask about your restaurant or how to use Delishio.'
+          : 'Pregunta sobre tu restaurante o cómo usar Delishio.'
+      }}
+    </p>
+  </div>
+  <div class="actions">
+    <button
+      type="button"
+      class="d-action d-action--secondary"
+      [disabled]="busy()"
+      (click)="historyOpen.set(!historyOpen())"
+    >
+      {{ english ? 'Conversations' : 'Conversaciones' }}
+    </button>
+    <button
+      type="button"
+      class="d-action d-action--primary"
+      [disabled]="busy() || loading()"
+      (click)="newChat()"
+    >
+      {{ english ? 'New conversation' : 'Nueva conversación' }}
+    </button>
+  </div>
+</header>
+<div class="assistant-layout">
+  <aside
+    class="assistant-history"
+    [class.open]="historyOpen()"
+    [attr.aria-label]="english ? 'Conversation history' : 'Historial de conversaciones'"
+  >
+    <h2>{{ english ? 'Your conversations' : 'Tus conversaciones' }}</h2>
+    <button
+      type="button"
+      class="d-action d-action--secondary"
+      [disabled]="busy() || loading()"
+      (click)="list()"
+    >
+      {{ english ? 'Refresh history' : 'Actualizar historial' }}
+    </button>
+    @for (chat of conversations(); track chat.id) {
+      <button
+        type="button"
+        class="history-item"
+        [class.selected]="current()?.id === chat.id"
+        [disabled]="busy() || loading()"
+        (click)="open(chat.id)"
+      >
+        {{ chat.title }}
+        <small>{{ chat.updated_at | date: 'short' }}</small>
+      </button>
+    } @empty {
+      <p>{{ english ? 'No conversations yet.' : 'Aún no hay conversaciones.' }}</p>
+    }
+  </aside>
+  <section class="assistant-chat" [attr.aria-busy]="busy() || loading()">
+    @if (error()) {
+      <div class="assistant-error" role="alert">
+        <p>{{ error() }}</p>
+        @if (failed()) {
+          <button
+            type="button"
+            class="d-action d-action--secondary"
+            [disabled]="busy()"
+            (click)="send(true)"
+          >
+            {{ english ? 'Retry question' : 'Reintentar pregunta' }}
+          </button>
+        }
+      </div>
+    }
+    @if (loading()) {
+      <p role="status">{{ english ? 'Loading…' : 'Cargando…' }}</p>
+    }
+    @if (current(); as chat) {
+      <div class="conversation-heading">
+        <h2>{{ chat.title }}</h2>
+        <button
+          type="button"
+          class="d-action d-action--danger"
+          [disabled]="busy() || loading()"
+          (click)="deleteDialog.open()"
+        >
+          {{ english ? 'Delete conversation' : 'Eliminar conversación' }}
+        </button>
+      </div>
+      @if (chat.busy && !busy()) {
+        <p role="status">
+          {{
+            english
+              ? 'A response is being prepared. Refresh to check it.'
+              : 'Se está preparando una respuesta. Actualiza para consultarla.'
+          }}
+          <button type="button" class="d-action d-action--secondary" (click)="refresh()">
+            {{ english ? 'Refresh' : 'Actualizar' }}
+          </button>
+          <button type="button" class="d-action d-action--secondary" (click)="cancel()">
+            {{ english ? 'Cancel response' : 'Cancelar respuesta' }}
+          </button>
+        </p>
+      }
+    }
+    @if (!current()?.messages?.length) {
+      <div class="assistant-welcome">
+        <h2>{{ english ? 'What would you like to analyze?' : '¿Qué quieres analizar?' }}</h2>
+        <p>
+          {{
+            english
+              ? 'Compare periods, explore trends or ask for instructions.'
+              : 'Compara periodos, explora tendencias o pide instrucciones.'
+          }}
+        </p>
+        <div class="suggestions">
+          @for (
+            question of english
+              ? [
+                  'Sales by day this week',
+                  'Best-selling products this month',
+                  'Compare cash and card payments this month',
+                  'How do I record inventory waste?',
+                ]
+              : [
+                  'Ventas por día de esta semana',
+                  'Productos más vendidos de este mes',
+                  'Compara efectivo y tarjeta de este mes',
+                  '¿Cómo registro una merma?',
+                ];
+            track question
+          ) {
+            <button type="button" class="d-action d-action--secondary" (click)="suggest(question)">
+              {{ question }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+    <div
+      class="assistant-messages"
+      role="log"
+      [attr.aria-label]="english ? 'Messages' : 'Mensajes'"
+    >
+      @for (message of current()?.messages ?? []; track message.id + message.role) {
+        <article class="assistant-message" [class.user]="message.role === 'user'">
+          <p class="message-role">
+            {{ message.role === 'user' ? (english ? 'You' : 'Tú') : 'Delishio' }}
+          </p>
+          <p class="message-text">{{ message.text }}</p>
+          @if (message.answer?.result; as result) {
+            <div class="result-scope">
+              <strong>{{ result.from }} — {{ result.to }}</strong>
+              <span>
+                {{ result.timezone }} · {{ result.currency }} ·
+                {{ result.generated_at | date: 'short' }}
+              </span>
+              <span>{{ result.source }}</span>
+            </div>
+            <dl class="assistant-kpis">
+              @for (total of result.totals; track total.label) {
+                <div>
+                  <dt>{{ total.label }}</dt>
+                  <dd>{{ format(total.value, total.unit, result.currency) }}</dd>
+                </div>
+              }
+            </dl>
+            @if (result.previous?.length) {
+              <h3>{{ english ? 'Comparison period' : 'Periodo de comparación' }}</h3>
+              <dl class="assistant-kpis">
+                @for (total of result.previous; track total.label) {
+                  <div>
+                    <dt>{{ total.label }}</dt>
+                    <dd>{{ format(total.value, total.unit, result.currency) }}</dd>
+                  </div>
+                }
+              </dl>
+            }
+            @for (table of result.tables; track $index; let tableIndex = $index) {
+              @let key = message.id + '-' + tableIndex;
+              <section class="assistant-result">
+                <header>
+                  <h3>{{ table.title }}</h3>
+                  <button
+                    type="button"
+                    class="d-action d-action--secondary"
+                    (click)="export(table)"
+                  >
+                    {{ english ? 'Export CSV' : 'Exportar CSV' }}
+                  </button>
+                </header>
+                @if (table.rows.length && numeric(table).length) {
+                  <div class="chart-controls">
+                    <label>
+                      {{ english ? 'View' : 'Vista' }}
+                      <select
+                        class="d-select"
+                        [value]="view(key, result)"
+                        (change)="setView(key, $any($event.target).value)"
+                      >
+                        <option value="bar">{{ english ? 'Bars' : 'Barras' }}</option>
+                        <option value="line">{{ english ? 'Line' : 'Línea' }}</option>
+                        <option value="table">{{ english ? 'Table' : 'Tabla' }}</option>
+                        <option value="kpi">{{ english ? 'Indicators' : 'Indicadores' }}</option>
+                      </select>
+                    </label>
+                    <label>
+                      {{ english ? 'Metric' : 'Métrica' }}
+                      <select
+                        class="d-select"
+                        [value]="metric(key, table)"
+                        (change)="setMetric(key, $any($event.target).value)"
+                      >
+                        @for (column of numeric(table); track column.key) {
+                          <option [value]="column.key">{{ column.label }}</option>
+                        }
+                      </select>
+                    </label>
+                  </div>
+                  @if (view(key, result) === 'bar') {
+                    <div class="assistant-bars" [attr.aria-label]="table.title">
+                      @for (row of table.rows.slice(0, 30); track $index) {
+                        @let geometry = bar(table, metric(key, table), row[metric(key, table)]);
+                        <div class="bar-row">
+                          <span>{{ row['label'] ?? row[table.columns[0].key] }}</span>
+                          <strong>{{ row[metric(key, table)] }}</strong>
+                          <svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+                            <line
+                              [attr.x1]="geometry.zero"
+                              [attr.x2]="geometry.zero"
+                              y1="0"
+                              y2="8"
+                            />
+                            <rect
+                              [attr.x]="geometry.x"
+                              y="1"
+                              [attr.width]="geometry.width"
+                              height="6"
+                              rx="1"
+                            />
+                          </svg>
+                        </div>
+                      }
+                    </div>
+                  }
+                  @if (view(key, result) === 'bar' && table.rows.length > 30) {
+                    <p class="muted">
+                      {{
+                        english
+                          ? 'The chart shows the first 30 rows; the table below includes all available rows.'
+                          : 'La gráfica muestra las primeras 30 filas; la tabla inferior incluye todas las filas disponibles.'
+                      }}
+                    </p>
+                  }
+                  @if (view(key, result) === 'line') {
+                    <svg
+                      class="assistant-line"
+                      viewBox="0 0 600 200"
+                      role="img"
+                      [attr.aria-label]="table.title + ' · ' + metric(key, table)"
+                    >
+                      <title>{{ table.title }} · {{ metric(key, table) }}</title>
+                      <polyline [attr.points]="points(table, metric(key, table))" />
+                      <text x="20" y="198">
+                        {{ table.rows[0]['label'] ?? table.rows[0][table.columns[0].key] }}
+                      </text>
+                      <text x="580" y="198" text-anchor="end">
+                        {{
+                          table.rows[table.rows.length - 1]['label'] ??
+                            table.rows[table.rows.length - 1][table.columns[0].key]
+                        }}
+                      </text>
+                    </svg>
+                    <p class="muted">
+                      {{
+                        english
+                          ? 'Values are listed in the table below.'
+                          : 'Los valores se detallan en la tabla inferior.'
+                      }}
+                    </p>
+                  }
+                }
+                <div class="d-table-wrap" tabindex="0" [attr.aria-label]="table.title">
+                  <table class="d-table">
+                    <caption class="d-visually-hidden">{{ table.title }}</caption>
+                    <thead>
+                      <tr>
+                        @for (column of table.columns; track column.key) {
+                          <th scope="col">{{ column.label }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of table.rows; track $index) {
+                        <tr>
+                          @for (column of table.columns; track column.key) {
+                            <td>{{ format(row[column.key], column.unit, result.currency) }}</td>
+                          }
+                        </tr>
+                      } @empty {
+                        <tr>
+                          <td [attr.colspan]="table.columns.length">
+                            {{
+                              english
+                                ? 'No matching records.'
+                                : 'No hay registros para esta consulta.'
+                            }}
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+                @if (table.truncated) {
+                  <p class="muted">
+                    {{
+                      english
+                        ? 'The displayed and exported table is limited. Narrow the query for more detail.'
+                        : 'La tabla mostrada y exportada está limitada. Acota la consulta para obtener más detalle.'
+                    }}
+                  </p>
+                }
+              </section>
+            }
+            @for (note of result.notes; track note) {
+              <p class="result-note">{{ note }}</p>
+            }
+          }
+          @for (link of message.answer?.links ?? []; track link.path) {
+            <a class="d-action d-action--secondary" [routerLink]="link.path">{{ link.label }}</a>
+          }
+        </article>
+      }
+    </div>
+    @if (busy()) {
+      <p role="status">{{ english ? 'Preparing your answer…' : 'Preparando tu respuesta…' }}</p>
+      <button type="button" class="d-action d-action--secondary" (click)="cancel()">
+        {{ english ? 'Cancel response' : 'Cancelar respuesta' }}
+      </button>
+    }
+    <form class="assistant-composer" (ngSubmit)="send()">
+      <label for="assistant-question">{{ english ? 'Your question' : 'Tu pregunta' }}</label>
+      <textarea
+        id="assistant-question"
+        class="d-input"
+        [(ngModel)]="draft"
+        name="question"
+        maxlength="2000"
+        rows="3"
+        [disabled]="busy() || loading() || !!current()?.busy"
+        (keydown)="key($event)"
+        [placeholder]="english ? 'Ask about your restaurant…' : 'Pregunta sobre tu restaurante…'"
+      ></textarea>
+      <div>
+        <small>
+          {{ draft.length }} / 2000 ·
+          {{ english ? 'Shift + Enter: new line' : 'Shift + Enter: nueva línea' }}
+        </small>
+        <button
+          type="submit"
+          class="d-action d-action--primary"
+          [disabled]="!draft.trim() || busy() || loading() || !!current()?.busy"
+        >
+          {{ english ? 'Send' : 'Enviar' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+<app-dialog
+  #deleteDialog
+  [title]="english ? 'Delete conversation' : 'Eliminar conversación'"
+  [closeLabel]="english ? 'Close' : 'Cerrar'"
+  [busy]="loading()"
+>
+  <p>
+    {{
+      english
+        ? 'This will delete the saved conversation.'
+        : 'Se eliminará la conversación guardada.'
+    }}
+  </p>
+  <div class="actions">
+    <button
+      type="button"
+      class="d-action d-action--secondary"
+      [disabled]="loading()"
+      (click)="deleteDialog.close()"
+    >
+      {{ english ? 'Back' : 'Volver' }}
+    </button>
+    <button
+      type="button"
+      class="d-action d-action--danger"
+      [disabled]="loading()"
+      (click)="remove()"
+    >
+      {{ english ? 'Delete' : 'Eliminar' }}
+    </button>
+  </div>
+</app-dialog>

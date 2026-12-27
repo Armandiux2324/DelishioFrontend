@@ -1,3 +1,5 @@
+import { AssistantComponent } from './assistant/assistant.component';
+import { FormsModule } from '@angular/forms';
 import { MenuWorkspaceComponent } from './menu-workspace/menu-workspace.component';
 import { ReturnsComponent } from './returns/returns.component';
 import { AdminReportsComponent, reportKinds } from './reports/admin-reports.component';
@@ -23,6 +25,7 @@ import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
   declarations: [
+    AssistantComponent,
     MenuWorkspaceComponent,
     ReturnsComponent,
     AdminReportsComponent,
@@ -37,6 +40,7 @@ import { SharedModule } from '../../shared/shared.module';
     PromotionsComponent,
   ],
   imports: [
+    FormsModule,
     CommonModule,
     SharedModule,
     OperationsModule,
@@ -46,11 +50,11 @@ import { SharedModule } from '../../shared/shared.module';
         path: '',
         component: AdminLayoutComponent,
         children: [
-          { path: 'reports', pathMatch: 'full', redirectTo: 'reports/payment-transactions' },
+          { path: 'reports', pathMatch: 'full', component: AssistantComponent },
           ...reportKinds.map((report) => ({
             path: 'reports/' + report,
-            component: AdminReportsComponent,
-            data: { report },
+            redirectTo: 'reports',
+            pathMatch: 'full' as const,
           })),
           { path: '', component: DashboardComponent },
           { path: 'external-sales', component: ExternalSalesComponent },
@@ -61,9 +65,21 @@ import { SharedModule } from '../../shared/shared.module';
             path: 'cash',
             children: [
               { path: '', pathMatch: 'full', redirectTo: 'registers' },
-              { path: 'registers', component: CashMovementsComponent, data: { cashView: 'registers' } },
-              { path: 'movements', component: CashMovementsComponent, data: { cashView: 'movements' } },
-              { path: 'prebills', component: CashMovementsComponent, data: { cashView: 'prebills' } },
+              {
+                path: 'registers',
+                component: CashMovementsComponent,
+                data: { cashView: 'registers' },
+              },
+              {
+                path: 'movements',
+                component: CashMovementsComponent,
+                data: { cashView: 'movements' },
+              },
+              {
+                path: 'prebills',
+                component: CashMovementsComponent,
+                data: { cashView: 'prebills' },
+              },
             ],
           },
           { path: 'customers', component: CustomersComponent },

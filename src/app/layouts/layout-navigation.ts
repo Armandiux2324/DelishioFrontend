@@ -43,7 +43,7 @@ export const adminNavigation: NavigationItem[] = [
   },
   { label: { es: 'Clientes', en: 'Customers' }, icon: 'users', route: '/admin/customers' },
   {
-    label: { es: 'Reportes', en: 'Reports' },
+    label: { es: 'Asistente de reportes', en: 'Reports assistant' },
     icon: 'chart-no-axes-combined',
     route: '/admin/reports',
     exact: false,

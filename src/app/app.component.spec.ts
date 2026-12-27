@@ -25,6 +25,7 @@ describe('Delishio routing', () => {
     sessionStorage.removeItem('delishio.access_token');
     api = jasmine.createSpyObj<ApiService>('ApiService', [
       'getUser',
+      'assistantConversations',
       'getWaiterMenu',
       'getWaiterOrders',
       'getRestaurants',
@@ -43,6 +44,7 @@ describe('Delishio routing', () => {
       'getCashPrebills',
       'getCashMovements',
     ]);
+    api.assistantConversations.and.resolveTo({ data: { data: [] } } as never);
     api.getInventoryItems.and.resolveTo({
       data: { data: [], meta: { current_page: 1, last_page: 1, total: 0 } },
     } as never);
@@ -352,5 +354,14 @@ describe('Delishio routing', () => {
     await RouterTestingHarness.create('/admin/cash/movements');
     expect(TestBed.inject(Router).url).toBe('/mesero/orders');
     expect(api.getCashMovements).not.toHaveBeenCalled();
+  });
+  it('replaces reports and redirects old report links to the assistant', async () => {
+    const user = { ...waiter.user, employee: { role: 'admin' as const } };
+    session.start({ ...waiter, user });
+    api.getUser.and.resolveTo({ data: user } as AxiosResponse);
+    const harness = await RouterTestingHarness.create('/admin/reports/products');
+    expect(TestBed.inject(Router).url).toBe('/admin/reports');
+    expect(harness.routeNativeElement?.querySelector('app-report-assistant')).not.toBeNull();
+    expect(harness.routeNativeElement?.querySelector('app-admin-reports')).toBeNull();
   });
 });

@@ -553,29 +553,63 @@ describe('Unified reports center', () => {
       to: dates.from,
     });
   });
-  it('queries and exports the selected payment type after the end date', async()=>{
-    component['form'].patchValue({...dates, payment_type: 'card'});await component['load']();fixture.detectChanges();
-    expect(api.getPaymentTransactionsReport).toHaveBeenCalledWith({...dates,payment_type:'card'});
-    const labels=Array.from(fixture.nativeElement.querySelectorAll('.report-filters > label, .report-filters > ng-container > label')) as HTMLLabelElement[];
-    const payment=fixture.nativeElement.querySelector('#report-payment-type');
-    expect(payment.tagName).toBe('SELECT');expect(payment.textContent).toContain('Tarjeta');
-    expect(fixture.nativeElement.querySelector('#report-to').compareDocumentPosition(payment) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    spyOn(URL,'createObjectURL').and.returnValue('blob:payment');spyOn(URL,'revokeObjectURL');spyOn(HTMLAnchorElement.prototype,'click');
-    await component['download']();expect(api.exportPaymentTransactionsReport).toHaveBeenCalledWith({...dates,payment_type:'card'});
+  it('queries and exports the selected payment type after the end date', async () => {
+    component['form'].patchValue({ ...dates, payment_type: 'card' });
+    await component['load']();
+    fixture.detectChanges();
+    expect(api.getPaymentTransactionsReport).toHaveBeenCalledWith({
+      ...dates,
+      payment_type: 'card',
+    });
+    const labels = Array.from(
+      fixture.nativeElement.querySelectorAll(
+        '.report-filters > label, .report-filters > ng-container > label',
+      ),
+    ) as HTMLLabelElement[];
+    const payment = fixture.nativeElement.querySelector('#report-payment-type');
+    expect(payment.tagName).toBe('SELECT');
+    expect(payment.textContent).toContain('Tarjeta');
+    expect(
+      fixture.nativeElement.querySelector('#report-to').compareDocumentPosition(payment) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:payment');
+    spyOn(URL, 'revokeObjectURL');
+    spyOn(HTMLAnchorElement.prototype, 'click');
+    await component['download']();
+    expect(api.exportPaymentTransactionsReport).toHaveBeenCalledWith({
+      ...dates,
+      payment_type: 'card',
+    });
   });
-  it('filters courtesies by the applying employee and exports the same filter',async()=>{
-    await choose('courtesies');component['form'].patchValue({...dates,employee_id:21});await component['load']();fixture.detectChanges();
-    expect(api.getCourtesiesReport).toHaveBeenCalledWith({...dates,employee_id:21});
-    const employee=fixture.nativeElement.querySelector('#report-employee');expect(employee.tagName).toBe('SELECT');expect(employee.textContent).toContain('Ana');
-    expect(fixture.nativeElement.querySelector('#report-to').compareDocumentPosition(employee) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    spyOn(URL,'createObjectURL').and.returnValue('blob:courtesy');spyOn(URL,'revokeObjectURL');spyOn(HTMLAnchorElement.prototype,'click');
-    await component['download']();expect(api.exportCourtesiesReport).toHaveBeenCalledWith({...dates,employee_id:21});
+  it('filters courtesies by the applying employee and exports the same filter', async () => {
+    await choose('courtesies');
+    component['form'].patchValue({ ...dates, employee_id: 21 });
+    await component['load']();
+    fixture.detectChanges();
+    expect(api.getCourtesiesReport).toHaveBeenCalledWith({ ...dates, employee_id: 21 });
+    const employee = fixture.nativeElement.querySelector('#report-employee');
+    expect(employee.tagName).toBe('SELECT');
+    expect(employee.textContent).toContain('Ana');
+    expect(
+      fixture.nativeElement.querySelector('#report-to').compareDocumentPosition(employee) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    spyOn(URL, 'createObjectURL').and.returnValue('blob:courtesy');
+    spyOn(URL, 'revokeObjectURL');
+    spyOn(HTMLAnchorElement.prototype, 'click');
+    await component['download']();
+    expect(api.exportCourtesiesReport).toHaveBeenCalledWith({ ...dates, employee_id: 21 });
   });
-  it('uses named employee and menu selects for audit filters',async()=>{
-    await choose('menu-audit');fixture.detectChanges();
-    const employee=fixture.nativeElement.querySelector('#report-employee'),menu=fixture.nativeElement.querySelector('#report-lookup');
-    expect(employee.tagName).toBe('SELECT');expect(employee.textContent).toContain('Ana');
-    expect(menu.tagName).toBe('SELECT');expect(menu.textContent).toContain('Sopa');
+  it('uses named employee and menu selects for audit filters', async () => {
+    await choose('menu-audit');
+    fixture.detectChanges();
+    const employee = fixture.nativeElement.querySelector('#report-employee'),
+      menu = fixture.nativeElement.querySelector('#report-lookup');
+    expect(employee.tagName).toBe('SELECT');
+    expect(employee.textContent).toContain('Ana');
+    expect(menu.tagName).toBe('SELECT');
+    expect(menu.textContent).toContain('Sopa');
   });
   it('rejects an unknown order type', async () => {
     await choose('orders');
@@ -1174,7 +1208,13 @@ describe('Reports center real routes', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'admin', loadChildren: () => AdminModule }]),
-        { provide: ApiService, useValue: mockApi() },
+        {
+          provide: ApiService,
+          useValue: {
+            ...mockApi(),
+            assistantConversations: jasmine.createSpy().and.resolveTo(response({ data: [] })),
+          },
+        },
       ],
     });
     session = TestBed.inject(SessionService);
@@ -1191,51 +1231,41 @@ describe('Reports center real routes', () => {
     harness = await RouterTestingHarness.create();
   });
   afterEach(() => session.clear());
-  it('loads all 20 URLs through the single reports component', async () => {
+  it('redirects all 20 historical report URLs to the assistant', async () => {
     for (const kind of reportKinds) {
       await harness.navigateByUrl('/admin/reports/' + kind);
       await harness.fixture.whenStable();
       harness.detectChanges();
-      expect(harness.routeNativeElement!.querySelectorAll('app-admin-reports').length).toBe(1);
-      expect(harness.routeNativeElement!.querySelectorAll('#report-kind').length).toBe(1);
-      expect(
-        (harness.routeNativeElement!.querySelector('#report-kind') as HTMLSelectElement).value,
-      ).toBe(kind);
+      expect(TestBed.inject(Router).url).toBe('/admin/reports');
+      expect(harness.routeNativeElement!.querySelectorAll('app-report-assistant').length).toBe(1);
+      expect(harness.routeNativeElement!.querySelector('app-admin-reports')).toBeNull();
+      expect(harness.routeNativeElement!.querySelector('#report-kind')).toBeNull();
     }
   });
-  it('navigates on select changes and restores the URL selection', async () => {
-    await harness.navigateByUrl('/admin/reports/payment-transactions');
-    const select = harness.routeNativeElement!.querySelector('#report-kind') as HTMLSelectElement;
-    select.value = 'payroll';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    expect(TestBed.inject(Router).url).toBe('/admin/reports/payroll');
-    await harness.navigateByUrl('/admin/reports/orders?from=menu#filters');
+  it('keeps the assistant selected across query parameters', async () => {
+    await harness.navigateByUrl('/admin/reports?from=menu');
+    expect(harness.routeNativeElement!.querySelector('app-report-assistant')).not.toBeNull();
     expect(
-      (harness.routeNativeElement!.querySelector('#report-kind') as HTMLSelectElement).value,
-    ).toBe('orders');
+      harness
+        .routeNativeElement!.querySelector('a[href="/admin/reports"]')
+        ?.getAttribute('aria-current'),
+    ).toBe('page');
   });
-  it('keeps the default URL and audit inside the menu workspace', async () => {
+  it('keeps audit inside the menu workspace', async () => {
     await harness.navigateByUrl('/admin/reports');
-    expect(TestBed.inject(Router).url).toBe('/admin/reports/payment-transactions');
+    expect(TestBed.inject(Router).url).toBe('/admin/reports');
     await harness.navigateByUrl('/admin/menu/audit');
     expect(
       harness.routeNativeElement!.querySelector('app-menu-workspace app-admin-reports'),
     ).not.toBeNull();
     expect(harness.routeNativeElement!.querySelector('#report-kind')).toBeNull();
   });
-  it('uses English labels for English sessions', async () => {
+  it('uses English assistant labels for English sessions', async () => {
     session.start({ access_token: 'english', user: { ...session.user!, locale: 'en' } });
     await harness.navigateByUrl('/admin/reports/orders');
     expect(harness.routeNativeElement!.querySelector('h1')!.textContent).toContain(
-      'Reports center',
+      'Reports assistant',
     );
-    expect(
-      (
-        harness.routeNativeElement!.querySelector('#report-kind') as HTMLSelectElement
-      ).selectedOptions[0].textContent!.trim(),
-    ).toBe('Orders report');
   });
 });
 
