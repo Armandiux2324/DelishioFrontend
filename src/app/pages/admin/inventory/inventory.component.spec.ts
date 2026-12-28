@@ -69,7 +69,43 @@ describe('Administrator inventory', () => {
  it('filters history by exact ingredient id instead of matching similar names',async()=>{await component['openHistory'](item);expect(api.getInventoryMovements).toHaveBeenCalledWith(1,{inventory_item_id:10});component['movementFilters'].patchValue({from:'2026-12-01',to:'2026-12-03',employee_id:'1'});await component['loadHistory'](1);expect(api.getInventoryMovements).toHaveBeenCalledWith(1,{inventory_item_id:10,from:'2026-12-01',to:'2026-12-03',employee_id:1});});
  it('rejects an inverted history date range',async()=>{await component['openHistory']();api.getInventoryMovements.calls.reset();component['movementFilters'].patchValue({from:'2026-12-04',to:'2026-12-01'});await component['loadHistory'](1);expect(api.getInventoryMovements).not.toHaveBeenCalled();});
  it('searches the server from page one after typing',fakeAsync(()=>{component['searchItems']('Flour');tick(300);expect(api.getInventoryItems).toHaveBeenCalledWith(1,'Flour');discardPeriodicTasks();}));
- it('refreshes stock summaries and movements automatically',fakeAsync(()=>{fixture.destroy();const callbacks:(()=>void)[]=[];spyOn(window,'setInterval').and.callFake(((callback:()=>void)=>{callbacks.push(callback);return 1;}) as typeof window.setInterval);fixture=TestBed.createComponent(InventoryComponent);component=fixture.componentInstance;fixture.detectChanges();tick();api.getInventoryItems.calls.reset();api.getInventorySummary.calls.reset();callbacks[0]();tick();expect(api.getInventoryItems).toHaveBeenCalledWith(1);expect(api.getInventorySummary).toHaveBeenCalled();}));
+ it('refreshes stock summaries and movements automatically',fakeAsync(()=>{fixture.destroy();fixture=TestBed.createComponent(InventoryComponent);component=fixture.componentInstance;fixture.detectChanges();tick();api.getInventoryItems.calls.reset();api.getInventorySummary.calls.reset();tick(15000);expect(api.getInventoryItems).toHaveBeenCalledWith(1);expect(api.getInventorySummary).toHaveBeenCalled();fixture.destroy();}));
  it('stops polling after destruction',fakeAsync(()=>{fixture.destroy();tick(30000);expect(api.getInventoryItems.calls.count()).toBe(1);}));
 
+
+ it('keeps the table, focus and controls stable during a slow refresh and applies new stock', fakeAsync(() => {
+   fixture.destroy(); fixture=TestBed.createComponent(InventoryComponent); component=fixture.componentInstance;
+   fixture.detectChanges(); tick(); fixture.detectChanges();
+   const table=fixture.nativeElement.querySelector('table');
+   const input=fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+   input.focus();
+   api.getInventoryItems.calls.reset();
+   let finish!: (value:never)=>void;
+   api.getInventoryItems.and.returnValue(new Promise(resolve=>finish=resolve));
+   tick(15000); fixture.detectChanges();
+   expect(component['controlsBusy']()).toBeFalse();
+   expect(fixture.nativeElement.querySelector('table')).toBe(table);
+   expect(document.activeElement).toBe(input);
+   expect(fixture.nativeElement.textContent).not.toContain('Cargando');
+   tick(30000); expect(api.getInventoryItems).toHaveBeenCalledTimes(1);
+   finish(page([{...item,current_stock:'7.000'}])); tick(); fixture.detectChanges();
+   expect(component['items']()[0].current_stock).toBe('7.000');
+   expect(fixture.nativeElement.querySelector('table')).toBe(table);
+   const snapshot=component['items']();
+   api.getInventoryItems.and.resolveTo(page([{...item,current_stock:'7.000'}]));
+   tick(15000); expect(component['items']()).toBe(snapshot);
+   fixture.destroy();
+ }));
+ it('pauses hidden tabs and open editors, then refreshes on visibility', fakeAsync(() => {
+   fixture.destroy(); fixture=TestBed.createComponent(InventoryComponent); component=fixture.componentInstance;
+   fixture.detectChanges(); tick(); api.getInventoryItems.calls.reset();
+   const hidden=spyOnProperty(document,'hidden','get').and.returnValue(true);
+   document.dispatchEvent(new Event('visibilitychange')); tick(30000);
+   expect(api.getInventoryItems).not.toHaveBeenCalled();
+   hidden.and.returnValue(false); component['editor'].open();
+   document.dispatchEvent(new Event('visibilitychange')); tick(15000);
+   expect(api.getInventoryItems).not.toHaveBeenCalled();
+   component['editor'].close(); tick(15000);
+   expect(api.getInventoryItems).toHaveBeenCalledTimes(1); fixture.destroy();
+ }));
 });

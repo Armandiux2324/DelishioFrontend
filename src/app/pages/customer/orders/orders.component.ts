@@ -1,5 +1,6 @@
+import { createRefreshTimer, sameSnapshot } from '../../../shared/auto-refresh';
 import { DOCUMENT } from '@angular/common';
-import { Component, inject, NgZone, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ApiService } from '../../../services/api.service';
@@ -19,10 +20,14 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
-  private readonly zone = inject(NgZone);
   private destroyed = false;
   private denied = false;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly refreshTimer = createRefreshTimer(
+    5000,
+    () => void this.load(this.pagination().current_page, true),
+  );
+  protected readonly refreshing = signal(false);
+  protected readonly controlsBusy = computed(() => this.state.busy() && !this.refreshing());
   private readonly builder = inject(NonNullableFormBuilder);
   protected readonly filters = this.builder.group(
     { restaurant_id: [''], from: [''], to: [''], status: [''], service_type: [''] },
@@ -52,8 +57,8 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
   protected readonly locale = this.session.user?.locale === 'en' ? 'en' : 'es';
   protected readonly text = customerCopy[this.locale];
   protected readonly state = new ApiFormState(() => this.locale);
-  protected readonly order = signal<CustomerOrder | null>(null);
-  protected readonly orders = signal<CustomerOrder[]>([]);
+  protected readonly order = signal<CustomerOrder | null>(null, { equal: sameSnapshot });
+  protected readonly orders = signal<CustomerOrder[]>([], { equal: sameSnapshot });
   protected readonly updated = signal<Date | null>(null);
   protected readonly pagination = signal({ current_page: 1, last_page: 1, total: 0 });
   protected readonly id = Number(this.route.snapshot.paramMap.get('orderId') ?? 0);
@@ -65,8 +70,8 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
     'total',
   ] as const;
   private readonly visibility = () => {
-    if (this.document.hidden) clearTimeout(this.timer);
-    else void this.load();
+    if (this.document.hidden) this.refreshTimer.stop();
+    else void this.load(this.pagination().current_page, true);
   };
   ngOnInit(): void {
     this.document.addEventListener('visibilitychange', this.visibility);
@@ -79,7 +84,7 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.destroyed = true;
-    clearTimeout(this.timer);
+    this.refreshTimer.stop();
     this.document.removeEventListener('visibilitychange', this.visibility);
   }
   private tracking(): boolean {
@@ -93,7 +98,7 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
       (order.status !== 'cancelled' && order.preparation_status !== 'ready')
     );
   }
-  protected async load(page = this.pagination().current_page): Promise<void> {
+  protected async load(page = this.pagination().current_page, background = false): Promise<void> {
     if (this.filters.invalid) {
       this.filters.markAllAsTouched();
       return;
@@ -107,14 +112,17 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
       page < 1
     )
       return;
-    clearTimeout(this.timer);
+    this.refreshTimer.stop();
     const token = this.session.token;
+    this.refreshing.set(background);
     await this.state.run(async () => {
       if (this.id) {
         const { data } = await this.api.getCustomerOrder(this.id);
         if (!this.destroyed && this.session.token === token) {
-          this.order.set(data.data);
-          this.updated.set(new Date());
+          if (!sameSnapshot(this.order(), data.data)) {
+            this.order.set(data.data);
+            this.updated.set(new Date());
+          }
         }
       } else {
         const filters = Object.fromEntries(
@@ -144,6 +152,7 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
         }
       }
     });
+    this.refreshing.set(false);
     if (this.destroyed) return;
     if (
       this.session.token !== token &&
@@ -168,8 +177,6 @@ export class CustomerOrdersComponent implements OnInit, OnDestroy {
       !this.document.hidden &&
       ![404, 422].includes(this.state.error()?.status ?? 0)
     )
-      this.zone.runOutsideAngular(() => {
-        this.timer = setTimeout(() => this.zone.run(() => void this.load()), 5000);
-      });
+      this.refreshTimer.schedule();
   }
 }

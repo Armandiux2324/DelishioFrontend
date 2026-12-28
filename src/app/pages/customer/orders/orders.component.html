@@ -11,7 +11,7 @@
     dButton
     variant="secondary"
     type="button"
-    [disabled]="state.busy()"
+    [disabled]="controlsBusy()"
     (click)="load()"
     data-button-action="refresh"
     class="d-action d-action--secondary"
@@ -34,14 +34,14 @@
     {{ text.refresh }}
   </button>
 </app-page-heading>
-<app-form-feedback [state]="state" [english]="locale === 'en'" />
+<app-form-feedback [showLoading]="!refreshing()" [state]="state" [english]="locale === 'en'" />
 @if (!id) {
   <form
     class="customer-filters order-filters customer-surface"
     [formGroup]="filters"
     (ngSubmit)="load(1)"
   >
-    <fieldset [disabled]="state.busy()">
+    <fieldset [disabled]="controlsBusy()">
       <label class="d-field" for="order-restaurant">
         {{ text.restaurant }}
         <select class="d-select" id="order-restaurant" formControlName="restaurant_id">
@@ -134,7 +134,7 @@
       </a>
     }
   </div>
-  @if (!orders().length && !state.busy() && !state.error()) {
+  @if (!orders().length && !controlsBusy() && !state.error()) {
     <app-feedback [message]="text.none" />
   }
   <footer class="pagination">
@@ -143,14 +143,14 @@
     </span>
     <button
       class="d-action d-action--secondary"
-      [disabled]="state.busy() || pagination().current_page <= 1"
+      [disabled]="controlsBusy() || pagination().current_page <= 1"
       (click)="load(pagination().current_page - 1)"
     >
       {{ text.previous }}
     </button>
     <button
       class="d-action d-action--secondary"
-      [disabled]="state.busy() || pagination().current_page >= pagination().last_page"
+      [disabled]="controlsBusy() || pagination().current_page >= pagination().last_page"
       (click)="load(pagination().current_page + 1)"
     >
       {{ text.next }}

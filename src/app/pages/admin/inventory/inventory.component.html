@@ -7,17 +7,17 @@
       <h1 class="i-title">{{ text.inventory }}</h1>
     </div>
     <div class="i-header__actions">
-      <button type="button" class="i-btn i-btn--ghost d-action d-action--secondary " [disabled]="busy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
+      <button type="button" class="i-btn i-btn--ghost d-action d-action--secondary " [disabled]="controlsBusy()" (click)="loadPage(pagination().current_page)" data-button-action="refresh" [attr.aria-label]="text.refresh" title="Actualizar">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 20 12M4 12a8 8 0 0 0 13.9 5.9"/></svg>
   {{ text.refresh }}
 </button>
-      <button type="button" class="i-btn i-btn--ghost d-action d-action--primary" [disabled]="busy()" (click)="openItem()">
+      <button type="button" class="i-btn i-btn--ghost d-action d-action--primary" [disabled]="controlsBusy()" (click)="openItem()">
   <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 
 
         {{ text.add }}
       </button>
-      <button #addButton type="button" class="i-btn i-btn--primary d-action d-action--primary" [disabled]="busy()" (click)="openLoss()">
+      <button #addButton type="button" class="i-btn i-btn--primary d-action d-action--primary" [disabled]="controlsBusy()" (click)="openLoss()">
   <svg class="d-action__leading" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 
 
@@ -42,7 +42,7 @@
       <article class="i-card i-stat"><span>{{ locale==='en'?'Low stock alerts':'Alertas de stock bajo' }}</span><strong>{{ totals.low_stock_count }}</strong><small>{{ locale==='en'?'Require replenishment':'Requieren reposición' }}</small></article>
     </div>
   }
-  <app-form-feedback [state]="overviewState" [english]="locale==='en'" />
+  <app-form-feedback [showLoading]="!refreshing()" [state]="overviewState" [english]="locale==='en'" />
   @if (notice()) {
     <p role="status" class="i-notice">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
@@ -50,9 +50,9 @@
     </p>
   }
 
-  <app-form-feedback [state]="loadState" [english]="locale === 'en'" />
+  <app-form-feedback [showLoading]="!refreshing()" [state]="loadState" [english]="locale === 'en'" />
 
-  @if (!loadState.busy() && !loadState.error()) {
+  @if (loaded() || (!loadState.busy() && !loadState.error())) {
     <section class="i-card">
 
       <div class="i-card__head i-card__head--toolbar"><div>
@@ -61,7 +61,7 @@
         @if(!lossesView){
           <label class="i-search"><svg lucideIcon="search" [size]="16" aria-hidden="true"></svg><span class="i-sr">{{ locale==='en'?'Search ingredient':'Buscar ingrediente' }}</span><input type="search" maxlength="255" [value]="search()" (input)="searchItems($any($event.target).value)" [placeholder]="locale==='en'?'Search ingredient':'Buscar ingrediente'"></label>
         } @else {
-          <label class="i-loss-filter">{{ text.employee }}<select class="i-input" [value]="lossEmployee()" [disabled]="busy()" (change)="filterLosses($any($event.target).value)"><option value="">{{ locale==='en'?'All':'Todos' }}</option>@for(employee of employees();track employee.user_id){<option [value]="employee.user_id">{{ employee.name }}</option>}</select></label>
+          <label class="i-loss-filter">{{ text.employee }}<select class="i-input" [value]="lossEmployee()" [disabled]="controlsBusy()" (change)="filterLosses($any($event.target).value)"><option value="">{{ locale==='en'?'All':'Todos' }}</option>@for(employee of employees();track employee.user_id){<option [value]="employee.user_id">{{ employee.name }}</option>}</select></label>
         }
       </div>
 
@@ -97,7 +97,7 @@
                         <button
                           type="button"
                           class="i-mini d-action d-action--secondary"
-                          [disabled]="busy()"
+                          [disabled]="controlsBusy()"
                           [attr.aria-label]="text.detail + ' #' + loss.id"
                           (click)="showLoss(loss)">
                           {{ text.detail }}
@@ -136,20 +136,20 @@
 <button
                           type="button"
                           class="i-mini d-action d-action--secondary d-action--icon"
-                          [disabled]="busy()"
+                          [disabled]="controlsBusy()"
                           [attr.aria-label]="text.edit + ' — ' + item.name"
                           (click)="openItem(item)"
                           [attr.title]="text.edit" data-button-action="edit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l4-1L21 6a2.12 2.12 0 0 0-3-3L5 16l-1 4ZM12 20h9"/></svg></button>
 <button type="button" class="i-mini i-mini--danger d-action d-action--danger d-action--icon"
-                          [disabled]="busy()"
+                          [disabled]="controlsBusy()"
                           [attr.aria-label]="text.delete + ' — ' + item.name"
                           (click)="prepareDelete(item)"
                           [attr.title]="text.delete" data-button-action="delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button>
 </span>
 
-                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy()" (click)="openAdjustment(item)">{{ locale==='en'?'Adjust':'Ajustar' }}</button>
-                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy()" (click)="openHistory(item)">{{ locale==='en'?'History':'Historial' }}</button>
-                        <button type="button" class="i-mini d-action d-action--primary" [disabled]="busy()" (click)="openLoss(item)">{{ locale==='en'?'Loss':'Merma' }}</button>
+                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="controlsBusy()" (click)="openAdjustment(item)">{{ locale==='en'?'Adjust':'Ajustar' }}</button>
+                        <button type="button" class="i-mini d-action d-action--secondary" [disabled]="controlsBusy()" (click)="openHistory(item)">{{ locale==='en'?'History':'Historial' }}</button>
+                        <button type="button" class="i-mini d-action d-action--primary" [disabled]="controlsBusy()" (click)="openLoss(item)">{{ locale==='en'?'Loss':'Merma' }}</button>
 
                       </div>
                     </td>
@@ -172,7 +172,7 @@
               type="button"
               class="i-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
               [attr.aria-label]="text.previous"
-              [disabled]="busy() || pagination().current_page <= 1"
+              [disabled]="controlsBusy() || pagination().current_page <= 1"
               (click)="loadPage(pagination().current_page - 1)">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
@@ -181,7 +181,7 @@
               type="button"
               class="i-pager__btn d-action d-action--secondary d-action--icon d-control-icon"
               [attr.aria-label]="text.next"
-              [disabled]="busy() || pagination().current_page >= pagination().last_page"
+              [disabled]="controlsBusy() || pagination().current_page >= pagination().last_page"
               (click)="loadPage(pagination().current_page + 1)">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
@@ -192,7 +192,7 @@
       }
     </section>
   }
-  <section class="i-card i-movements"><header class="i-card__head i-card__head--toolbar"><div><h2 class="i-card__title">{{ locale==='en'?'Recent movements':'Movimientos recientes' }}</h2><p class="i-card__sub">{{ locale==='en'?'Losses, adjustments and recipe consumption. Values at current unit cost.':'Mermas, ajustes y consumo por receta. Valores al costo unitario actual.' }}</p></div><button type="button" class="i-link d-action d-action--secondary" [disabled]="busy()" (click)="openHistory()">{{ locale==='en'?'View movements':'Ver movimientos' }} ↗</button></header><ng-container *ngTemplateOutlet="movementTable;context:{$implicit:recent()}" /></section>
+  <section class="i-card i-movements"><header class="i-card__head i-card__head--toolbar"><div><h2 class="i-card__title">{{ locale==='en'?'Recent movements':'Movimientos recientes' }}</h2><p class="i-card__sub">{{ locale==='en'?'Losses, adjustments and recipe consumption. Values at current unit cost.':'Mermas, ajustes y consumo por receta. Valores al costo unitario actual.' }}</p></div><button type="button" class="i-link d-action d-action--secondary" [disabled]="controlsBusy()" (click)="openHistory()">{{ locale==='en'?'View movements':'Ver movimientos' }} ↗</button></header><ng-container *ngTemplateOutlet="movementTable;context:{$implicit:recent()}" /></section>
 </div>
 <!-- ============ DRAWER: INGREDIENTE ============ -->
 <app-dialog #editor class="i-drawer" [title]="selected() ? text.edit : text.add" [closeLabel]="text.close" [busy]="actionState.busy()">
@@ -422,5 +422,5 @@
  @if(movementItem()){<p class="i-hint">{{ movementItem()?.name }}</p>}
  <form class="i-history-filters" [formGroup]="movementFilters" (ngSubmit)="loadHistory(1)"><fieldset class="i-fieldset" [disabled]="historyState.busy()"><label class="i-field">{{ locale==='en'?'From':'Desde' }}<input class="i-input" type="date" formControlName="from"></label><label class="i-field">{{ locale==='en'?'To':'Hasta' }}<input class="i-input" type="date" formControlName="to"></label><label class="i-field">{{ locale==='en'?'Employee':'Empleado' }}<select class="i-input" formControlName="employee_id"><option value="">{{ locale==='en'?'All':'Todos' }}</option>@for(employee of employees();track employee.user_id){<option [value]="employee.user_id">{{ employee.name }}</option>}</select></label><button type="submit" class="i-btn i-btn--primary d-action d-action--primary">{{ locale==='en'?'Filter':'Filtrar' }}</button></fieldset>@if(movementFilters.invalid && movementFilters.touched){<p class="i-error" role="alert">{{ text.invalid }}</p>}</form>
  <app-form-feedback [state]="historyState" [english]="locale==='en'" /><ng-container *ngTemplateOutlet="movementTable;context:{$implicit:movements()}" />
- <footer class="i-footer"><span>{{ movementPage().total }} {{ text.total }}</span><div class="i-pager"><button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy() || movementPage().current_page<=1" (click)="loadHistory(movementPage().current_page-1)">{{ text.previous }}</button><button type="button" class="i-mini d-action d-action--secondary" [disabled]="busy() || movementPage().current_page>=movementPage().last_page" (click)="loadHistory(movementPage().current_page+1)">{{ text.next }}</button></div></footer>
+ <footer class="i-footer"><span>{{ movementPage().total }} {{ text.total }}</span><div class="i-pager"><button type="button" class="i-mini d-action d-action--secondary" [disabled]="controlsBusy() || movementPage().current_page<=1" (click)="loadHistory(movementPage().current_page-1)">{{ text.previous }}</button><button type="button" class="i-mini d-action d-action--secondary" [disabled]="controlsBusy() || movementPage().current_page>=movementPage().last_page" (click)="loadHistory(movementPage().current_page+1)">{{ text.next }}</button></div></footer>
 </app-dialog>

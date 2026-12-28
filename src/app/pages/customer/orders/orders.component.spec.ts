@@ -151,4 +151,30 @@ describe('Customer order status and history', () => {
     expect(component['order']()).toBeNull();
     expect(component['state'].error()?.status).toBe(404);
   });
+
+  it('refreshes quietly without replacing unchanged details or overlapping requests', fakeAsync(() => {
+    fixture.detectChanges();
+    tick();
+    fixture.detectChanges();
+    const previous = component['order'](),
+      updated = component['updated']();
+    let finish!: (value: never) => void;
+    api.getCustomerOrder.calls.reset();
+    api.getCustomerOrder.and.returnValue(new Promise((resolve) => (finish = resolve)));
+    tick(5000);
+    fixture.detectChanges();
+    expect(component['state'].busy()).toBeTrue();
+    expect(component['controlsBusy']()).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector('button[data-button-action="refresh"]').disabled,
+    ).toBeFalse();
+    expect(fixture.nativeElement.textContent).not.toContain('Cargando');
+    tick(10000);
+    expect(api.getCustomerOrder).toHaveBeenCalledTimes(1);
+    finish(response({ data: structuredClone(customerOrder) }));
+    tick();
+    expect(component['order']()).toBe(previous);
+    expect(component['updated']()).toBe(updated);
+    fixture.destroy();
+  }));
 });

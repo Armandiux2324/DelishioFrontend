@@ -1,14 +1,6 @@
+import { createRefreshTimer, sameSnapshot } from '../../../shared/auto-refresh';
 import { DOCUMENT } from '@angular/common';
-import {
-  Component,
-  computed,
-  inject,
-  NgZone,
-  OnDestroy,
-  OnInit,
-  signal,
-  ViewChild,
-} from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { AbstractControl, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../../services/api.service';
@@ -34,7 +26,6 @@ const textBytes = (control: AbstractControl) =>
 })
 export class OrdersComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
-  private readonly zone = inject(NgZone);
   private readonly api = inject(ApiService);
   private readonly session = inject(SessionService);
   private readonly router = inject(Router);
@@ -42,7 +33,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
   private readonly initialToken = this.session.token;
   private destroyed = false;
   private denied = false;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly refreshTimer = createRefreshTimer(5000, () => void this.poll());
   private readonly visibility = () => {
     if (this.document.hidden) this.stopTimer();
     else void this.poll();
@@ -78,8 +69,8 @@ export class OrdersComponent implements OnInit, OnDestroy {
   protected readonly controlsBusy = computed(
     () => this.loadState.busy() || this.actionState.busy(),
   );
-  protected readonly orders = signal<WaiterOrder[]>([]);
-  protected readonly order = signal<WaiterOrder | null>(null);
+  protected readonly orders = signal<WaiterOrder[]>([], { equal: sameSnapshot });
+  protected readonly order = signal<WaiterOrder | null>(null, { equal: sameSnapshot });
   protected readonly viewingId = signal<number | null>(null);
   protected readonly menu = signal<MenuItem[]>([]);
   protected readonly targetItem = signal<WaiterOrderItem | null>(null);
@@ -133,8 +124,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
     this.document.removeEventListener('visibilitychange', this.visibility);
   }
   private stopTimer(): void {
-    clearTimeout(this.timer);
-    this.timer = undefined;
+    this.refreshTimer.stop();
   }
   private active(): boolean {
     return !this.destroyed && !this.denied && this.session.token === this.initialToken;
@@ -151,9 +141,7 @@ export class OrdersComponent implements OnInit, OnDestroy {
           order?.status === 'cancelled'))
     )
       return;
-    this.zone.runOutsideAngular(() => {
-      this.timer = setTimeout(() => this.zone.run(() => void this.poll()), 5000);
-    });
+    this.refreshTimer.schedule();
   }
   private async poll(): Promise<void> {
     this.stopTimer();
